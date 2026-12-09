@@ -75,12 +75,17 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
 4. **Turn off public sign-ups:** Authentication → Sign In / Providers → disable **"Allow new users to sign up"**.
    Accounts are created only by trainers inside the app.
 
-### 2. Frontend (Vercel)
-1. Import this GitHub repo in Vercel (framework: Vite; defaults are fine).
-2. Add environment variables from Supabase → **Project Settings → API** (or the **Connect** button):
+### 2. Frontend (Netlify)
+1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.
+   `netlify.toml` already sets the build command (`npm run build`), publish folder (`dist`), Node 22,
+   SPA routing, long-term caching of assets and security headers, so keep the defaults.
+2. Under **Site configuration → Environment variables** add:
    - `VITE_SUPABASE_URL`: `https://vfjzygwfhyqtwcneifhu.supabase.co`
    - `VITE_SUPABASE_ANON_KEY`: the **anon / publishable** key (never the service_role / secret key)
-3. Deploy. `vercel.json` already handles SPA routing, long-term caching of assets and security headers.
+3. Deploy. Vite reads these at build time, so if you add or change them later, trigger a new deploy
+   (Deploys → Trigger deploy → Deploy site).
+
+(`vercel.json` is kept so the app can also be deployed on Vercel with the same settings.)
 
 ### Local development
 ```bash
@@ -98,7 +103,7 @@ The free Supabase plan includes 5 GB uncached egress a month. A design that relo
 burn that with 30 users; this one is designed to stay far below it.
 
 - **Roadmap content lives in code, not the database.** ~110 KB of roadmap text (about 45 KB gzipped) is shipped as static, code-split
-  JS chunks from Vercel's CDN with `Cache-Control: immutable`. A student downloads only their own track, once.
+  JS chunks from the hosting CDN (Netlify) with `Cache-Control: immutable`. A student downloads only their own track, once.
   Database egress for content: **zero**.
 - **The database stores only small rows:** one row per task a student completes, one row per outreach day.
 - **One request per screen.** The trainer dashboard is a single RPC (`admin_overview`) returning aggregated rows
@@ -128,7 +133,7 @@ field-specific details.
 
 **Rule:** task IDs are based on position (`web.react.3`). To keep students' progress, only **add** tasks at the
 end of a level and only add new levels at the end, or add `retired: true` to a task instead of deleting it.
-Push to GitHub and Vercel redeploys automatically.
+Push to GitHub and Netlify redeploys automatically.
 
 ## Project structure
 ```
