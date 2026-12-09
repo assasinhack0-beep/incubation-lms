@@ -5,10 +5,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useMe } from '../../auth/AuthProvider'
 import { supabase, errorMessage } from '../../lib/supabase'
 import { qk } from '../../lib/queries'
-import { can } from '../../lib/perms'
+import { can, isStaff } from '../../lib/perms'
 import { PageHeader } from '../../components/Layout'
 import { Avatar, Spinner, TrackBadge } from '../../components/ui'
 import { AvatarEditor } from '../../components/AvatarEditor'
+import { TwoStepCard } from '../../components/TwoStepCard'
 import { InstallCard, NotificationSettings } from '../../components/prompts'
 
 const AdminSetup = lazy(() => import('../admin/setup/AdminSetup'))
@@ -70,6 +71,7 @@ export default function SettingsPage() {
         <input id="pw2" type="password" className="input" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" />
         <button className="btn-primary mt-4" onClick={savePw} disabled={busy !== null}>{busy === 'pw' ? <Spinner /> : <KeyRound size={16} />} Update password</button>
       </div>
+      {isStaff(me) && <TwoStepCard />}
       <NotificationSettings />
       <InstallCard />
       {can(me, 'settings') && (

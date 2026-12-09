@@ -12,6 +12,9 @@ interface AuthCtx {
   profile: Profile | undefined
   loading: boolean
   profileError: unknown
+  /** Two-step login turned on but this session has not entered the code yet. */
+  mfaNeeded: boolean
+  refreshMfa: () => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -20,6 +23,7 @@ const Ctx = createContext<AuthCtx | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(false)
+  const [mfa, setMfa] = useState<'unknown' | 'ok' | 'needed'>('unknown')
   const qc = useQueryClient()
 
   useEffect(() => {
@@ -35,6 +39,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
     return () => data.subscription.unsubscribe()
   }, [qc])
+
+  // Reads the session's token and factor list locally (no request).
+  const refreshMfa = async () => {
+    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+    setMfa(data && data.currentLevel === 'aal1' && data.nextLevel === 'aal2' ? 'needed' : 'ok')
+  }
+  useEffect(() => { if (session) refreshMfa(); else setMfa('unknown') }, [session])
 
   const uid = session?.user.id
   const profile = useProfile(uid)
@@ -52,8 +63,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value: AuthCtx = {
     session,
     profile: profile.data,
-    loading: !ready || (!!uid && profile.isLoading),
+    loading: !ready || (!!uid && (profile.isLoading || mfa === 'unknown')),
     profileError: profile.error,
+    mfaNeeded: mfa === 'needed',
+    refreshMfa,
     signOut: async () => {
       toast.dismiss()
       await forgetDevice(uid)

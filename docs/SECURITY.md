@@ -1,0 +1,50 @@
+# Security checklist
+
+What the code and migrations already enforce, and the few switches that live in the Supabase dashboard.
+
+## Enforced in the database (migrations)
+- **Row Level Security on every table.** Students read only their own rows; trainers read only students in
+  their batches (`_my_student_ids()`); the super admin reads everything. No table grants anything to `anon`.
+- **Every write that matters goes through a `SECURITY DEFINER` function** with `set search_path = ''` that checks
+  the permission (`has_perm`) and the batch scope (`_staff_can_see`). Trigger functions and helpers cannot be
+  called through the API (execute revoked).
+- **Rate limits** (per person, `_rate_limit`): password resets 30/h, new accounts 100/h, deletions 50/h,
+  attendance marking 12 per 10 min, leave requests 10/h, test pushes 5 per 10 min, photo changes 20/h, and more
+  (see `20261215000000_hardening.sql`). Too many calls return "Too many requests" (code `P0429`).
+- **Passwords set by trainers** (new accounts, resets) need 8+ characters with a letter and a number and must not
+  be a common password. Passwords people choose themselves go through Supabase Auth (see below).
+- **Two-step login (TOTP).** Trainers can turn it on in **Settings → Two-step login**. Once on, a session that
+  only entered the password has **no trainer rights** in the database (`_aal_ok()`), not just in the app.
+- **Photos:** private bucket, 100 KB max, WebP/JPEG only, people write only their own file.
+- **Audit log** of every trainer action, readable by the super admin only.
+
+## Enforced by Netlify (netlify.toml)
+Content-Security-Policy (scripts only from the site, data only to `*.supabase.co`, no framing), HSTS,
+`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` (location for this site
+only; camera, microphone, payment off), `Cross-Origin-Opener-Policy`.
+
+## Dashboard switches (Ameen sets these once)
+Supabase dashboard → your project:
+
+1. **Authentication → Sign In / Providers → Email**
+   - **Allow new users to sign up: OFF.** Accounts are created by trainers only.
+   - **Minimum password length: 8**, **Password requirements: "Lowercase, uppercase letters and digits"**.
+   - **Prevent use of leaked passwords: ON** (checks HaveIBeenPwned). This needs the Pro plan; on the Free plan
+     the switch is greyed out and the Security Advisor keeps one warning about it. That is the only expected one.
+2. **Authentication → Multi-Factor → Authenticator app (TOTP): Enabled** (it is on by default; check it).
+   Then each trainer and the super admin: **Settings → Two-step login → Set up** in the app. Strongly
+   recommended for everyone with trainer rights, and for the super admin especially.
+3. **Authentication → Rate Limits:** the defaults are fine (sign-in attempts are limited per IP).
+4. **Authentication → URL Configuration → Site URL:** the Netlify address of the app.
+5. **Database → Extensions → pg_graphql: disable** (the app does not use GraphQL; this removes an API surface).
+6. **Edge Functions → Secrets:** only `VAPID_PRIVATE_KEY` and `GROQ_API_KEY`, pasted by Ameen.
+   Never put a service_role / secret key into Netlify or any `VITE_` variable.
+7. **Advisors → Security Advisor → Rerun.** Expected after all migrations: no errors; at most the leaked-password
+   warning (Free plan) and "RLS enabled, no policy" **info** notes for internal tables (`schedule_log`,
+   `rate_limits`, `notification_queue`), which is intended: only database functions use them.
+
+## Things to keep doing
+- New tables: enable RLS, revoke from `anon`, add policies that use `(select auth.uid())` and `_my_student_ids()`.
+- New `SECURITY DEFINER` functions: `set search_path = ''`, check `has_perm` + `_staff_can_see`, add
+  `_rate_limit` if it sends notifications or changes accounts, `revoke ... from public, anon`, then grant.
+- No secrets in the frontend: only `VITE_SUPABASE_URL` and the anon/publishable key.

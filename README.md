@@ -140,6 +140,10 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
 12. **Profile photos:** run
    [`supabase/migrations/20261214000000_avatars.sql`](supabase/migrations/20261214000000_avatars.sql).
    It creates the private `avatars` Storage bucket and its access rules. Students add a photo in **Settings**.
+13. **Security pass:** run
+   [`supabase/migrations/20261215000000_hardening.sql`](supabase/migrations/20261215000000_hardening.sql),
+   then follow the dashboard switches in [`docs/SECURITY.md`](docs/SECURITY.md) (sign-ups off, password rules,
+   leaked-password check, two-step login).
 
 ### 2. Frontend (Netlify)
 1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.

@@ -8,6 +8,7 @@ import { Empty, PageLoader } from './components/ui'
 import { useLeaveRequests, useReviewQueue } from './lib/queries'
 import { useStudentTrack } from './lib/useStudentTrack'
 import Login from './pages/Login'
+import { MfaChallenge } from './pages/MfaChallenge'
 import { LocationGate } from './components/LocationGate'
 import { isStaff, useCan, type Perm } from './lib/perms'
 
@@ -26,7 +27,7 @@ const AdminAnnouncements = lazy(() => import('./pages/admin/AdminAnnouncements')
 const AdminAudit = lazy(() => import('./pages/admin/AdminAudit'))
 
 export default function App() {
-  const { session, profile, loading, profileError, signOut } = useAuth()
+  const { session, profile, loading, profileError, signOut, mfaNeeded } = useAuth()
 
   if (configMissing) {
     return (
@@ -37,6 +38,7 @@ export default function App() {
   }
   if (loading) return <PageLoader />
   if (!session) return <Login />
+  if (mfaNeeded) return <MfaChallenge />
   if (profileError || !profile) {
     return (
       <div className="grid min-h-full place-items-center p-6">

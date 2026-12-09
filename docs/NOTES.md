@@ -58,7 +58,7 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
         enforced in RLS + every RPC (queue, attendance, leave, reports, announcements, people). Super admin sees all.
 - [x] 4. Student photos (migration `20261214000000_avatars.sql`, tests t/avatar.mjs + e2e/avatar.mjs): Storage bucket `avatars` + RLS; client crop square, 256px WebP (~30 KB), max 2 MB input,
         version-based cache busting; delete the object when a student is deleted (Storage API, not SQL).
-- [ ] 5. Performance + security pass: EXPLAIN ANALYZE hot queries, indexes; re-audit RLS + SECURITY DEFINER
+- [x] 5. Performance + security pass (migration `20261215000000_hardening.sql`, docs/SECURITY.md, tests t/hard.mjs + e2e/csp_mfa.mjs): EXPLAIN ANALYZE hot queries, indexes; re-audit RLS + SECURITY DEFINER
         (search_path, perm + batch checks), revoke grants, rate-limit sensitive RPCs, strict CSP + headers,
         dashboard toggles (leaked-password protection, MFA for admins), Security Advisor clean.
 - [ ] 6. AI review with Groq: Edge Function `ai-review`, secret GROQ_API_KEY; per-task mode auto/assist/manual
@@ -90,3 +90,14 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   so each version downloads once per device), AvatarEditor modal, `<Avatar id v>`. Delete flow removes the object
   through the Storage API before `admin_delete_user`. CSP (item 5) must allow `img-src blob:`.
   Local rig: storage-api must NOT be excluded from `supabase start` any more.
+- 5: EXPLAIN ANALYZE with 300 students × 90 days: every list query is index-backed, 1–15 ms; `late_comers` for
+  staff 49 → 7 ms (scope array once per call). Added FK indexes + `attendance_late_idx`. Revoked trigger/helper
+  functions from the API and TRUNCATE/TRIGGER/REFERENCES from anon/authenticated (+ default privileges).
+  `_rate_limit(action, max, window)` (table `rate_limits`) injected into 15 RPCs; `_assert_password_ok` for
+  trainer-set passwords (tests now use `Stud3nt-pass` / `Tra1ner-pass`). MFA: `_aal_ok()` inside `is_admin`,
+  `is_super_admin`, `has_perm`, `_my_batches`, `_my_student_ids`, `_staff_can_see` (staff with a verified TOTP
+  factor have no staff rights at aal1). UI: pages/MfaChallenge.tsx gate in App, components/TwoStepCard.tsx in
+  Settings (staff). CSP + security headers in netlify.toml (tested with scratchpad/cspserve.cjs on :4175).
+  Local config.jsonc has TOTP enabled. After a local `supabase stop/start`, re-run
+  `create extension if not exists pg_net with schema extensions` (the restore drops it).
+  **New RPCs (items 6–9) must call `_rate_limit` where they notify or call Groq.**
