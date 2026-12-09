@@ -6,6 +6,7 @@ import { useTrack } from '../../lib/queries'
 import { PageHeader } from '../../components/Layout'
 import { KindChip } from '../../components/RoadmapPath'
 import { PageLoader, cx } from '../../components/ui'
+import { AiModePicker } from '../../components/review/AiModePicker'
 
 export default function AdminRoadmaps() {
   const [id, setId] = useState<TrackId>('web')
@@ -71,6 +72,7 @@ export default function AdminRoadmaps() {
                                   <span className="chip bg-amber-400/10 text-amber-300">+{task.xp} XP</span>
                                   {task.proof === 'link' && <span className="chip bg-white/5 text-ink-300"><Link2 size={11} /> Link</span>}
                                   {task.proof === 'text' && <span className="chip bg-white/5 text-ink-300"><PenLine size={11} /> Written</span>}
+                                  <AiModePicker taskId={task.id} proof={task.proof} />
                                 </div>
                                 <p className="mt-1 text-sm text-ink-300">{task.description}</p>
                                 {task.resources.length > 0 && (

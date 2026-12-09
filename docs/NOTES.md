@@ -61,7 +61,7 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
 - [x] 5. Performance + security pass (migration `20261215000000_hardening.sql`, docs/SECURITY.md, tests t/hard.mjs + e2e/csp_mfa.mjs): EXPLAIN ANALYZE hot queries, indexes; re-audit RLS + SECURITY DEFINER
         (search_path, perm + batch checks), revoke grants, rate-limit sensitive RPCs, strict CSP + headers,
         dashboard toggles (leaked-password protection, MFA for admins), Security Advisor clean.
-- [ ] 6. AI review with Groq: Edge Function `ai-review`, secret GROQ_API_KEY; per-task mode auto/assist/manual
+- [x] 6. AI review with Groq (migration `20261216000000_ai_review.sql`, function `supabase/functions/ai-review`, tests t/ai_unit.mjs + t/ai.mjs + e2e/ai.mjs): Edge Function `ai-review`, secret GROQ_API_KEY; per-task mode auto/assist/manual
         (written = auto when confident, link = assist); GitHub README via public API; prompt-injection guard,
         strict JSON, confidence threshold → assist; log decisions to audit; queue for rate limits.
 - [ ] 7. Reports: per-student + all-students summary (batch/field/month filters), print / PDF / CSV, batch-scoped.
@@ -101,3 +101,17 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   Local config.jsonc has TOTP enabled. After a local `supabase stop/start`, re-run
   `create extension if not exists pg_net with schema extensions` (the restore drops it).
   **New RPCs (items 6–9) must call `_rate_limit` where they notify or call Groq.**
+- 6: job queue `ai_reviews` (queued/running/done/failed/skipped; applied auto/trainer/overridden). Trigger
+  `ai_on_progress` enqueues text/link submissions when `app_settings.ai_enabled` and the task's mode is not manual
+  (`_ai_mode`: written → auto, link → assist; overrides in `ai_task_modes`, `set_ai_mode`). Task texts live in
+  `task_catalog`, synced from the client (`src/lib/aiCatalog.ts`, SHA-256 hash, `sync_task_catalog`) when AI is
+  turned on or the roadmap content changes. `_kick_ai` pg_net-calls the function (`_fn_url('ai-review')`, derived
+  from `push_url`), plus cron `incubation-lms-ai` every 5 min (`ai_tick`) as the backstop. The function uses
+  `ai_claim` / `ai_finish` (service_role only), drains for ≤40 s and stops on a 429 (job requeued with
+  `retry_after`; failed after 3 attempts). Guard: submission is quoted data, injection patterns flagged, Groq
+  `response_format: json_object`, strict parse, confidence < `ai_threshold` / cannot see the site / injection →
+  assist. GitHub links read repo info + README + top-level files via the public API; other sites → assist.
+  Auto results set feedback `🤖 …`, `reviewed_by` null; every decision goes to audit_log as `ai.approve` /
+  `ai.changes` / `ai.suggest` with reasoning. task_progress_guard lets service_role through.
+  Default model `openai/gpt-oss-120b` (Groq retired llama-3.3-70b-versatile on 16 Aug 2026).
+  Local: mock Groq on :9921 and GitHub on :9922 (GROQ_BASE_URL / GITHUB_API_URL in scratchpad/pushtest/fn.env).

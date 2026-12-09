@@ -144,6 +144,13 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    [`supabase/migrations/20261215000000_hardening.sql`](supabase/migrations/20261215000000_hardening.sql),
    then follow the dashboard switches in [`docs/SECURITY.md`](docs/SECURITY.md) (sign-ups off, password rules,
    leaked-password check, two-step login).
+14. **AI review (Groq):** run
+   [`supabase/migrations/20261216000000_ai_review.sql`](supabase/migrations/20261216000000_ai_review.sql).
+   Deploy the Edge Function `ai-review` (Edge Functions → Deploy new function → name `ai-review`, paste
+   [`supabase/functions/ai-review/index.ts`](supabase/functions/ai-review/index.ts), **turn Verify JWT off**;
+   calling it only works through jobs the database already queued). Create a key at console.groq.com → API Keys and paste it yourself under
+   Edge Functions → Secrets as `GROQ_API_KEY`. Then **Settings → AI review** in the app → turn it on.
+   Per-task modes (auto / assist / manual) are in **Roadmaps**.
 
 ### 2. Frontend (Netlify)
 1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.

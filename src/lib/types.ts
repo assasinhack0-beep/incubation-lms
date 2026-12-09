@@ -101,6 +101,30 @@ export interface AppSettings {
   att_since: string | null
   vapid_public_key: string | null
   push_subject: string | null
+  /** AI review (Groq); missing until the AI migration runs. */
+  ai_enabled?: boolean
+  ai_model?: string
+  ai_threshold?: number
+  catalog_hash?: string | null
+}
+
+export type AiMode = 'auto' | 'assist' | 'manual'
+
+export interface AiReview {
+  id: number
+  student_id: string
+  task_id: string
+  proof: string
+  mode: 'auto' | 'assist'
+  status: 'queued' | 'running' | 'done' | 'failed' | 'skipped'
+  decision: 'approve' | 'changes' | null
+  confidence: number | null
+  feedback: string | null
+  reasoning: string | null
+  flags: string[]
+  applied: 'auto' | 'trainer' | 'overridden' | null
+  error: string | null
+  created_at: string
 }
 
 export interface Announcement {

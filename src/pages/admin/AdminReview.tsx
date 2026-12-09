@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { toast } from 'sonner'
 import { Link2, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
-import { useReview, useReviewQueue } from '../../lib/queries'
+import { useAiEnabled, useAiReviews, useCatalogSync, useReview, useReviewQueue } from '../../lib/queries'
 import { useTracks } from '../../lib/useTracks'
 import { errorMessage } from '../../lib/supabase'
 import { timeAgo } from '../../lib/progress'
 import { TRACK_BY_ID, type Task, type Level } from '../../content'
-import type { QueueRow } from '../../lib/types'
+import type { AiReview, QueueRow } from '../../lib/types'
+import { AiPanel } from '../../components/review/AiPanel'
+import { useCan } from '../../lib/perms'
 import { PageHeader } from '../../components/Layout'
 import { Avatar, Empty, PageLoader, Spinner, TrackBadge, cx } from '../../components/ui'
 import { useBatchFilter } from '../../components/BatchFilter'
@@ -18,6 +20,10 @@ export default function AdminReview() {
   const rows = useMemo(() => q.data ?? [], [q.data])
   const { tracks, loading } = useTracks(rows.map((r) => r.profiles?.track_id))
   const { batch, node: batchFilter } = useBatchFilter()
+  const aiOn = useAiEnabled()
+  const ai = useAiReviews(aiOn)
+  useCatalogSync()
+  const aiBy = useMemo(() => new Map((ai.data ?? []).map((x) => [`${x.student_id}:${x.task_id}`, x])), [ai.data])
 
   const lookup = useMemo(() => {
     const m = new Map<string, { task: Task; level: Level }>()
@@ -42,7 +48,8 @@ export default function AdminReview() {
         <div className="flex flex-col gap-3">
           <AnimatePresence initial={false}>
             {shown.map((r) => (
-              <QueueItem key={`${r.student_id}:${r.task_id}`} r={r} info={lookup.get(r.task_id)} />
+              <QueueItem key={`${r.student_id}:${r.task_id}`} r={r} info={lookup.get(r.task_id)} aiOn={aiOn}
+                ai={((x) => (x && x.proof === r.proof ? x : undefined))(aiBy.get(`${r.student_id}:${r.task_id}`))} />
             ))}
           </AnimatePresence>
         </div>
@@ -51,16 +58,17 @@ export default function AdminReview() {
   )
 }
 
-function QueueItem({ r, info }: { r: QueueRow; info?: { task: Task; level: Level } }) {
+function QueueItem({ r, info, ai, aiOn }: { r: QueueRow; info?: { task: Task; level: Level }; ai?: AiReview; aiOn: boolean }) {
   const review = useReview()
+  const { can } = useCan()
   const [fb, setFb] = useState('')
   const [showFb, setShowFb] = useState(false)
   const meta = r.profiles?.track_id ? TRACK_BY_ID[r.profiles.track_id] : null
   const isUrl = /^https?:\/\/\S+$/i.test((r.proof ?? '').trim())
 
-  const go = (status: 'approved' | 'changes_requested') => {
-    if (status === 'changes_requested' && !fb.trim()) { setShowFb(true); return toast.error('Write what the student should change.') }
-    review.mutate({ studentId: r.student_id, trackId: r.profiles?.track_id, taskId: r.task_id, status, feedback: fb }, {
+  const go = (status: 'approved' | 'changes_requested', feedback = fb) => {
+    if (status === 'changes_requested' && !feedback.trim()) { setShowFb(true); return toast.error('Write what the student should change.') }
+    review.mutate({ studentId: r.student_id, trackId: r.profiles?.track_id, taskId: r.task_id, status, feedback }, {
       onSuccess: () => toast.success(status === 'approved' ? `Approved for ${r.profiles?.full_name}` : 'Sent back with feedback'),
       onError: (e) => toast.error(errorMessage(e)),
     })
@@ -90,6 +98,8 @@ function QueueItem({ r, info }: { r: QueueRow; info?: { task: Task; level: Level
         ) : <p className="text-sm whitespace-pre-wrap text-ink-200">{r.proof}</p>}
       </div>
       {r.feedback && <p className="mt-2 text-xs text-ink-400">Previous feedback: {r.feedback}</p>}
+      <AiPanel ai={ai} studentId={r.student_id} taskId={r.task_id} busy={review.isPending} onUse={(st, f) => go(st, f)}
+        canAsk={aiOn && can('review') && (info?.task.proof === 'link' || info?.task.proof === 'text')} />
       <AnimatePresence>
         {showFb && (
           <motion.textarea initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 80 }} exit={{ opacity: 0, height: 0 }} className="input mt-3" placeholder="Feedback (optional when approving, required when requesting changes)" value={fb} onChange={(e) => setFb(e.target.value)} maxLength={2000} />
