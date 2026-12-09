@@ -171,3 +171,19 @@ export function useDebounced<T>(value: T, ms = 200) {
   }, [value, ms])
   return v
 }
+
+/** Accessible on/off switch. */
+export function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={(e) => { e.preventDefault(); onChange() }}
+      className={cx('relative h-6 w-11 shrink-0 rounded-full transition', on ? 'bg-violet-500' : 'bg-white/10')}
+    >
+      <motion.span layout transition={{ type: 'spring', stiffness: 600, damping: 35 }} className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow', on ? 'right-0.5' : 'left-0.5')} />
+    </button>
+  )
+}

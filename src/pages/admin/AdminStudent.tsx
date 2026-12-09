@@ -11,7 +11,9 @@ import { LevelHeader, TaskList } from '../../components/LevelView'
 import { OutreachPanel } from '../../components/OutreachPanel'
 import { Avatar, Empty, PageLoader, ProgressRing, TrackBadge, cx } from '../../components/ui'
 import { Segment } from './AdminOverview'
-import { EditUserModal, ResetPasswordModal } from './AdminUsers'
+import { EditUserModal } from './users/EditUserModal'
+import { useCan } from '../../lib/perms'
+import { ResetPasswordModal } from './users/ResetPasswordModal'
 import type { Profile } from '../../lib/types'
 
 export default function AdminStudent() {
@@ -26,6 +28,7 @@ export default function AdminStudent() {
   const today = cfg.data?.today ?? pkDay()
   const att = useAttendance(id, addDays(today, -29), today, !!cfg.data?.att_configured)
   const [edit, setEdit] = useState(false)
+  const { can } = useCan()
   const [reset, setReset] = useState(false)
 
   if (!profile && (overview.isLoading || direct.isLoading)) return <PageLoader />
@@ -35,7 +38,7 @@ export default function AdminStudent() {
       <div>
         <Back />
         <Empty icon="🧭" title={`${profile.full_name} has no field assigned`}>
-          <button className="btn-primary" onClick={() => setEdit(true)}><Pencil size={16} /> Assign field</button>
+          {can('students.edit') && <button className="btn-primary" onClick={() => setEdit(true)}><Pencil size={16} /> Assign field</button>}
         </Empty>
         <EditUserModal user={edit ? profile : null} onClose={() => setEdit(false)} />
       </div>
@@ -76,7 +79,7 @@ export default function AdminStudent() {
       {!profile.is_active && (
         <div className="card mb-4 flex flex-wrap items-center gap-3 border-rose-400/30 bg-rose-500/[0.07] p-3 text-sm text-rose-100">
           <span className="flex-1">⏸ This account is paused. {profile.full_name.split(' ')[0]} can log in but sees an "Account paused" screen and cannot save progress.</span>
-          <button className="btn-ghost py-1.5" onClick={() => setEdit(true)}>Reactivate</button>
+          {can('students.edit') && <button className="btn-ghost py-1.5" onClick={() => setEdit(true)}>Reactivate</button>}
         </div>
       )}
       <div className="card relative overflow-hidden p-5 sm:p-6">
@@ -105,8 +108,8 @@ export default function AdminStudent() {
           </ProgressRing>
         </div>
         <div className="relative mt-5 flex flex-wrap gap-2">
-          <button className="btn-ghost" onClick={() => setEdit(true)}><Pencil size={15} /> Edit</button>
-          <button className="btn-ghost" onClick={() => setReset(true)}><KeyRound size={15} /> Reset password</button>
+          {can('students.edit') && <button className="btn-ghost" onClick={() => setEdit(true)}><Pencil size={15} /> Edit</button>}
+          {can('passwords.reset') && <button className="btn-ghost" onClick={() => setReset(true)}><KeyRound size={15} /> Reset password</button>}
         </div>
       </div>
 
@@ -117,7 +120,7 @@ export default function AdminStudent() {
         <RoadmapPath state={s.state} meta={s.meta} viewAll hrefFor={(l) => `/admin/students/${id}/level/${l.level.slug}`} />
       ) : tab === 'attendance' ? (
         <div className="card max-w-md p-4 sm:p-5">
-          <MonthCalendar studentId={profile.id} joined={joined} studentName={profile.full_name} editable />
+          <MonthCalendar studentId={profile.id} joined={joined} studentName={profile.full_name} editable={can('attendance')} />
           <p className="mt-3 text-xs text-ink-400">Tap a day to mark present, absent or leave, with a note.</p>
         </div>
       ) : (

@@ -11,10 +11,12 @@ import type { OverviewRow } from '../../lib/types'
 import { PageHeader } from '../../components/Layout'
 import { Avatar, Empty, PageLoader, ProgressBar, StatCard, TrackBadge, cx, useDebounced } from '../../components/ui'
 import { errorMessage } from '../../lib/supabase'
+import { useCan } from '../../lib/perms'
 
 type Sort = 'attention' | 'progress' | 'name' | 'activity'
 
 export default function AdminOverview() {
+  const { can } = useCan()
   const q = useOverview()
   const students = useMemo(() => (q.data ?? []).filter((r) => r.role === 'student'), [q.data])
   const { tracks, loading } = useTracks(students.map((s) => s.track_id))
@@ -82,7 +84,7 @@ export default function AdminOverview() {
           <button className="btn-ghost" onClick={() => { q.refetch(); att.refetch() }} disabled={q.isFetching} aria-label="Refresh">
             <RefreshCw size={16} className={cx(q.isFetching && 'animate-spin')} /> Refresh
           </button>
-          <Link to="/admin/users?new=1" className="btn-primary"><UserPlus size={16} /> Add student</Link>
+          {can('students.create') && <Link to="/admin/users?new=1" className="btn-primary"><UserPlus size={16} /> Add student</Link>}
         </div>
       </PageHeader>
 
@@ -93,15 +95,15 @@ export default function AdminOverview() {
         <StatCard label="Avg progress" value={Math.round(avg * 100)} suffix="%" icon={<TrendingUp size={14} />} accent="#22d3ee" delay={0.15} />
         <StatCard label="Outreach (7d)" value={touches7} icon={<Flame size={14} />} accent="#ec4899" delay={0.2} />
         {cfg.data?.att_configured ? (
-          <Link to="/admin/attendance" className="contents">
+          <Link to="/admin/attendance" className={cx('contents', !can('attendance') && 'pointer-events-none')}>
             <StatCard label="Present today" value={presentToday} suffix={` / ${active.length}`} icon={<MapPin size={14} />} accent="#14b8a6" delay={0.25} />
           </Link>
-        ) : (
+        ) : can('settings') && (
           <Link to="/admin/settings" className="card grid place-items-center p-4 text-center text-xs font-semibold text-ink-300 hover:text-white">📍 Set up attendance →</Link>
         )}
       </div>
 
-      {pending > 0 && (
+      {pending > 0 && can('review') && (
         <Link to="/admin/review" className="card mt-4 flex items-center gap-3 border-amber-400/30 bg-amber-400/[0.06] p-4 transition hover:bg-amber-400/10">
           <Clock className="text-amber-300" size={20} />
           <span className="flex-1 font-semibold">{pending} submission{pending > 1 ? 's' : ''} waiting for review. Students can't unlock the next level until they're approved.</span>
@@ -133,7 +135,7 @@ export default function AdminOverview() {
       {filtered.length === 0 ? (
         <div className="mt-6">
           <Empty icon="🎓" title={students.length ? 'No students match these filters' : 'No students yet'} text={students.length ? undefined : 'Add your first student and assign their field.'}>
-            {!students.length && <Link to="/admin/users?new=1" className="btn-primary"><UserPlus size={16} /> Add student</Link>}
+            {!students.length && can('students.create') && <Link to="/admin/users?new=1" className="btn-primary"><UserPlus size={16} /> Add student</Link>}
           </Empty>
         </div>
       ) : (

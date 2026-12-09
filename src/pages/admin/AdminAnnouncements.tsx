@@ -67,7 +67,7 @@ export default function AdminAnnouncements() {
         </div>
       </div>
 
-      <h2 className="mt-8 mb-3 text-lg font-extrabold">Sent (last 60 days)</h2>
+      <h2 className="mt-8 mb-3 text-lg font-extrabold">Sent</h2>
       {list.isLoading ? <PageLoader /> : !list.data?.length ? (
         <Empty icon={<Megaphone />} title="No announcements yet" />
       ) : (
@@ -90,6 +90,9 @@ export default function AdminAnnouncements() {
               </motion.div>
             ))}
           </AnimatePresence>
+          {list.hasNextPage && (
+            <button className="btn-ghost mx-auto" onClick={() => list.fetchNextPage()} disabled={list.isFetchingNextPage}>{list.isFetchingNextPage && <Spinner />} Load older</button>
+          )}
         </div>
       )}
 

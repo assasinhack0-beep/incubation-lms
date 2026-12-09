@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { ClipboardCheck, LayoutDashboard, Map, Megaphone, Settings, Users, BookOpen, MapPin, Bell } from 'lucide-react'
+import { ClipboardCheck, LayoutDashboard, Map, Megaphone, Settings, Users, BookOpen, MapPin, Bell, ScrollText } from 'lucide-react'
 import { useAuth } from './auth/AuthProvider'
 import { configMissing } from './lib/supabase'
 import { Layout, type NavItem } from './components/Layout'
@@ -9,6 +9,7 @@ import { useReviewQueue } from './lib/queries'
 import { useStudentTrack } from './lib/useStudentTrack'
 import Login from './pages/Login'
 import { LocationGate } from './components/LocationGate'
+import { isStaff, useCan, type Perm } from './lib/perms'
 
 // Route-level code splitting: students never download admin code and vice versa.
 const StudentHome = lazy(() => import('./pages/student/StudentHome'))
@@ -18,10 +19,11 @@ const SettingsPage = lazy(() => import('./pages/student/StudentSettings'))
 const AdminOverview = lazy(() => import('./pages/admin/AdminOverview'))
 const AdminStudent = lazy(() => import('./pages/admin/AdminStudent'))
 const AdminReview = lazy(() => import('./pages/admin/AdminReview'))
-const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'))
+const AdminUsers = lazy(() => import('./pages/admin/users/AdminUsers'))
 const AdminRoadmaps = lazy(() => import('./pages/admin/AdminRoadmaps'))
 const AdminAttendance = lazy(() => import('./pages/admin/AdminAttendance'))
 const AdminAnnouncements = lazy(() => import('./pages/admin/AdminAnnouncements'))
+const AdminAudit = lazy(() => import('./pages/admin/AdminAudit'))
 
 export default function App() {
   const { session, profile, loading, profileError, signOut } = useAuth()
@@ -56,7 +58,7 @@ export default function App() {
 
   return (
     <Suspense fallback={<PageLoader />}>
-      {profile.role === 'admin' ? <AdminRoutes /> : <LocationGate><StudentRoutes /></LocationGate>}
+      {isStaff(profile) ? <AdminRoutes /> : <LocationGate><StudentRoutes /></LocationGate>}
     </Suspense>
   )
 }
@@ -83,29 +85,39 @@ function StudentRoutes() {
   )
 }
 
+/** Pages a trainer may open; buttons inside pages are hidden per permission too. The database enforces all of it. */
+const PEOPLE_PERMS: Perm[] = ['students.create', 'students.edit', 'students.delete', 'passwords.reset']
+
 function AdminRoutes() {
-  const queue = useReviewQueue()
+  const { can, isSuper } = useCan()
+  const queue = useReviewQueue(can('review'))
+  const people = isSuper || PEOPLE_PERMS.some(can)
+  const allow = { review: can('review'), attendance: can('attendance'), announcements: can('announcements'), people, audit: isSuper }
   const nav: NavItem[] = useMemo(
-    () => [
-      { to: '/admin', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, end: true },
-      { to: '/admin/review', label: 'Review', icon: ClipboardCheck, badge: queue.data?.length },
-      { to: '/admin/attendance', label: 'Attendance', short: 'Attend', icon: MapPin },
-      { to: '/admin/users', label: 'People', icon: Users },
-      { to: '/admin/announcements', label: 'Announcements', short: 'Announce', icon: Bell },
-      { to: '/admin/roadmaps', label: 'Roadmaps', icon: BookOpen, desktopOnly: true },
-      { to: '/admin/settings', label: 'Settings', icon: Settings },
-    ],
-    [queue.data?.length],
+    () =>
+      [
+        { to: '/admin', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, end: true },
+        allow.review && { to: '/admin/review', label: 'Review', icon: ClipboardCheck, badge: queue.data?.length },
+        allow.attendance && { to: '/admin/attendance', label: 'Attendance', short: 'Attend', icon: MapPin },
+        allow.people && { to: '/admin/users', label: 'People', icon: Users },
+        allow.announcements && { to: '/admin/announcements', label: 'Announcements', short: 'Announce', icon: Bell },
+        { to: '/admin/roadmaps', label: 'Roadmaps', icon: BookOpen, desktopOnly: true },
+        allow.audit && { to: '/admin/audit', label: 'Audit log', icon: ScrollText, desktopOnly: true },
+        { to: '/admin/settings', label: 'Settings', icon: Settings },
+      ].filter(Boolean) as NavItem[],
+    [queue.data?.length, allow.review, allow.attendance, allow.people, allow.announcements, allow.audit],
   )
+  const only = (ok: boolean, el: React.ReactNode) => (ok ? el : <Navigate to="/admin" replace />)
   return (
     <Routes>
       <Route element={<Layout nav={nav} />}>
         <Route path="/admin" element={<AdminOverview />} />
-        <Route path="/admin/review" element={<AdminReview />} />
-        <Route path="/admin/users" element={<AdminUsers />} />
+        <Route path="/admin/review" element={only(allow.review, <AdminReview />)} />
+        <Route path="/admin/users" element={only(allow.people, <AdminUsers />)} />
         <Route path="/admin/roadmaps" element={<AdminRoadmaps />} />
-        <Route path="/admin/attendance" element={<AdminAttendance />} />
-        <Route path="/admin/announcements" element={<AdminAnnouncements />} />
+        <Route path="/admin/attendance" element={only(allow.attendance, <AdminAttendance />)} />
+        <Route path="/admin/announcements" element={only(allow.announcements, <AdminAnnouncements />)} />
+        <Route path="/admin/audit" element={only(allow.audit, <AdminAudit />)} />
         <Route path="/admin/students/:id" element={<AdminStudent />} />
         <Route path="/admin/students/:id/level/:slug" element={<AdminStudent />} />
         <Route path="/admin/settings" element={<SettingsPage />} />

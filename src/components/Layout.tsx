@@ -7,6 +7,7 @@ import { Avatar, cx } from './ui'
 import { CelebrationHost } from './celebrate'
 import { PromptBanner, usePushSync } from './AppPrompts'
 import { TRACK_BY_ID } from '../content'
+import { roleLabel } from '../lib/perms'
 
 export interface NavItem {
   to: string
@@ -68,7 +69,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
             <Avatar name={profile.full_name} from={t?.from} to={t?.to} />
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-bold">{profile.full_name}</div>
-              <div className="truncate text-xs text-ink-400">{profile.role === 'admin' ? 'Trainer / Admin' : t?.title}</div>
+              <div className="truncate text-xs text-ink-400">{profile.role === 'student' ? t?.title : roleLabel(profile.role)}</div>
             </div>
             <button onClick={signOut} className="rounded-lg p-2 text-ink-300 hover:bg-white/10 hover:text-white" title="Sign out" aria-label="Sign out">
               <LogOut size={16} />

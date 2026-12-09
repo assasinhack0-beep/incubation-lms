@@ -1,6 +1,6 @@
 import type { TrackId } from '../content'
 
-export type Role = 'admin' | 'student'
+export type Role = 'super_admin' | 'admin' | 'student'
 export type Batch = 'boys' | 'girls'
 export type ProgressStatus = 'done' | 'submitted' | 'approved' | 'changes_requested'
 
@@ -15,6 +15,7 @@ export interface Profile {
   created_at: string
   last_seen_at: string | null
   notify_off?: string[]
+  permissions?: string[]
 }
 
 export interface ProgressRow {
@@ -113,4 +114,13 @@ export interface PushStatus {
   waiting: number
   last_error: string | null
   cron: boolean
+}
+
+export interface AuditRow {
+  id: number
+  at: string
+  actor_name: string | null
+  action: string
+  target_name: string | null
+  details: Record<string, unknown> | null
 }

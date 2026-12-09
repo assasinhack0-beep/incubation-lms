@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useMe } from '../../auth/AuthProvider'
 import { supabase, errorMessage } from '../../lib/supabase'
 import { qk } from '../../lib/queries'
+import { can } from '../../lib/perms'
 import { PageHeader } from '../../components/Layout'
 import { Spinner, TrackBadge } from '../../components/ui'
 import { InstallCard, NotificationSettings } from '../../components/AppPrompts'
@@ -64,7 +65,7 @@ export default function SettingsPage() {
       </div>
       <NotificationSettings />
       <InstallCard />
-      {me.role === 'admin' && (
+      {can(me, 'settings') && (
         <Suspense fallback={<div className="card mt-5 h-40 skeleton" />}>
           <AdminSetup />
         </Suspense>

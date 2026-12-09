@@ -8,6 +8,7 @@ import type { ProgressRow } from '../lib/types'
 import { useReview, useSaveTask } from '../lib/queries'
 import { errorMessage } from '../lib/supabase'
 import { KindChip } from './RoadmapPath'
+import { useCan } from '../lib/perms'
 import { ProgressRing, Spinner, cx } from './ui'
 import { burst } from './celebrate'
 
@@ -84,6 +85,7 @@ function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: Task; le
   const save = useSaveTask(mode.studentId)
   const review = useReview()
   const [editing, setEditing] = useState(false)
+  const canReview = useCan().can('review')
   const [proof, setProof] = useState(row?.proof ?? '')
   const [fb, setFb] = useState('')
   const [askChanges, setAskChanges] = useState(false)
@@ -245,7 +247,7 @@ function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: Task; le
           )}
 
           {/* Admin review controls */}
-          {mode.kind === 'admin' && (row?.status === 'submitted' || row?.status === 'approved' || row?.status === 'changes_requested') && (
+          {mode.kind === 'admin' && canReview && (row?.status === 'submitted' || row?.status === 'approved' || row?.status === 'changes_requested') && (
             <div className="mt-3 flex flex-col gap-2">
               {(askChanges || row.status !== 'approved') && (
                 <textarea className="input min-h-16" placeholder="Feedback for the student (required when requesting changes)" value={fb} onChange={(e) => setFb(e.target.value)} maxLength={2000} />

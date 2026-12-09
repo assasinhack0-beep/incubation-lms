@@ -13,8 +13,9 @@ export function AnnouncementsFeed({ userId }: { userId: string }) {
   const items = (q.data ?? []).filter((a) => Date.now() - new Date(a.created_at).getTime() < 30 * 86400000)
 
   useEffect(() => {
-    if (!q.data?.length) return
-    const t = setTimeout(() => localStorage.setItem(key, JSON.stringify(q.data.map((a) => a.id))), 1500)
+    const rows = q.data
+    if (!rows?.length) return
+    const t = setTimeout(() => localStorage.setItem(key, JSON.stringify(rows.map((a) => a.id))), 1500)
     return () => clearTimeout(t)
   }, [q.data, key])
 

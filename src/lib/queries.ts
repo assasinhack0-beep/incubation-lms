@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { loadTrack, type TrackId } from '../content'
-import type { Announcement, AppConfig, AppSettings, AttendanceRow, AttendanceStatus, OutreachLog, OverviewRow, Profile, ProgressRow, ProgressStatus, PushStatus, QueueRow } from './types'
+import type { AppConfig, AppSettings, AttendanceRow, AttendanceStatus, OutreachLog, OverviewRow, Profile, ProgressRow, ProgressStatus, PushStatus, QueueRow } from './types'
 import { dayKey } from './progress'
 
 /**
@@ -13,7 +13,7 @@ import { dayKey } from './progress'
  */
 
 const PROGRESS_COLS = 'task_id,level_id,status,proof,feedback,reviewed_at,updated_at'
-const PROFILE_COLS = 'id,email,full_name,role,track_id,batch,is_active,created_at,last_seen_at,notify_off'
+const PROFILE_COLS = 'id,email,full_name,role,track_id,batch,is_active,created_at,last_seen_at,notify_off,permissions'
 const ATT_COLS = 'student_id,day,status,source,marked_at,distance_m,accuracy_m,note'
 
 export const qk = {
@@ -43,7 +43,7 @@ export function useTrack(id: TrackId | null | undefined) {
 export async function fetchProfile(id: string) {
   let { data, error } = await supabase.from('profiles').select(PROFILE_COLS).eq('id', id).single()
   // Before the attendance/push SQL is run, notify_off does not exist yet: keep working without it.
-  if (error?.code === '42703') ({ data, error } = await supabase.from('profiles').select(PROFILE_COLS.replace(',notify_off', '')).eq('id', id).single())
+  if (error?.code === '42703') ({ data, error } = await supabase.from('profiles').select(PROFILE_COLS.replace(',notify_off,permissions', '')).eq('id', id).single())
   if (error) throw error
   return data as Profile
 }
@@ -167,9 +167,10 @@ export function useOverview() {
   })
 }
 
-export function useReviewQueue() {
+export function useReviewQueue(enabled = true) {
   return useQuery({
     queryKey: qk.queue,
+    enabled,
     staleTime: 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -296,11 +297,17 @@ export function useAttendance(scope: string | undefined, from: string, to: strin
     enabled: !!scope && enabled,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      let q = supabase.from('attendance').select(ATT_COLS).gte('day', from).lte('day', to)
-      if (scope !== 'all') q = q.eq('student_id', scope!)
-      const { data, error } = await q.order('day').limit(5000)
-      if (error) throw error
-      return data as AttendanceRow[]
+      // PostgREST caps a response at 1000 rows: page through (30 students x 26 days = 780, so usually one call).
+      const out: AttendanceRow[] = []
+      for (let at = 0; at < 20000; at += 1000) {
+        let q = supabase.from('attendance').select(ATT_COLS).gte('day', from).lte('day', to)
+        if (scope !== 'all') q = q.eq('student_id', scope!)
+        const { data, error } = await q.order('day').order('student_id').range(at, at + 999)
+        if (error) throw error
+        out.push(...(data as AttendanceRow[]))
+        if (data.length < 1000) break
+      }
+      return out
     },
   })
 }
@@ -379,44 +386,4 @@ export function usePushStatus(enabled = true) {
   })
 }
 
-export function useAnnouncements() {
-  return useQuery({
-    queryKey: qk.announcements,
-    staleTime: 10 * 60_000,
-    queryFn: async () => {
-      const since = new Date(Date.now() - 60 * 86400000).toISOString()
-      const { data, error } = await supabase
-        .from('announcements')
-        .select('id,created_by,title,body,audience,audience_value,created_at')
-        .gte('created_at', since)
-        .order('created_at', { ascending: false })
-        .limit(50)
-      if (error) throw error
-      return data as Announcement[]
-    },
-  })
-}
-
-export function useCreateAnnouncement() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async (v: Pick<Announcement, 'title' | 'body' | 'audience' | 'audience_value'>) => {
-      const { data, error } = await supabase.from('announcements').insert(v).select('id,created_by,title,body,audience,audience_value,created_at').single()
-      if (error) throw error
-      return data as Announcement
-    },
-    onSuccess: (row) => qc.setQueryData<Announcement[]>(qk.announcements, (rows = []) => [row, ...rows]),
-  })
-}
-
-export function useDeleteAnnouncement() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from('announcements').delete().eq('id', id)
-      if (error) throw error
-      return id
-    },
-    onSuccess: (id) => qc.setQueryData<Announcement[]>(qk.announcements, (rows = []) => rows.filter((r) => r.id !== id)),
-  })
-}
+export { useAnnouncements, useCreateAnnouncement, useDeleteAnnouncement, useAuditLog } from './pagedQueries'

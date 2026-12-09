@@ -10,7 +10,8 @@ import {
   disablePush, dismiss, dismissedRecently, enablePush, isIOS, isStandalone, promptInstall, pushState, pushSupported,
   syncPush, useCanInstall, type PushState,
 } from '../lib/pwa'
-import { Modal, Spinner, cx } from './ui'
+import { Modal, Spinner, Switch, cx } from './ui'
+import { isStaff } from '../lib/perms'
 
 /** Keeps this device's push subscription saved for the signed-in person. */
 export function usePushSync() {
@@ -199,7 +200,7 @@ export function NotificationSettings() {
     <div className="card mt-5 p-5">
       <div className="mb-1 flex items-center gap-2 font-bold"><Bell size={18} /> Notifications</div>
       {!vapid ? (
-        <p className="text-sm text-ink-400">Notifications are not set up yet{me.role === 'admin' ? ' (see “Push notifications setup” below).' : '. Your trainer will switch them on.'}</p>
+        <p className="text-sm text-ink-400">Notifications are not set up yet{isStaff(me) ? ' (see “Push notifications setup” below).' : '. Your trainer will switch them on.'}</p>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3">
@@ -210,7 +211,7 @@ export function NotificationSettings() {
             {state === 'needs-install' && <button className="btn-primary py-2" onClick={() => setIosHelp(true)}><SquarePlus size={15} /> How to install</button>}
           </div>
           <div className="mt-4 flex flex-col divide-y divide-white/[0.05]">
-            {TYPES[me.role].map(([t, label, hint]) => (
+            {TYPES[isStaff(me) ? 'admin' : 'student'].map(([t, label, hint]) => (
               <label key={t} className="flex cursor-pointer items-center gap-3 py-2.5">
                 <span className="flex-1">
                   <span className="block text-sm font-semibold">{label}</span>
@@ -248,20 +249,5 @@ export function InstallCard() {
       </div>
       <IOSInstallModal open={iosHelp} onClose={() => setIosHelp(false)} />
     </div>
-  )
-}
-
-export function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={(e) => { e.preventDefault(); onChange() }}
-      className={cx('relative h-6 w-11 shrink-0 rounded-full transition', on ? 'bg-violet-500' : 'bg-white/10')}
-    >
-      <motion.span layout transition={{ type: 'spring', stiffness: 600, damping: 35 }} className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow', on ? 'right-0.5' : 'left-0.5')} />
-    </button>
   )
 }
