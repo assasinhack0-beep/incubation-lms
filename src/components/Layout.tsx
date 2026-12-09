@@ -31,7 +31,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
   return (
     <div className="flex min-h-full">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/[0.06] bg-ink-950/60 p-4 backdrop-blur-xl lg:flex">
+      <aside className="print:hidden sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/[0.06] bg-ink-950/60 p-4 backdrop-blur-xl lg:flex">
         <Brand />
         <nav className="-mx-1 mt-8 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1">
           {nav.map((n) => (
@@ -80,7 +80,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.06] bg-ink-900/80 px-4 py-3 backdrop-blur-xl lg:hidden">
+        <header className="print:hidden sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.06] bg-ink-900/80 px-4 py-3 backdrop-blur-xl lg:hidden">
           <Brand small />
           {profile && (
             <button onClick={signOut} className="flex items-center gap-2 rounded-lg p-1.5 text-ink-300" aria-label="Sign out">
@@ -90,7 +90,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
           )}
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12 print:max-w-none print:p-0">
           <PromptBanner />
           <AnimatePresence mode="wait">
             <motion.div
@@ -106,7 +106,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
         </main>
 
         {/* Mobile bottom nav */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-white/[0.06] bg-ink-950/90 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
+        <nav className="print:hidden fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-white/[0.06] bg-ink-950/90 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
           {nav.filter((n) => !n.desktopOnly).map((n) => (
             <NavLink
               key={n.to}

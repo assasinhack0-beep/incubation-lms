@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { ClipboardCheck, LayoutDashboard, Map, Megaphone, Settings, Users, BookOpen, MapPin, Bell, ScrollText } from 'lucide-react'
+import { ClipboardCheck, LayoutDashboard, Map, Megaphone, Settings, Users, BookOpen, MapPin, Bell, ScrollText, FileBarChart } from 'lucide-react'
 import { useAuth } from './auth/AuthProvider'
 import { configMissing } from './lib/supabase'
 import { Layout, type NavItem } from './components/Layout'
@@ -25,6 +25,8 @@ const AdminRoadmaps = lazy(() => import('./pages/admin/AdminRoadmaps'))
 const AdminAttendance = lazy(() => import('./pages/admin/attendance/AdminAttendance'))
 const AdminAnnouncements = lazy(() => import('./pages/admin/AdminAnnouncements'))
 const AdminAudit = lazy(() => import('./pages/admin/AdminAudit'))
+const AdminReports = lazy(() => import('./pages/admin/reports/AdminReports'))
+const StudentReport = lazy(() => import('./pages/admin/reports/StudentReport'))
 
 export default function App() {
   const { session, profile, loading, profileError, signOut, mfaNeeded } = useAuth()
@@ -105,6 +107,7 @@ function AdminRoutes() {
         allow.attendance && { to: '/admin/attendance', label: 'Attendance', short: 'Attend', icon: MapPin, badge: leavesWaiting },
         allow.people && { to: '/admin/users', label: 'People', icon: Users },
         allow.announcements && { to: '/admin/announcements', label: 'Announcements', short: 'Announce', icon: Bell },
+        { to: '/admin/reports', label: 'Reports', icon: FileBarChart, desktopOnly: true },
         { to: '/admin/roadmaps', label: 'Roadmaps', icon: BookOpen, desktopOnly: true },
         allow.audit && { to: '/admin/audit', label: 'Audit log', icon: ScrollText, desktopOnly: true },
         { to: '/admin/settings', label: 'Settings', icon: Settings },
@@ -122,6 +125,8 @@ function AdminRoutes() {
         <Route path="/admin/attendance" element={only(allow.attendance, <AdminAttendance />)} />
         <Route path="/admin/announcements" element={only(allow.announcements, <AdminAnnouncements />)} />
         <Route path="/admin/audit" element={only(allow.audit, <AdminAudit />)} />
+        <Route path="/admin/reports" element={<AdminReports />} />
+        <Route path="/admin/reports/:id" element={<StudentReport />} />
         <Route path="/admin/students/:id" element={<AdminStudent />} />
         <Route path="/admin/students/:id/level/:slug" element={<AdminStudent />} />
         <Route path="/admin/settings" element={<SettingsPage />} />

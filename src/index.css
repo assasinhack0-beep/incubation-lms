@@ -161,3 +161,22 @@ body {
     cursor: not-allowed;
   }
 }
+
+/* Reports print on white paper (Print → Save as PDF). Screen styles are untouched. */
+@media print {
+  @page { margin: 12mm; }
+  html, body, #root { height: auto; }
+  body { background: #fff !important; color: #111 !important; }
+  .no-print, [data-sonner-toaster] { display: none !important; }
+  .report, .report * {
+    color: #111 !important;
+    background: transparent !important;
+    border-color: #d4d4d8 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    text-shadow: none !important;
+  }
+  .report .print-muted { color: #555 !important; }
+  .report section, .report tr { break-inside: avoid; }
+  .report table { font-size: 10px; }
+}

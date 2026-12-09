@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
+import { downloadCsv } from '../../../lib/csv'
 import { CELL_STYLE, attendanceStats, cellKind, dayLabel, daysBetween, monthEnd, monthLabel, monthStart, pctText, shiftMonth } from '../../../lib/attendance'
 import type { AttendanceRow, OverviewRow } from '../../../lib/types'
 import { TRACK_BY_ID } from '../../../content'
@@ -18,19 +19,13 @@ export function MonthView({ month, setMonth, today, students, byStudent, cfg, on
   })
 
   const exportCsv = () => {
-    const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
     const head = ['Name', 'Email', 'Batch', 'Field', ...days.map((d) => d.slice(8)), 'Present (incl. late)', 'Late', 'Absent', 'Leave', 'Attendance %']
     const lines = rows.map(({ s, recs, joined, stats }) => [
       s.full_name, s.email, s.batch ?? '', s.track_id ? TRACK_BY_ID[s.track_id].title : '',
       ...days.map((d) => CELL_STYLE[cellKind(d, recs.get(d), cfg, joined)].short),
-      String(stats.present), String(stats.late), String(stats.absent), String(stats.leave), stats.pct == null ? '' : String(Math.round(stats.pct * 100)),
+      stats.present, stats.late, stats.absent, stats.leave, stats.pct == null ? '' : Math.round(stats.pct * 100),
     ])
-    const csv = '﻿' + [head, ...lines].map((r) => r.map(esc).join(',')).join('\r\n')
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-    a.download = `attendance-${month.slice(0, 7)}.csv`
-    a.click()
-    URL.revokeObjectURL(a.href)
+    downloadCsv(`attendance-${month.slice(0, 7)}.csv`, [head, ...lines])
   }
 
   return (

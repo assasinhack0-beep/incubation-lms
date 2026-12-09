@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Camera, KeyRound, Pencil } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Camera, FileBarChart, KeyRound, Pencil } from 'lucide-react'
 import { useAppConfig, useAttendance, useOverview, useProfile } from '../../lib/queries'
 import { addDays, attendanceStats, pctText, pkDay } from '../../lib/attendance'
 import { MonthCalendar } from '../../components/attendance'
@@ -121,6 +121,7 @@ export default function AdminStudent() {
         <div className="relative mt-5 flex flex-wrap gap-2">
           {can('students.edit') && <button className="btn-ghost" onClick={() => setEdit(true)}><Pencil size={15} /> Edit</button>}
           {can('passwords.reset') && <button className="btn-ghost" onClick={() => setReset(true)}><KeyRound size={15} /> Reset password</button>}
+          <Link className="btn-ghost" to={`/admin/reports/${profile.id}`}><FileBarChart size={15} /> Report</Link>
         </div>
       </div>
 

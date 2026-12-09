@@ -151,6 +151,10 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    calling it only works through jobs the database already queued). Create a key at console.groq.com → API Keys and paste it yourself under
    Edge Functions → Secrets as `GROQ_API_KEY`. Then **Settings → AI review** in the app → turn it on.
    Per-task modes (auto / assist / manual) are in **Roadmaps**.
+15. **Reports:** run
+   [`supabase/migrations/20261217000000_reports.sql`](supabase/migrations/20261217000000_reports.sql).
+   Trainers then get **Reports** (all students, by month, batch and field) and a **Report** button on each
+   student. **CSV** downloads a spreadsheet; **Print / PDF** opens the print dialog, where "Save as PDF" saves it.
 
 ### 2. Frontend (Netlify)
 1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.

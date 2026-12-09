@@ -64,7 +64,7 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
 - [x] 6. AI review with Groq (migration `20261216000000_ai_review.sql`, function `supabase/functions/ai-review`, tests t/ai_unit.mjs + t/ai.mjs + e2e/ai.mjs): Edge Function `ai-review`, secret GROQ_API_KEY; per-task mode auto/assist/manual
         (written = auto when confident, link = assist); GitHub README via public API; prompt-injection guard,
         strict JSON, confidence threshold → assist; log decisions to audit; queue for rate limits.
-- [ ] 7. Reports: per-student + all-students summary (batch/field/month filters), print / PDF / CSV, batch-scoped.
+- [x] 7. Reports (migration `20261217000000_reports.sql`, tests t/report.mjs + e2e/report.mjs): per-student + all-students summary (batch/field/month filters), print / PDF / CSV, batch-scoped.
 - [ ] 8. Roadmap redesign (student + admin), research LMS patterns; before/after screenshots.
 - [ ] 9. AI student watch: daily Groq summary per admin of slipping students with reasons; push + dashboard card.
 - [ ] 10. Region move prep (Tokyo → Mumbai): nothing project-specific hard-coded; docs/MIGRATE_REGION.md.
@@ -115,3 +115,12 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   `ai.changes` / `ai.suggest` with reasoning. task_progress_guard lets service_role through.
   Default model `openai/gpt-oss-120b` (Groq retired llama-3.3-70b-versatile on 16 Aug 2026).
   Local: mock Groq on :9921 and GitHub on :9922 (GROQ_BASE_URL / GITHUB_API_URL in scratchpad/pushtest/fn.env).
+- 7: `report_summary(from, to)` returns only period numbers per student in scope (≈50 bytes each); profile,
+  level, progress % and XP come from the cached `admin_overview` (`done_ids` + `computeTrack`), so nothing is sent
+  twice. `report_student(id, from, to)` returns one JSON (attendance counts + late/absent/leave days, leave requests,
+  reviews with reviewer name, outreach sums, AI notes). Attendance counting lives in `_att_stats` and matches
+  `attendanceStats` in src/lib/attendance.ts (missed class days = absent; today stays open). Both RPCs: `is_admin`
+  + `_my_student_ids` / `_staff_can_see`, max 366 days, rate-limited 300/h. 421 students: month 54 ms, year 175 ms.
+  UI: /admin/reports (?m=YYYY-MM), /admin/reports/:id, "Report" button on the student page. PDF = Print → Save as
+  PDF (print CSS in index.css: `.report` goes black-on-white, `.no-print` and the app chrome hide; summary prints
+  landscape). CSV via src/lib/csv.ts (BOM, formula-injection guard), also used by the attendance month export.

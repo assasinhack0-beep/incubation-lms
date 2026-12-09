@@ -175,3 +175,32 @@ export interface LateComer {
   batch: string | null
   lates: number
 }
+
+/** One row of report_summary: numbers for the chosen period (profile + progress come from the overview). */
+export interface ReportSummaryRow {
+  id: string
+  tasks_done: number
+  reviews_ok: number
+  reviews_changes: number
+  att_present: number
+  att_late: number
+  att_absent: number
+  att_leave: number
+  leave_requests: number
+  touches: number
+  replies: number
+  calls: number
+  clients: number
+  outreach_days: number
+  ai_approve: number
+  ai_changes: number
+}
+
+export interface StudentReport {
+  attendance: { present: number; late: number; absent: number; leave: number }
+  att_days: { day: string; status: AttendanceStatus; source: 'gps' | 'manual'; note: string | null }[]
+  leaves: { day_from: string; day_to: string; reason: string; status: LeaveStatus; note: string | null }[]
+  reviews: { task_id: string; status: ProgressStatus; feedback: string | null; reviewed_at: string; by: string | null }[]
+  outreach: { days: number; linkedin: number; dms: number; emails: number; followups: number; proposals: number; replies: number; calls: number; clients: number }
+  ai: { task_id: string; decision: 'approve' | 'changes'; confidence: number | null; feedback: string | null; reasoning: string | null; flags: string[]; applied: 'auto' | 'trainer' | 'overridden' | null; at: string }[]
+}
