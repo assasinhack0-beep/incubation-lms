@@ -32,7 +32,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/[0.06] bg-ink-950/60 p-4 backdrop-blur-xl lg:flex">
         <Brand />
-        <nav className="mt-8 flex flex-1 flex-col gap-1">
+        <nav className="-mx-1 mt-8 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1">
           {nav.map((n) => (
             <NavLink
               key={n.to}

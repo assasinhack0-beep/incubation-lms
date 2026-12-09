@@ -8,6 +8,7 @@ import { Empty, PageLoader } from './components/ui'
 import { useReviewQueue } from './lib/queries'
 import { useStudentTrack } from './lib/useStudentTrack'
 import Login from './pages/Login'
+import { LocationGate } from './components/LocationGate'
 
 // Route-level code splitting: students never download admin code and vice versa.
 const StudentHome = lazy(() => import('./pages/student/StudentHome'))
@@ -55,7 +56,7 @@ export default function App() {
 
   return (
     <Suspense fallback={<PageLoader />}>
-      {profile.role === 'admin' ? <AdminRoutes /> : <StudentRoutes />}
+      {profile.role === 'admin' ? <AdminRoutes /> : <LocationGate><StudentRoutes /></LocationGate>}
     </Suspense>
   )
 }
