@@ -19,6 +19,7 @@ export function AttendanceSetup() {
   const [radius, setRadius] = useState('150')
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
+  const [late, setLate] = useState('')
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5, 6])
   const [acc, setAcc] = useState<number | null>(null)
   const [locating, setLocating] = useState(false)
@@ -32,6 +33,7 @@ export function AttendanceSetup() {
     setRadius(String(s.att_radius_m))
     setStart(hhmm(s.att_start))
     setEnd(hhmm(s.att_end))
+    setLate(hhmm(s.att_late_after ?? null))
     setDays(s.att_days)
   }, [q.data])
 
@@ -55,9 +57,10 @@ export function AttendanceSetup() {
     if (!lat || !lng || !Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return toast.error('Set the location first (use “Use my current location”).')
     if (!Number.isInteger(r) || r < 20 || r > 2000) return toast.error('Radius must be a whole number between 20 and 2000 metres.')
     if (start && end && start >= end) return toast.error('The opening time must be before the closing time.')
+    if (late && ((start && late < start) || (end && late > end))) return toast.error('“Late after” must be between the opening and closing time.')
     if (!days.length) return toast.error('Pick at least one class day.')
     save.mutate(
-      { att_place: place.trim() || null, att_lat: la, att_lng: lo, att_radius_m: r, att_start: start || null, att_end: end || null, att_days: [...days].sort() },
+      { att_place: place.trim() || null, att_lat: la, att_lng: lo, att_radius_m: r, att_start: start || null, att_end: end || null, att_days: [...days].sort(), ...(q.data && 'att_late_after' in q.data ? { att_late_after: late || null } : {}) },
       { onSuccess: () => toast.success('Attendance location saved'), onError: (e) => toast.error(errorMessage(e)) },
     )
   }
@@ -93,7 +96,8 @@ export function AttendanceSetup() {
         <div><label className="label" htmlFor="att-start">Opens (optional)</label><input id="att-start" className="input" type="time" value={start} onChange={(e) => setStart(e.target.value)} /></div>
         <div><label className="label" htmlFor="att-end">Closes (optional)</label><input id="att-end" className="input" type="time" value={end} onChange={(e) => setEnd(e.target.value)} /></div>
       </div>
-      <p className="mt-1.5 text-xs text-ink-400">Times are Pakistan time. Leave both empty to allow marking all day.</p>
+      <div className="mt-3"><label className="label" htmlFor="att-late">Late after (optional)</label><input id="att-late" className="input sm:w-48" type="time" value={late} onChange={(e) => setLate(e.target.value)} /></div>
+      <p className="mt-1.5 text-xs text-ink-400">Times are Pakistan time. Leave opening and closing empty to allow marking all day. Marking after “Late after” counts as late; 4 lates in a month shows a “Late comer” badge.</p>
 
       <div className="label mt-4">Class days</div>
       <div className="flex flex-wrap gap-1.5">

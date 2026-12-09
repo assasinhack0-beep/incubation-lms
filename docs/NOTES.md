@@ -48,7 +48,7 @@
 
 ## Batch 4 checklist (from Ameen, 2026-12-09). Push after each item; one migration per item when SQL is needed.
 Rules: components < 200 lines, egress budget, every rule enforced in the database.
-- [ ] 1. Attendance rules: Mon–Thu, 15:00–21:00 PKT defaults; after 15:20 = `late` (present/late/absent/leave);
+- [x] 1. Attendance rules (migration `20261212000000_attendance_rules.sql`, tests t/att.mjs + e2e/att.mjs): Mon–Thu, 15:00–21:00 PKT defaults; after 15:20 = `late` (present/late/absent/leave);
         4+ lates in a calendar month = "Late comer" badge visible to everyone (resets monthly); reminders 15:00 + 15:10
         on class days to unmarked students (skip approved leave); admin sets any day present/late/absent/leave + note.
         Leave requests: student submits date(s) + reason → push + in-app to admins of that batch; approve/reject
@@ -68,3 +68,10 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
 - [ ] 8. Roadmap redesign (student + admin), research LMS patterns; before/after screenshots.
 - [ ] 9. AI student watch: daily Groq summary per admin of slipping students with reasons; push + dashboard card.
 - [ ] 10. Region move prep (Tokyo → Mumbai): nothing project-specific hard-coded; docs/MIGRATE_REGION.md.
+
+### Notes per item
+- 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);
+  auto-`absent` rows at closing (slot `close`); `late_comers(month)` RPC (students: own batch; staff: `_staff_can_see`);
+  `leave_requests` + `request_leave` / `cancel_leave` / `decide_leave` (approve writes `leave` rows on class days).
+  `_staff_can_see(student)` and `_staff_for(perm, student)` are the hooks item 3 must redefine for batch scope.
+  e2e tests that mark attendance need `page.clock.setFixedTime` because the client also checks the time window.

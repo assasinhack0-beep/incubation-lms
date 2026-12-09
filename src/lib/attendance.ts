@@ -65,9 +65,9 @@ export function cellKind(day: string, rec: Pick<AttendanceRow, 'status'> | undef
   return day === cfg.today ? 'open' : 'missed'
 }
 
-export interface AttStats { present: number; absent: number; leave: number; working: number; pct: number | null }
+export interface AttStats { present: number; late: number; absent: number; leave: number; working: number; pct: number | null }
 
-/** present ÷ (working days − leave). Extra days a trainer marked also count. */
+/** (present + late) ÷ (working days − leave). Late still counts as attended. Extra days a trainer marked also count. */
 export function attendanceStats(
   rows: Pick<AttendanceRow, 'day' | 'status'>[],
   from: string,
@@ -76,22 +76,27 @@ export function attendanceStats(
   joined: string,
 ): AttStats {
   const byDay = new Map(rows.map((r) => [r.day, r]))
-  let present = 0, absent = 0, leave = 0
+  let present = 0, late = 0, absent = 0, leave = 0
   const end = to < cfg.today ? to : cfg.today
   for (let d = from; d <= end; d = addDays(d, 1)) {
     const k = cellKind(d, byDay.get(d), cfg, joined)
     if (k === 'present') present++
+    else if (k === 'late') { present++; late++ }
     else if (k === 'absent' || k === 'missed') absent++
     else if (k === 'leave') leave++
   }
   const working = present + absent
-  return { present, absent, leave, working, pct: working ? present / working : null }
+  return { present, late, absent, leave, working, pct: working ? present / working : null }
 }
+
+/** 4 or more late days in a calendar month earns the "Late comer" badge (also checked in SQL). */
+export const LATE_BADGE_AT = 4
 
 export const pctText = (p: number | null | undefined) => (p == null ? '–' : `${Math.round(p * 100)}%`)
 
 export const CELL_STYLE: Record<CellKind, { bg: string; label: string; short: string }> = {
   present: { bg: 'bg-emerald-500/80', label: 'Present', short: 'P' },
+  late: { bg: 'bg-orange-400/80', label: 'Late', short: 'LT' },
   absent: { bg: 'bg-rose-500/80', label: 'Absent', short: 'A' },
   missed: { bg: 'bg-rose-500/35', label: 'Not marked', short: 'A' },
   leave: { bg: 'bg-sky-500/70', label: 'Leave', short: 'L' },

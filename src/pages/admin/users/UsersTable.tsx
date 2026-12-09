@@ -7,12 +7,15 @@ import { PERMISSIONS, roleLabel } from '../../../lib/perms'
 import type { Profile } from '../../../lib/types'
 import { Avatar, TrackBadge, cx } from '../../../components/ui'
 import { useUserPolicy } from './policy'
+import { LateBadge } from '../../../components/LateBadge'
+import { useIsLateComer } from '../../../lib/queries'
 
 type Act = (u: Profile) => void
 
 export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profile[]; onEdit: Act; onReset: Act; onDelete: Act }) {
   const { profile: me } = useAuth()
   const policy = useUserPolicy()
+  const isLate = useIsLateComer()
   return (
     <div className="card overflow-x-auto">
       <table className="w-full min-w-[760px] text-sm">
@@ -38,6 +41,7 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
                 <td className="p-3">
                   <span className={cx('chip', u.role === 'super_admin' ? 'bg-amber-400/15 text-amber-200' : u.role === 'admin' ? 'bg-violet-500/15 text-violet-200' : 'bg-white/5 text-ink-300')}>{roleLabel(u.role)}</span>
                   {!u.is_active && <span className="chip ml-1 bg-white/5 text-ink-400">Inactive</span>}
+                  {isLate(u.id) && <LateBadge className="ml-1" />}
                 </td>
                 <td className="p-3">{u.role === 'student' ? <TrackBadge id={u.track_id} /> : <Access u={u} />}</td>
                 <td className="p-3 text-ink-300 capitalize">{u.batch ?? '—'}</td>

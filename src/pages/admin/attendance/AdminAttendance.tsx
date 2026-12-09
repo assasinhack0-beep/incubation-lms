@@ -12,6 +12,7 @@ import { OverrideModal } from '../../../components/attendance'
 import { DayView } from './DayView'
 import { MonthView } from './MonthView'
 import { groupByStudent } from './shared'
+import { LeavePanel } from './LeavePanel'
 
 export default function AdminAttendance() {
   const cfg = useAppConfig()
@@ -30,6 +31,7 @@ export default function AdminAttendance() {
     [overview.data, batch],
   )
   const byStudent = useMemo(() => groupByStudent(att.data ?? []), [att.data])
+  const names = useMemo(() => new Map((overview.data ?? []).map((r) => [r.id, r.full_name])), [overview.data])
 
   if (cfg.isLoading || overview.isLoading) return <PageLoader />
   if (overview.error) return <Empty icon="⚠️" title="Could not load" text={errorMessage(overview.error)} />
@@ -50,6 +52,8 @@ export default function AdminAttendance() {
       <PageHeader title="Attendance" subtitle={`${c.att_place || 'Center'} · ${c.att_radius_m} m radius · ${daysText(c.att_days)}${c.att_start || c.att_end ? ` · ${time12(c.att_start) || '…'}–${time12(c.att_end) || '…'}` : ''}`}>
         <button className="btn-ghost" onClick={() => att.refetch()} disabled={att.isFetching}><RefreshCw size={16} className={cx(att.isFetching && 'animate-spin')} /> Refresh</button>
       </PageHeader>
+
+      <LeavePanel names={names} />
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <Segment value={tab} onChange={setTab} options={[['day', 'Day'], ['month', 'Month']]} />

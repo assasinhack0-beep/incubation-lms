@@ -36,8 +36,8 @@ function OverrideForm({ onClose, studentId, day, current }: { onClose: () => voi
           {current.note && <> · “{current.note}”</>}
         </p>
       )}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {([['present', 'Present'], ['absent', 'Absent'], ['leave', 'Leave'], [null, 'Clear']] as const).map(([v, l]) => (
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+        {([['present', 'Present'], ['late', 'Late'], ['absent', 'Absent'], ['leave', 'Leave'], [null, 'Clear']] as const).map(([v, l]) => (
           <button key={l} type="button" onClick={() => setStatus(v)} className={cx('rounded-xl border px-3 py-2 text-sm font-semibold transition', status === v ? 'border-violet-400/60 bg-violet-500/20 text-white' : 'border-white/10 text-ink-300 hover:bg-white/5')}>
             {l}
           </button>

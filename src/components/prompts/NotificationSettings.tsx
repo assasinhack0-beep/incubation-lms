@@ -15,12 +15,14 @@ const TYPES: Record<'student' | 'admin', [string, string, string][]> = {
   student: [
     ['review', 'Reviews', 'Task approved, changes requested, trainer feedback'],
     ['level', 'Level unlocked', 'When a trainer approval opens your next level'],
-    ['attendance', 'Attendance reminder', 'When attendance opens each class day'],
+    ['attendance', 'Attendance reminders', 'When attendance opens, and 10 minutes later if you have not marked'],
     ['streak', 'Streak warning', 'At 8 PM if you have not worked today'],
+    ['leave', 'Leave decisions', 'When your leave request is approved or not'],
     ['announcement', 'Announcements', 'Messages from your trainers'],
   ],
   admin: [
     ['submissions', 'New submissions', 'At most once an hour, 8 AM – 10 PM'],
+    ['leave', 'Leave requests', 'When a student asks for leave'],
     ['summary', 'Daily summary', 'Who is absent and who is stuck (no activity for 3 days)'],
   ],
 }

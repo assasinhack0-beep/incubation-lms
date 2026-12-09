@@ -13,6 +13,8 @@ import { Avatar, Empty, PageLoader, ProgressRing, TrackBadge, cx } from '../../c
 import { Segment } from '../../components/Segment'
 import { EditUserModal } from './users/EditUserModal'
 import { useCan } from '../../lib/perms'
+import { LateBadge } from '../../components/LateBadge'
+import { useIsLateComer } from '../../lib/queries'
 import { ResetPasswordModal } from './users/ResetPasswordModal'
 import type { Profile } from '../../lib/types'
 
@@ -29,6 +31,7 @@ export default function AdminStudent() {
   const att = useAttendance(id, addDays(today, -29), today, !!cfg.data?.att_configured)
   const [edit, setEdit] = useState(false)
   const { can } = useCan()
+  const isLate = useIsLateComer()
   const [reset, setReset] = useState(false)
 
   if (!profile && (overview.isLoading || direct.isLoading)) return <PageLoader />
@@ -91,6 +94,7 @@ export default function AdminStudent() {
             <div className="text-sm text-ink-300">{profile.email}</div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <TrackBadge id={profile.track_id} />
+              {isLate(profile.id) && <LateBadge />}
               {profile.batch && <span className="chip bg-white/5 text-ink-300 capitalize">{profile.batch} batch</span>}
               {!profile.is_active && <span className="chip bg-rose-500/15 text-rose-300">⏸ Inactive</span>}
               <span className="chip bg-white/5 text-ink-300">{rank.emoji} {rank.name}</span>

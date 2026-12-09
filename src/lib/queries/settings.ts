@@ -3,6 +3,9 @@ import { supabase } from '../supabase'
 import type { AppSettings, PushStatus } from '../types'
 import { qk } from './keys'
 
+// One small staff-only row; '*' keeps the page working whichever migrations have run.
+const SETTINGS_COLS = '*'
+
 /** Staff-only app settings and push delivery status. */
 export function useAdminSettings() {
   return useQuery({
@@ -11,7 +14,7 @@ export function useAdminSettings() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('app_settings')
-        .select('att_place,att_lat,att_lng,att_radius_m,att_start,att_end,att_days,att_since,vapid_public_key,push_subject')
+        .select(SETTINGS_COLS)
         .eq('id', 1)
         .single()
       if (error) throw error
@@ -28,7 +31,7 @@ export function useSaveSettings() {
         .from('app_settings')
         .update(patch)
         .eq('id', 1)
-        .select('att_place,att_lat,att_lng,att_radius_m,att_start,att_end,att_days,att_since,vapid_public_key,push_subject')
+        .select(SETTINGS_COLS)
         .single()
       if (error) throw error
       return data as AppSettings

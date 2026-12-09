@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Pencil } from 'lucide-react'
+import { AlarmClock, CalendarDays, ChevronLeft, ChevronRight, MapPin, Pencil } from 'lucide-react'
 import { CELL_STYLE, addDays, cellKind, dayLabel } from '../../../lib/attendance'
 import type { OverviewRow } from '../../../lib/types'
 import { TRACK_BY_ID } from '../../../content'
 import { Avatar, Empty, StatCard, TrackBadge, cx } from '../../../components/ui'
 import { joinedDay, type ViewProps } from './shared'
+import { useIsLateComer } from '../../../lib/queries'
+import { LateBadge } from '../../../components/LateBadge'
 
 /** Everyone on one day: who marked, how far away, and a Change button. */
 export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, loading }: ViewProps & { day: string; setDay: (d: string) => void; onEdit: (s: OverviewRow) => void; loading: boolean }) {
@@ -14,8 +16,9 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
     return { s, rec, kind: cellKind(day, rec, cfg, joinedDay(s)) }
   })
   const count = (k: string[]) => list.filter((x) => k.includes(x.kind)).length
-  const present = count(['present'])
-  const order = { open: 0, missed: 0, absent: 1, leave: 2, present: 3, off: 4, before: 5, future: 6 } as const
+  const present = count(['present', 'late'])
+  const order = { open: 0, missed: 0, absent: 1, leave: 2, late: 3, present: 4, off: 5, before: 6, future: 7 } as const
+  const isLate = useIsLateComer()
   list.sort((a, b) => order[a.kind] - order[b.kind] || a.s.full_name.localeCompare(b.s.full_name))
 
   return (
@@ -30,7 +33,7 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
         <StatCard label="Present" value={present} suffix={` / ${students.length}`} icon={<MapPin size={14} />} accent="#10b981" />
         <StatCard label={day === today ? 'Not marked yet' : 'Absent'} value={count(['open', 'missed', 'absent'])} icon={<CalendarDays size={14} />} accent="#f43f5e" delay={0.05} />
         <StatCard label="Leave" value={count(['leave'])} icon={<CalendarDays size={14} />} accent="#0ea5e9" delay={0.1} />
-        <StatCard label="Rate" value={students.length ? Math.round((present / students.length) * 100) : 0} suffix="%" icon={<CalendarDays size={14} />} accent="#8b5cf6" delay={0.15} />
+        <StatCard label="Late" value={count(['late'])} icon={<AlarmClock size={14} />} accent="#fb923c" delay={0.15} />
       </div>
       {!cfg.att_days.includes(((new Date(`${day}T00:00:00Z`).getUTCDay() || 7))) && <p className="mt-3 text-sm text-ink-400">No class is scheduled on this day.</p>}
 
@@ -47,6 +50,7 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
                 <Avatar name={s.full_name} size={36} from={meta?.from} to={meta?.to} />
                 <div className="min-w-0 flex-1">
                   <Link to={`/admin/students/${s.id}`} className="truncate font-bold hover:underline">{s.full_name}</Link>
+                  {isLate(s.id) && <LateBadge className="ml-2 align-middle" />}
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-400">
                     <TrackBadge id={s.track_id} />
                     {s.batch && <span className="capitalize">{s.batch}</span>}

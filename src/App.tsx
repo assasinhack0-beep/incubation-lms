@@ -5,7 +5,7 @@ import { useAuth } from './auth/AuthProvider'
 import { configMissing } from './lib/supabase'
 import { Layout, type NavItem } from './components/Layout'
 import { Empty, PageLoader } from './components/ui'
-import { useReviewQueue } from './lib/queries'
+import { useLeaveRequests, useReviewQueue } from './lib/queries'
 import { useStudentTrack } from './lib/useStudentTrack'
 import Login from './pages/Login'
 import { LocationGate } from './components/LocationGate'
@@ -91,6 +91,8 @@ const PEOPLE_PERMS: Perm[] = ['students.create', 'students.edit', 'students.dele
 function AdminRoutes() {
   const { can, isSuper } = useCan()
   const queue = useReviewQueue(can('review'))
+  const leaves = useLeaveRequests('staff', can('attendance'))
+  const leavesWaiting = (leaves.data ?? []).filter((r) => r.status === 'pending').length
   const people = isSuper || PEOPLE_PERMS.some(can)
   const allow = { review: can('review'), attendance: can('attendance'), announcements: can('announcements'), people, audit: isSuper }
   const nav: NavItem[] = useMemo(
@@ -98,14 +100,14 @@ function AdminRoutes() {
       [
         { to: '/admin', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, end: true },
         allow.review && { to: '/admin/review', label: 'Review', icon: ClipboardCheck, badge: queue.data?.length },
-        allow.attendance && { to: '/admin/attendance', label: 'Attendance', short: 'Attend', icon: MapPin },
+        allow.attendance && { to: '/admin/attendance', label: 'Attendance', short: 'Attend', icon: MapPin, badge: leavesWaiting },
         allow.people && { to: '/admin/users', label: 'People', icon: Users },
         allow.announcements && { to: '/admin/announcements', label: 'Announcements', short: 'Announce', icon: Bell },
         { to: '/admin/roadmaps', label: 'Roadmaps', icon: BookOpen, desktopOnly: true },
         allow.audit && { to: '/admin/audit', label: 'Audit log', icon: ScrollText, desktopOnly: true },
         { to: '/admin/settings', label: 'Settings', icon: Settings },
       ].filter(Boolean) as NavItem[],
-    [queue.data?.length, allow.review, allow.attendance, allow.people, allow.announcements, allow.audit],
+    [queue.data?.length, leavesWaiting, allow.review, allow.attendance, allow.people, allow.announcements, allow.audit],
   )
   const only = (ok: boolean, el: React.ReactNode) => (ok ? el : <Navigate to="/admin" replace />)
   return (

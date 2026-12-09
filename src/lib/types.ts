@@ -58,7 +58,7 @@ export interface QueueRow extends ProgressRow {
   profiles: { full_name: string; track_id: TrackId | null; batch: Batch | null } | null
 }
 
-export type AttendanceStatus = 'present' | 'absent' | 'leave'
+export type AttendanceStatus = 'present' | 'late' | 'absent' | 'leave'
 
 export interface AttendanceRow {
   student_id: string
@@ -78,6 +78,7 @@ export interface AppConfig {
   att_radius_m: number
   att_start: string | null
   att_end: string | null
+  att_late_after: string | null
   att_days: number[]
   att_since: string | null
   vapid_public_key: string | null
@@ -91,6 +92,7 @@ export interface AppSettings {
   att_radius_m: number
   att_start: string | null
   att_end: string | null
+  att_late_after: string | null
   att_days: number[]
   att_since: string | null
   vapid_public_key: string | null
@@ -123,4 +125,25 @@ export interface AuditRow {
   action: string
   target_name: string | null
   details: Record<string, unknown> | null
+}
+
+export type LeaveStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
+
+export interface LeaveRequest {
+  id: number
+  student_id: string
+  day_from: string
+  day_to: string
+  reason: string
+  status: LeaveStatus
+  decided_at: string | null
+  decision_note: string | null
+  created_at: string
+}
+
+export interface LateComer {
+  student_id: string
+  full_name: string
+  batch: string | null
+  lates: number
 }

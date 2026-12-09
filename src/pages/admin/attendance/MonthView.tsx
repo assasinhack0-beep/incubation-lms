@@ -19,11 +19,11 @@ export function MonthView({ month, setMonth, today, students, byStudent, cfg, on
 
   const exportCsv = () => {
     const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
-    const head = ['Name', 'Email', 'Batch', 'Field', ...days.map((d) => d.slice(8)), 'Present', 'Absent', 'Leave', 'Attendance %']
+    const head = ['Name', 'Email', 'Batch', 'Field', ...days.map((d) => d.slice(8)), 'Present (incl. late)', 'Late', 'Absent', 'Leave', 'Attendance %']
     const lines = rows.map(({ s, recs, joined, stats }) => [
       s.full_name, s.email, s.batch ?? '', s.track_id ? TRACK_BY_ID[s.track_id].title : '',
       ...days.map((d) => CELL_STYLE[cellKind(d, recs.get(d), cfg, joined)].short),
-      String(stats.present), String(stats.absent), String(stats.leave), stats.pct == null ? '' : String(Math.round(stats.pct * 100)),
+      String(stats.present), String(stats.late), String(stats.absent), String(stats.leave), stats.pct == null ? '' : String(Math.round(stats.pct * 100)),
     ])
     const csv = '﻿' + [head, ...lines].map((r) => r.map(esc).join(',')).join('\r\n')
     const a = document.createElement('a')

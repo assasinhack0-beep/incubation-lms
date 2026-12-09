@@ -13,6 +13,9 @@ import { Avatar, Empty, PageLoader, ProgressBar, StatCard, TrackBadge, cx, useDe
 import { errorMessage } from '../../lib/supabase'
 import { Segment } from '../../components/Segment'
 import { useCan } from '../../lib/perms'
+import { LeaveAlert } from './attendance/LeaveAlert'
+import { LateBadge } from '../../components/LateBadge'
+import { useIsLateComer } from '../../lib/queries'
 
 type Sort = 'attention' | 'progress' | 'name' | 'activity'
 
@@ -112,6 +115,8 @@ export default function AdminOverview() {
         </Link>
       )}
 
+      <LeaveAlert />
+
       {/* Filters */}
       <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center">
         <div className="relative flex-1">
@@ -151,6 +156,7 @@ export default function AdminOverview() {
 function StudentCard({ s, st, cur, lastActive, inactiveDays, att, i }: { s: OverviewRow; st: ReturnType<typeof computeTrack> | null; cur: ReturnType<typeof computeTrack>['levels'][number] | undefined; lastActive: string | null; inactiveDays: number; att?: AttStats; i: number }) {
   const meta = s.track_id ? TRACK_BY_ID[s.track_id] : null
   const rank = rankFor(st?.pct ?? 0)
+  const late = useIsLateComer()(s.id)
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.4) }} whileHover={{ y: -3 }}>
       <Link to={`/admin/students/${s.id}`} className={cx('card relative block overflow-hidden p-4 transition hover:border-white/15', !s.is_active && 'opacity-50')}>
@@ -160,6 +166,7 @@ function StudentCard({ s, st, cur, lastActive, inactiveDays, att, i }: { s: Over
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <span className="truncate font-bold">{s.full_name}</span>
+              {late && <LateBadge />}
               {s.pending_count > 0 && <span className="chip bg-amber-400/15 text-amber-300">{s.pending_count} to review</span>}
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-1.5">

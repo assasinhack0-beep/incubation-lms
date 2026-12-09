@@ -131,6 +131,9 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    (safe to re-run). It makes `assasinhack0@gmail.com` the super admin (edit the email in the file for your own
    install) and, on its first run, gives existing trainers every permission, so nothing changes for them until the
    super admin adjusts it under **People → Edit**.
+10. **Attendance rules + leave:** run
+   [`supabase/migrations/20261212000000_attendance_rules.sql`](supabase/migrations/20261212000000_attendance_rules.sql).
+   First run sets class days Mon–Thu, 3:00–9:00 PM, late after 3:20 PM (all editable in Settings).
 
 ### 2. Frontend (Netlify)
 1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.

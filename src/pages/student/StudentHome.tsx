@@ -10,6 +10,7 @@ import { RoadmapPath } from '../../components/RoadmapPath'
 import { AnimatedNumber, Empty, PageLoader, ProgressBar, ProgressRing, StatCard } from '../../components/ui'
 import { AttendanceCard } from '../../components/attendance'
 import { AnnouncementsFeed } from '../../components/AnnouncementsFeed'
+import { LateComers } from '../../components/LateComers'
 import { pkDay } from '../../lib/attendance'
 
 export default function StudentHome() {
@@ -101,6 +102,7 @@ export default function StudentHome() {
 
       <AttendanceCard studentId={me.id} joined={pkDay(new Date(me.created_at))} from={meta.from} to={meta.to} />
       <AnnouncementsFeed userId={me.id} />
+      <LateComers meId={me.id} />
 
       {/* Needs changes */}
       {needsChanges.length > 0 && (
