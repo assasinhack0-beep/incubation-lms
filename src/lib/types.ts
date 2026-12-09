@@ -18,6 +18,8 @@ export interface Profile {
   permissions?: string[]
   /** Trainers: the batches they look after (super admin: all). */
   batches?: Batch[] | null
+  /** Bumped on every photo change; null = no photo. */
+  avatar_version?: number | null
 }
 
 export interface ProgressRow {
@@ -57,7 +59,7 @@ export interface OverviewRow extends Profile {
 
 export interface QueueRow extends ProgressRow {
   student_id: string
-  profiles: { full_name: string; track_id: TrackId | null; batch: Batch | null } | null
+  profiles: { full_name: string; track_id: TrackId | null; batch: Batch | null; avatar_version?: number | null } | null
 }
 
 export type AttendanceStatus = 'present' | 'late' | 'absent' | 'leave'

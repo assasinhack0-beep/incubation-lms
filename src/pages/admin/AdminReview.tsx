@@ -69,7 +69,7 @@ function QueueItem({ r, info }: { r: QueueRow; info?: { task: Task; level: Level
   return (
     <motion.div layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 60, height: 0, marginTop: 0 }} className="card p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-3">
-        <Avatar name={r.profiles?.full_name ?? '?'} size={36} from={meta?.from} to={meta?.to} />
+        <Avatar name={r.profiles?.full_name ?? '?'} size={36} from={meta?.from} to={meta?.to} id={r.student_id} v={r.profiles?.avatar_version} />
         <div className="min-w-0 flex-1">
           <Link to={`/admin/students/${r.student_id}`} className="font-bold hover:underline">{r.profiles?.full_name}</Link>
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-400">

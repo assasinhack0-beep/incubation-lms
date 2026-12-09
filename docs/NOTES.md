@@ -17,7 +17,7 @@
    First run grants existing admins every permission (guarded by "column did not exist yet"); re-runs never do.
 
 ## Local test rig (cloud session)
-- `dockerd &` then `npx supabase start -x studio,imgproxy,mailpit,realtime,storage-api,logflare,vector,supavisor,postgres-meta`
+- `dockerd &` then `npx supabase start -x studio,imgproxy,mailpit,realtime,logflare,vector,supavisor,postgres-meta`
   (local admin: admin@test.dev / password123). Apply migrations with
   `docker exec -i supabase_db_incubation-lms psql -U postgres -v ON_ERROR_STOP=1 < file.sql`.
 - Push function locally: `npx supabase functions serve --no-verify-jwt --env-file <file with VAPID_PRIVATE_KEY>`,
@@ -56,7 +56,7 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
 - [x] 2. cursor-pointer (global rules in src/index.css; read-only calendar days and task status icons use cursor-default) on every clickable element; not-allowed when disabled.
 - [x] 3. Batch-scoped admins (migration `20261213000000_batch_scope.sql`, tests t/scope.mjs + e2e/scope.mjs): Boys / Girls / both,
         enforced in RLS + every RPC (queue, attendance, leave, reports, announcements, people). Super admin sees all.
-- [ ] 4. Student photos: Storage bucket `avatars` + RLS; client crop square, 256px WebP (~30 KB), max 2 MB input,
+- [x] 4. Student photos (migration `20261214000000_avatars.sql`, tests t/avatar.mjs + e2e/avatar.mjs): Storage bucket `avatars` + RLS; client crop square, 256px WebP (~30 KB), max 2 MB input,
         version-based cache busting; delete the object when a student is deleted (Storage API, not SQL).
 - [ ] 5. Performance + security pass: EXPLAIN ANALYZE hot queries, indexes; re-audit RLS + SECURITY DEFINER
         (search_path, perm + batch checks), revoke grants, rate-limit sensitive RPCs, strict CSP + headers,
@@ -83,3 +83,10 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   **New reports (item 7) and any new RPC must call `_staff_can_see` / use `_my_student_ids()`.**
   Frontend: `useCan().batches`, `useBatchFilter()` (src/components/BatchFilter.tsx), RoleFields `batchOptions`/`batches`.
   Also fixed: deleting a trainer who had reviewed work failed (FK set-null hit task_progress_guard).
+- 4: private bucket `avatars` (100 KB max, webp/jpeg), object name = user id. Storage RLS: signed-in read;
+  write/delete via `_can_edit_avatar(name)` (self if active; super; trainers with students.edit/delete in scope).
+  `set_avatar(user, present)` bumps `profiles.avatar_version` (checks the object exists; audits staff changes).
+  Client: src/lib/avatar.ts (crop → 256 px WebP, JPEG fallback, ≤40 KB; Cache API `avatars-v1` keyed by id+version,
+  so each version downloads once per device), AvatarEditor modal, `<Avatar id v>`. Delete flow removes the object
+  through the Storage API before `admin_delete_user`. CSP (item 5) must allow `img-src blob:`.
+  Local rig: storage-api must NOT be excluded from `supabase start` any more.

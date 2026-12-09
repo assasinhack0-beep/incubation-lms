@@ -137,6 +137,9 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
 11. **Batch-scoped trainers:** run
    [`supabase/migrations/20261213000000_batch_scope.sql`](supabase/migrations/20261213000000_batch_scope.sql).
    Existing trainers keep both batches; the super admin narrows them under **People → Edit → Looks after**.
+12. **Profile photos:** run
+   [`supabase/migrations/20261214000000_avatars.sql`](supabase/migrations/20261214000000_avatars.sql).
+   It creates the private `avatars` Storage bucket and its access rules. Students add a photo in **Settings**.
 
 ### 2. Frontend (Netlify)
 1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.

@@ -162,7 +162,7 @@ function StudentCard({ s, st, cur, lastActive, inactiveDays, att, i }: { s: Over
       <Link to={`/admin/students/${s.id}`} className={cx('card relative block overflow-hidden p-4 transition hover:border-white/15', !s.is_active && 'opacity-50')}>
         {meta && <div className="absolute -top-12 -right-12 h-32 w-32 rounded-full opacity-20 blur-2xl" style={{ background: meta.from }} />}
         <div className="relative flex items-start gap-3">
-          <Avatar name={s.full_name} size={44} from={meta?.from} to={meta?.to} />
+          <Avatar name={s.full_name} size={44} from={meta?.from} to={meta?.to} id={s.id} v={s.avatar_version} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <span className="truncate font-bold">{s.full_name}</span>

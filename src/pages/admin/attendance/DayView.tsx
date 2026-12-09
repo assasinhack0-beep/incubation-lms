@@ -47,7 +47,7 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
             const meta = s.track_id ? TRACK_BY_ID[s.track_id] : null
             return (
               <motion.div key={s.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className="card flex flex-wrap items-center gap-3 p-3">
-                <Avatar name={s.full_name} size={36} from={meta?.from} to={meta?.to} />
+                <Avatar name={s.full_name} size={36} from={meta?.from} to={meta?.to} id={s.id} v={s.avatar_version} />
                 <div className="min-w-0 flex-1">
                   <Link to={`/admin/students/${s.id}`} className="truncate font-bold hover:underline">{s.full_name}</Link>
                   {isLate(s.id) && <LateBadge className="ml-2 align-middle" />}

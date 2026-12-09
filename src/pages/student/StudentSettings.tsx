@@ -7,7 +7,8 @@ import { supabase, errorMessage } from '../../lib/supabase'
 import { qk } from '../../lib/queries'
 import { can } from '../../lib/perms'
 import { PageHeader } from '../../components/Layout'
-import { Spinner, TrackBadge } from '../../components/ui'
+import { Avatar, Spinner, TrackBadge } from '../../components/ui'
+import { AvatarEditor } from '../../components/AvatarEditor'
 import { InstallCard, NotificationSettings } from '../../components/prompts'
 
 const AdminSetup = lazy(() => import('../admin/setup/AdminSetup'))
@@ -19,6 +20,7 @@ export default function SettingsPage() {
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
   const [busy, setBusy] = useState<'name' | 'pw' | null>(null)
+  const [photo, setPhoto] = useState(false)
 
   const saveName = async () => {
     if (!name.trim()) return toast.error('Name cannot be empty.')
@@ -46,6 +48,11 @@ export default function SettingsPage() {
       <PageHeader title="Settings" subtitle={me.email} />
       <div className="card p-5">
         <div className="mb-4 flex items-center gap-2 font-bold"><UserRound size={18} /> Profile</div>
+        <button type="button" className="mb-4 flex items-center gap-3 rounded-xl text-left text-sm text-ink-300 hover:text-white" onClick={() => setPhoto(true)}>
+          <Avatar name={me.full_name} id={me.id} v={me.avatar_version} size={56} />
+          <span><span className="font-semibold text-ink-100">{me.avatar_version ? 'Change photo' : 'Add a photo'}</span><br />Everyone in the app can see it.</span>
+        </button>
+        <AvatarEditor userId={me.id} name={me.full_name} version={me.avatar_version} open={photo} onClose={() => setPhoto(false)} />
         <label className="label" htmlFor="name">Full name</label>
         <input id="name" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
         {me.role === 'student' && (

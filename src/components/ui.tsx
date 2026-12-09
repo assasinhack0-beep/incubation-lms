@@ -3,6 +3,7 @@ import { animate, AnimatePresence, motion, useInView, useMotionValue, useTransfo
 import { X, Loader2 } from 'lucide-react'
 import clsx from 'clsx'
 import { TRACK_BY_ID, type TrackId } from '../content'
+import { useAvatarUrl } from '../lib/queries/avatar'
 
 export const cx = clsx
 
@@ -66,8 +67,11 @@ export function ProgressBar({ pct, from = '#8b5cf6', to = '#22d3ee', className, 
   )
 }
 
-export function Avatar({ name, size = 36, from = '#8b5cf6', to = '#22d3ee' }: { name: string; size?: number; from?: string; to?: string }) {
+/** Photo when the person has one (id + version), otherwise initials on a gradient. */
+export function Avatar({ name, size = 36, from = '#8b5cf6', to = '#22d3ee', id, v }: { name: string; size?: number; from?: string; to?: string; id?: string; v?: number | null }) {
+  const photo = useAvatarUrl(id, v).data
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('')
+  if (photo && v) return <img src={photo} alt={name} width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
   return (
     <div
       className="grid shrink-0 place-items-center rounded-full font-bold text-white shadow-inner"

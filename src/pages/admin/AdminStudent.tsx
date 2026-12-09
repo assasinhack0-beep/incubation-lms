@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, KeyRound, Pencil } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Camera, KeyRound, Pencil } from 'lucide-react'
 import { useAppConfig, useAttendance, useOverview, useProfile } from '../../lib/queries'
 import { addDays, attendanceStats, pctText, pkDay } from '../../lib/attendance'
 import { MonthCalendar } from '../../components/attendance'
@@ -15,6 +15,7 @@ import { EditUserModal } from './users/EditUserModal'
 import { useCan } from '../../lib/perms'
 import { LateBadge } from '../../components/LateBadge'
 import { useIsLateComer } from '../../lib/queries'
+import { AvatarEditor } from '../../components/AvatarEditor'
 import { ResetPasswordModal } from './users/ResetPasswordModal'
 import type { Profile } from '../../lib/types'
 
@@ -33,6 +34,7 @@ export default function AdminStudent() {
   const { can } = useCan()
   const isLate = useIsLateComer()
   const [reset, setReset] = useState(false)
+  const [photo, setPhoto] = useState(false)
 
   if (!profile && (overview.isLoading || direct.isLoading)) return <PageLoader />
   if (!profile) return <Empty icon="🔍" title="Student not found" />
@@ -88,7 +90,12 @@ export default function AdminStudent() {
       <div className="card relative overflow-hidden p-5 sm:p-6">
         <div className="absolute -top-20 -right-10 h-60 w-60 rounded-full opacity-25 blur-3xl" style={{ background: s.meta.from }} />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <Avatar name={profile.full_name} size={64} from={s.meta.from} to={s.meta.to} />
+          {can('students.edit') ? (
+            <button type="button" className="relative shrink-0 self-start rounded-full" onClick={() => setPhoto(true)} aria-label="Change photo" title="Change photo">
+              <Avatar name={profile.full_name} size={64} from={s.meta.from} to={s.meta.to} id={profile.id} v={profile.avatar_version} />
+              <span className="absolute -right-1 -bottom-1 grid h-6 w-6 place-items-center rounded-full border border-white/15 bg-ink-800 text-ink-200"><Camera size={12} /></span>
+            </button>
+          ) : <Avatar name={profile.full_name} size={64} from={s.meta.from} to={s.meta.to} id={profile.id} v={profile.avatar_version} />}
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-extrabold">{profile.full_name}</h1>
             <div className="text-sm text-ink-300">{profile.email}</div>
@@ -132,6 +139,7 @@ export default function AdminStudent() {
       )}
       <EditUserModal user={edit ? profile : null} onClose={() => setEdit(false)} />
       <ResetPasswordModal user={reset ? profile : null} onClose={() => setReset(false)} />
+      <AvatarEditor userId={profile.id} name={profile.full_name} version={profile.avatar_version} open={photo} onClose={() => setPhoto(false)} />
     </div>
   )
 }

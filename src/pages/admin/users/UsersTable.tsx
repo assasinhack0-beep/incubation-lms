@@ -31,7 +31,7 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
               <motion.tr key={u.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className={cx('border-b border-white/[0.04] last:border-0', !u.is_active && 'opacity-50')}>
                 <td className="p-3 pl-4">
                   <div className="flex items-center gap-3">
-                    <Avatar name={u.full_name} size={34} />
+                    <Avatar name={u.full_name} size={34} id={u.id} v={u.avatar_version} />
                     <div className="min-w-0">
                       {u.role === 'student' ? <Link to={`/admin/students/${u.id}`} className="font-semibold hover:underline">{u.full_name}</Link> : <span className="font-semibold">{u.full_name}</span>}
                       <div className="truncate text-xs text-ink-400">{u.email}</div>

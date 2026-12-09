@@ -66,7 +66,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
         </nav>
         {profile && (
           <div className="card flex items-center gap-3 p-3">
-            <Avatar name={profile.full_name} from={t?.from} to={t?.to} />
+            <Avatar name={profile.full_name} from={t?.from} to={t?.to} id={profile.id} v={profile.avatar_version} />
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-bold">{profile.full_name}</div>
               <div className="truncate text-xs text-ink-400">{profile.role === 'student' ? t?.title : roleLabel(profile.role)}</div>
@@ -84,7 +84,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
           <Brand small />
           {profile && (
             <button onClick={signOut} className="flex items-center gap-2 rounded-lg p-1.5 text-ink-300" aria-label="Sign out">
-              <Avatar name={profile.full_name} size={30} from={t?.from} to={t?.to} />
+              <Avatar name={profile.full_name} size={30} from={t?.from} to={t?.to} id={profile.id} v={profile.avatar_version} />
               <LogOut size={16} />
             </button>
           )}

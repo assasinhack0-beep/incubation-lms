@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Trash2 } from 'lucide-react'
 import { useAdminAction } from '../../../lib/queries'
+import { removeAvatar } from '../../../lib/avatar'
 import { errorMessage } from '../../../lib/supabase'
 import type { Profile } from '../../../lib/types'
 import { Modal, Spinner } from '../../../components/ui'
@@ -10,8 +11,10 @@ export function DeleteUserModal({ user, onClose }: { user: Profile | null; onClo
   const act = useAdminAction()
   const [confirm, setConfirm] = useState('')
   useEffect(() => setConfirm(''), [user])
-  const go = () => {
+  const go = async () => {
     if (!user) return
+    // Delete the photo file through the Storage API first (after the account is gone, nobody may touch it).
+    if (user.avatar_version) await removeAvatar(user.id, false).catch(() => undefined)
     act.mutate({ fn: 'admin_delete_user', args: { p_user_id: user.id } }, {
       onSuccess: () => { toast.success(`${user.full_name} deleted`); onClose() },
       onError: (err) => toast.error(errorMessage(err)),
