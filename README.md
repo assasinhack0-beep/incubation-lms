@@ -62,6 +62,8 @@ Students can never approve their own work, read other students' data, or change 
 ## Setup (about 10 minutes)
 
 ### 1. Database (Supabase)
+Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`). The SQL below has already been run there.
+
 1. Open your Supabase project → **SQL Editor** → **New query**.
 2. Paste the whole of [`supabase/migrations/20261209000000_init.sql`](supabase/migrations/20261209000000_init.sql) and click **Run**.
    It is safe to run again later (for example after an update).
@@ -76,7 +78,7 @@ Students can never approve their own work, read other students' data, or change 
 ### 2. Frontend (Vercel)
 1. Import this GitHub repo in Vercel (framework: Vite; defaults are fine).
 2. Add environment variables from Supabase → **Project Settings → API** (or the **Connect** button):
-   - `VITE_SUPABASE_URL`: the project URL
+   - `VITE_SUPABASE_URL`: `https://vfjzygwfhyqtwcneifhu.supabase.co`
    - `VITE_SUPABASE_ANON_KEY`: the **anon / publishable** key (never the service_role / secret key)
 3. Deploy. `vercel.json` already handles SPA routing, long-term caching of assets and security headers.
 
