@@ -2,7 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useMe } from '../../auth/AuthProvider'
 import { useStudentTrack, useLevelCelebrations } from '../../lib/useStudentTrack'
-import { LevelHeader, TaskList } from '../../components/LevelView'
+import { LevelHeader, TaskList } from '../../components/level'
 import { PageLoader } from '../../components/ui'
 
 export default function StudentLevel() {

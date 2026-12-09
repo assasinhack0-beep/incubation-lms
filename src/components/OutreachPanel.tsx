@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import { toast } from 'sonner'
-import { Minus, Plus, Save, Flame, MessageCircle, Target, Trophy } from 'lucide-react'
+import { Save, Flame, MessageCircle, Target, Trophy } from 'lucide-react'
 import { useOutreach, useSaveOutreach } from '../lib/queries'
-import { OUTREACH_CHANNELS, OUTREACH_RESULTS, dayKey, streak, touches } from '../lib/progress'
+import { OUTREACH_CHANNELS, OUTREACH_RESULTS, dayKey, touches } from '../lib/progress'
 import type { OutreachLog } from '../lib/types'
 import { errorMessage } from '../lib/supabase'
 import { PageLoader, ProgressRing, Spinner, StatCard, cx } from './ui'
 import { burst } from './celebrate'
+import { Stepper } from './Stepper'
+import { useOutreachStats } from '../lib/useOutreachStats'
 
 type Draft = Omit<OutreachLog, 'student_id'>
 
@@ -15,21 +17,6 @@ const blank = (day: string): Draft => ({
   day, linkedin_requests: 0, linkedin_dms: 0, social_dms: 0, emails: 0, followups: 0, proposals: 0,
   replies: 0, calls: 0, clients: 0, notes: '',
 })
-
-function Stepper({ value, onChange, max = 500 }: { value: number; onChange: (n: number) => void; max?: number }) {
-  return (
-    <div className="flex items-center gap-1">
-      <button type="button" className="grid h-9 w-9 place-items-center rounded-lg bg-white/5 hover:bg-white/10" onClick={() => onChange(Math.max(0, value - 1))} aria-label="Decrease"><Minus size={14} /></button>
-      <input
-        className="input h-9 w-16 px-1 text-center font-bold tabular-nums"
-        inputMode="numeric"
-        value={value}
-        onChange={(e) => onChange(Math.min(max, Math.max(0, parseInt(e.target.value.replace(/\D/g, '') || '0', 10))))}
-      />
-      <button type="button" className="grid h-9 w-9 place-items-center rounded-lg bg-white/5 hover:bg-white/10" onClick={() => onChange(Math.min(max, value + 1))} aria-label="Increase"><Plus size={14} /></button>
-    </div>
-  )
-}
 
 export function OutreachPanel({ studentId, editable }: { studentId: string; editable: boolean }) {
   const q = useOutreach(studentId)
@@ -44,29 +31,7 @@ export function OutreachPanel({ studentId, editable }: { studentId: string; edit
     setDraft(existing ? { ...existing, notes: existing.notes ?? '' } : blank(day))
   }, [existing, day])
 
-  const stats = useMemo(() => {
-    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 6)
-    const last7 = logs.filter((l) => l.day >= dayKey(cutoff))
-    const t7 = last7.reduce((a, l) => a + touches(l), 0)
-    const all = logs.reduce((a, l) => a + touches(l), 0)
-    const rAll = logs.reduce((a, l) => a + l.replies, 0)
-    return {
-      t7,
-      replyRate: all ? (rAll / all) * 100 : 0,
-      clients: logs.reduce((a, l) => a + l.clients, 0),
-      streak: streak(logs.filter((l) => touches(l) >= 100).map((l) => l.day)),
-    }
-  }, [logs])
-
-  const chart = useMemo(() => {
-    const out: { day: string; log?: OutreachLog }[] = []
-    for (let i = 13; i >= 0; i--) {
-      const d = new Date(); d.setDate(d.getDate() - i)
-      const k = dayKey(d)
-      out.push({ day: k, log: logs.find((l) => l.day === k) })
-    }
-    return out
-  }, [logs])
+  const { stats, chart } = useOutreachStats(logs)
 
   if (q.isLoading) return <PageLoader />
 

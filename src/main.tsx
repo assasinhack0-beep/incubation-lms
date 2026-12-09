@@ -30,6 +30,8 @@ const queryClient = new QueryClient({
       refetchOnReconnect: false,
       retry: 1,
       staleTime: 60_000,
+      // Keep unused data around so moving between pages doesn't refetch it.
+      gcTime: 30 * 60_000,
     },
   },
 })

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useInfiniteQuery, useQueryClient, useMutation, type InfiniteData } from '@tanstack/react-query'
-import { supabase } from './supabase'
-import type { Announcement, AuditRow } from './types'
+import { supabase } from '../supabase'
+import type { Announcement, AuditRow } from '../types'
 
 /** Lists that grow forever are fetched in pages (keyset on created_at / at), newest first. */
 

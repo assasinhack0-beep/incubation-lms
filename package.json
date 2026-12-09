@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "lint": "eslint src"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -22,11 +23,14 @@
     "sonner": "^2.0.8"
   },
   "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/eslint-parser": "^8.1.5",
     "@tailwindcss/vite": "^4.3.5",
     "@types/canvas-confetti": "^1.9.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.16.0",
     "supabase": "^3.5.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",

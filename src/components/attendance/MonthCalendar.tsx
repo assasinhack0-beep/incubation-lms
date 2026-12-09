@@ -1,0 +1,84 @@
+import { useState } from 'react'
+import { motion } from 'motion/react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useAppConfig, useAttendance } from '../../lib/queries'
+import { CELL_STYLE, attendanceStats, cellKind, dayLabel, daysBetween, isoDow, monthEnd, monthLabel, monthStart, pctText, pkDay, shiftMonth } from '../../lib/attendance'
+import { cx } from '../ui'
+import { Legend } from './Legend'
+import { OverrideModal } from './OverrideModal'
+
+/** One student's month. Trainers can click a day to change it. */
+export function MonthCalendar({ studentId, joined, studentName, editable }: { studentId: string; joined: string; studentName?: string; editable?: boolean }) {
+  const cfg = useAppConfig()
+  const today = cfg.data?.today ?? pkDay()
+  const [month, setMonth] = useState(monthStart(today))
+  const end = monthEnd(month)
+  const att = useAttendance(studentId, month, end)
+  const [edit, setEdit] = useState<string | null>(null)
+  const c = cfg.data
+  if (!c) return null
+  if (!c.att_configured) return <p className="text-sm text-ink-400">Attendance is not set up yet (Settings → Attendance location).</p>
+
+  const rows = att.data ?? []
+  const byDay = new Map(rows.map((r) => [r.day, r]))
+  const stats = attendanceStats(rows, month, end, c, joined)
+  const days = daysBetween(month, end)
+  const lead = isoDow(month) - 1
+
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <button className="rounded-lg p-1.5 text-ink-300 hover:bg-white/10" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Previous month"><ChevronLeft size={18} /></button>
+        <div className="text-center">
+          <div className="font-bold">{monthLabel(month)}</div>
+          <div className="text-xs text-ink-400">{pctText(stats.pct)} · {stats.present} present · {stats.absent} absent{stats.leave ? ` · ${stats.leave} leave` : ''}</div>
+        </div>
+        <button className="rounded-lg p-1.5 text-ink-300 hover:bg-white/10 disabled:opacity-30" onClick={() => setMonth(shiftMonth(month, 1))} disabled={month >= monthStart(today)} aria-label="Next month"><ChevronRight size={18} /></button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-ink-400 uppercase">
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <div key={i}>{d}</div>)}
+      </div>
+      <div className="mt-1 grid grid-cols-7 gap-1">
+        {Array.from({ length: lead }, (_, i) => <div key={`l${i}`} />)}
+        {days.map((d, i) => {
+          const rec = byDay.get(d)
+          const k = cellKind(d, rec, c, joined)
+          const canEdit = editable && d <= today
+          return (
+            <motion.button
+              key={d}
+              type="button"
+              disabled={!canEdit}
+              onClick={() => setEdit(d)}
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: i * 0.008 }}
+              title={`${dayLabel(d)}: ${CELL_STYLE[k].label || '—'}${rec?.note ? ` — ${rec.note}` : ''}${rec?.distance_m != null ? ` (${rec.distance_m} m, ±${rec.accuracy_m} m)` : ''}`}
+              className={cx(
+                'relative grid aspect-square place-items-center rounded-lg text-xs font-semibold',
+                CELL_STYLE[k].bg,
+                k === 'future' || k === 'before' || k === 'off' ? 'text-ink-500' : 'text-white',
+                d === today && 'ring-2 ring-white/60',
+                canEdit && 'cursor-pointer hover:ring-2 hover:ring-violet-400',
+              )}
+            >
+              {Number(d.slice(8))}
+              {rec?.source === 'manual' && <span className="absolute top-0.5 right-1 text-[8px] opacity-80">✎</span>}
+            </motion.button>
+          )
+        })}
+      </div>
+      <Legend />
+      {editable && (
+        <OverrideModal
+          open={!!edit}
+          onClose={() => setEdit(null)}
+          studentId={studentId}
+          studentName={studentName ?? 'Student'}
+          day={edit ?? today}
+          current={edit ? byDay.get(edit) : undefined}
+        />
+      )}
+    </div>
+  )
+}

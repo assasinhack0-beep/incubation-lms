@@ -8,9 +8,9 @@ import { qk } from '../../lib/queries'
 import { can } from '../../lib/perms'
 import { PageHeader } from '../../components/Layout'
 import { Spinner, TrackBadge } from '../../components/ui'
-import { InstallCard, NotificationSettings } from '../../components/AppPrompts'
+import { InstallCard, NotificationSettings } from '../../components/prompts'
 
-const AdminSetup = lazy(() => import('../admin/AdminSetup'))
+const AdminSetup = lazy(() => import('../admin/setup/AdminSetup'))
 
 export default function SettingsPage() {
   const me = useMe()

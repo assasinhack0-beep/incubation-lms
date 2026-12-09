@@ -21,7 +21,7 @@ const AdminStudent = lazy(() => import('./pages/admin/AdminStudent'))
 const AdminReview = lazy(() => import('./pages/admin/AdminReview'))
 const AdminUsers = lazy(() => import('./pages/admin/users/AdminUsers'))
 const AdminRoadmaps = lazy(() => import('./pages/admin/AdminRoadmaps'))
-const AdminAttendance = lazy(() => import('./pages/admin/AdminAttendance'))
+const AdminAttendance = lazy(() => import('./pages/admin/attendance/AdminAttendance'))
 const AdminAnnouncements = lazy(() => import('./pages/admin/AdminAnnouncements'))
 const AdminAudit = lazy(() => import('./pages/admin/AdminAudit'))
 

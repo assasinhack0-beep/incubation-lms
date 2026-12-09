@@ -11,6 +11,7 @@ import type { OverviewRow } from '../../lib/types'
 import { PageHeader } from '../../components/Layout'
 import { Avatar, Empty, PageLoader, ProgressBar, StatCard, TrackBadge, cx, useDebounced } from '../../components/ui'
 import { errorMessage } from '../../lib/supabase'
+import { Segment } from '../../components/Segment'
 import { useCan } from '../../lib/perms'
 
 type Sort = 'attention' | 'progress' | 'name' | 'activity'
@@ -27,7 +28,7 @@ export default function AdminOverview() {
   const [sort, setSort] = useState<Sort>('attention')
   const cfg = useAppConfig()
   const today = cfg.data?.today ?? pkDay()
-  const att = useAttendance('all', addDays(today, -29), today, !!cfg.data?.att_configured)
+  const att = useAttendance('all', addDays(today, -29), today, !!cfg.data?.att_configured, true)
   const attBy = useMemo(() => {
     const m = new Map<string, AttStats>()
     const c = cfg.data
@@ -143,19 +144,6 @@ export default function AdminOverview() {
           {filtered.map((e, i) => <StudentCard key={e.s.id} {...e} i={i} />)}
         </div>
       )}
-    </div>
-  )
-}
-
-export function Segment<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: [T, string][] }) {
-  return (
-    <div className="flex rounded-xl border border-white/10 bg-ink-900/80 p-1">
-      {options.map(([v, l]) => (
-        <button key={v} onClick={() => onChange(v)} className={cx('relative rounded-lg px-3 py-1.5 text-sm font-semibold', value === v ? 'text-white' : 'text-ink-400')}>
-          {value === v && <motion.span layoutId={`seg-${options.map((o) => o[0]).join()}`} className="absolute inset-0 rounded-lg bg-white/10" />}
-          <span className="relative">{l}</span>
-        </button>
-      ))}
     </div>
   )
 }

@@ -1,0 +1,130 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { supabase } from '../supabase'
+import { loadTrack, type TrackId } from '../../content'
+import type { OutreachLog, Profile, ProgressRow, ProgressStatus } from '../types'
+import { dayKey } from '../progress'
+import { qk, PROGRESS_COLS, PROFILE_COLS } from './keys'
+
+/** Roadmap content, a profile, and a student's own progress and outreach. */
+export function useTrack(id: TrackId | null | undefined) {
+  return useQuery({
+    queryKey: qk.track(id as TrackId),
+    queryFn: () => loadTrack(id as TrackId),
+    enabled: !!id,
+    staleTime: Infinity,
+    gcTime: Infinity,
+  })
+}
+
+export async function fetchProfile(id: string) {
+  let { data, error } = await supabase.from('profiles').select(PROFILE_COLS).eq('id', id).single()
+  // Before the attendance/push SQL is run, notify_off does not exist yet: keep working without it.
+  if (error?.code === '42703') ({ data, error } = await supabase.from('profiles').select(PROFILE_COLS.replace(',notify_off,permissions', '')).eq('id', id).single())
+  if (error) throw error
+  return data as Profile
+}
+
+export function useProfile(id: string | undefined) {
+  return useQuery({
+    queryKey: qk.profile(id ?? ''),
+    queryFn: () => fetchProfile(id!),
+    enabled: !!id,
+    staleTime: 10 * 60_000,
+  })
+}
+
+export function useProgress(studentId: string | undefined) {
+  return useQuery({
+    queryKey: qk.progress(studentId ?? ''),
+    enabled: !!studentId,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('task_progress').select(PROGRESS_COLS).eq('student_id', studentId!)
+      if (error) throw error
+      return data as ProgressRow[]
+    },
+  })
+}
+
+export function useOutreach(studentId: string | undefined, days = 60) {
+  return useQuery({
+    queryKey: qk.outreach(studentId ?? ''),
+    enabled: !!studentId,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const since = new Date()
+      since.setDate(since.getDate() - days)
+      const { data, error } = await supabase
+        .from('outreach_logs')
+        .select('*')
+        .eq('student_id', studentId!)
+        .gte('day', dayKey(since))
+        .order('day', { ascending: false })
+      if (error) throw error
+      return data as OutreachLog[]
+    },
+  })
+}
+
+/** Student: mark done / undo / submit proof. Optimistic, patches cache. */
+export function useSaveTask(studentId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: { taskId: string; levelId: string; status: ProgressStatus | null; proof?: string }) => {
+      if (v.status === null) {
+        const { error } = await supabase.from('task_progress').delete().eq('student_id', studentId).eq('task_id', v.taskId)
+        if (error) throw error
+        return null
+      }
+      const { data, error } = await supabase
+        .from('task_progress')
+        .upsert({ student_id: studentId, task_id: v.taskId, level_id: v.levelId, status: v.status, proof: v.proof ?? null })
+        .select(PROGRESS_COLS)
+        .single()
+      if (error) throw error
+      return data as ProgressRow
+    },
+    onMutate: async (v) => {
+      await qc.cancelQueries({ queryKey: qk.progress(studentId) })
+      const prev = qc.getQueryData<ProgressRow[]>(qk.progress(studentId))
+      qc.setQueryData<ProgressRow[]>(qk.progress(studentId), (rows = []) => {
+        const rest = rows.filter((r) => r.task_id !== v.taskId)
+        if (v.status === null) return rest
+        const old = rows.find((r) => r.task_id === v.taskId)
+        return [
+          ...rest,
+          {
+            task_id: v.taskId, level_id: v.levelId, status: v.status, proof: v.proof ?? null,
+            feedback: old?.feedback ?? null, reviewed_at: old?.reviewed_at ?? null, updated_at: new Date().toISOString(),
+          },
+        ]
+      })
+      return { prev }
+    },
+    onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(qk.progress(studentId), ctx.prev),
+    onSuccess: (row, v) => {
+      if (!row) return
+      qc.setQueryData<ProgressRow[]>(qk.progress(studentId), (rows = []) => [...rows.filter((r) => r.task_id !== v.taskId), row])
+    },
+  })
+}
+
+export function useSaveOutreach(studentId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (log: Omit<OutreachLog, 'student_id'>) => {
+      const { data, error } = await supabase
+        .from('outreach_logs')
+        .upsert({ ...log, student_id: studentId })
+        .select('*')
+        .single()
+      if (error) throw error
+      return data as OutreachLog
+    },
+    onSuccess: (row) => {
+      qc.setQueryData<OutreachLog[]>(qk.outreach(studentId), (rows = []) =>
+        [row, ...rows.filter((r) => r.day !== row.day)].sort((a, b) => (a.day < b.day ? 1 : -1)),
+      )
+    },
+  })
+}

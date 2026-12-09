@@ -8,7 +8,7 @@ import { useOutreach } from '../../lib/queries'
 import { rankFor, streak, dayKey } from '../../lib/progress'
 import { RoadmapPath } from '../../components/RoadmapPath'
 import { AnimatedNumber, Empty, PageLoader, ProgressBar, ProgressRing, StatCard } from '../../components/ui'
-import { AttendanceCard } from '../../components/Attendance'
+import { AttendanceCard } from '../../components/attendance'
 import { AnnouncementsFeed } from '../../components/AnnouncementsFeed'
 import { pkDay } from '../../lib/attendance'
 

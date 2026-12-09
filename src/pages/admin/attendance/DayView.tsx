@@ -1,0 +1,67 @@
+import { Link } from 'react-router-dom'
+import { motion } from 'motion/react'
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Pencil } from 'lucide-react'
+import { CELL_STYLE, addDays, cellKind, dayLabel } from '../../../lib/attendance'
+import type { OverviewRow } from '../../../lib/types'
+import { TRACK_BY_ID } from '../../../content'
+import { Avatar, Empty, StatCard, TrackBadge, cx } from '../../../components/ui'
+import { joinedDay, type ViewProps } from './shared'
+
+/** Everyone on one day: who marked, how far away, and a Change button. */
+export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, loading }: ViewProps & { day: string; setDay: (d: string) => void; onEdit: (s: OverviewRow) => void; loading: boolean }) {
+  const list = students.map((s) => {
+    const rec = byStudent.get(s.id)?.get(day)
+    return { s, rec, kind: cellKind(day, rec, cfg, joinedDay(s)) }
+  })
+  const count = (k: string[]) => list.filter((x) => k.includes(x.kind)).length
+  const present = count(['present'])
+  const order = { open: 0, missed: 0, absent: 1, leave: 2, present: 3, off: 4, before: 5, future: 6 } as const
+  list.sort((a, b) => order[a.kind] - order[b.kind] || a.s.full_name.localeCompare(b.s.full_name))
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <button className="rounded-lg p-2 text-ink-300 hover:bg-white/10" onClick={() => setDay(addDays(day, -1))} aria-label="Previous day"><ChevronLeft size={18} /></button>
+        <input type="date" className="input w-auto" value={day} max={today} onChange={(e) => e.target.value && setDay(e.target.value)} aria-label="Day" />
+        <button className="rounded-lg p-2 text-ink-300 hover:bg-white/10 disabled:opacity-30" onClick={() => setDay(addDays(day, 1))} disabled={day >= today} aria-label="Next day"><ChevronRight size={18} /></button>
+        <span className="text-sm font-semibold text-ink-300">{day === today ? 'Today' : dayLabel(day)}</span>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatCard label="Present" value={present} suffix={` / ${students.length}`} icon={<MapPin size={14} />} accent="#10b981" />
+        <StatCard label={day === today ? 'Not marked yet' : 'Absent'} value={count(['open', 'missed', 'absent'])} icon={<CalendarDays size={14} />} accent="#f43f5e" delay={0.05} />
+        <StatCard label="Leave" value={count(['leave'])} icon={<CalendarDays size={14} />} accent="#0ea5e9" delay={0.1} />
+        <StatCard label="Rate" value={students.length ? Math.round((present / students.length) * 100) : 0} suffix="%" icon={<CalendarDays size={14} />} accent="#8b5cf6" delay={0.15} />
+      </div>
+      {!cfg.att_days.includes(((new Date(`${day}T00:00:00Z`).getUTCDay() || 7))) && <p className="mt-3 text-sm text-ink-400">No class is scheduled on this day.</p>}
+
+      {loading ? (
+        <div className="mt-5 grid gap-2">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-16" />)}</div>
+      ) : students.length === 0 ? (
+        <div className="mt-5"><Empty icon="🎓" title="No active students in this batch" /></div>
+      ) : (
+        <div className="mt-5 flex flex-col gap-2">
+          {list.map(({ s, rec, kind }, i) => {
+            const meta = s.track_id ? TRACK_BY_ID[s.track_id] : null
+            return (
+              <motion.div key={s.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className="card flex flex-wrap items-center gap-3 p-3">
+                <Avatar name={s.full_name} size={36} from={meta?.from} to={meta?.to} />
+                <div className="min-w-0 flex-1">
+                  <Link to={`/admin/students/${s.id}`} className="truncate font-bold hover:underline">{s.full_name}</Link>
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-400">
+                    <TrackBadge id={s.track_id} />
+                    {s.batch && <span className="capitalize">{s.batch}</span>}
+                    {rec?.source === 'gps' && rec.distance_m != null && <span>· {new Date(rec.marked_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Karachi' })} · {rec.distance_m} m away (±{rec.accuracy_m} m)</span>}
+                    {rec?.source === 'manual' && <span>· set by trainer</span>}
+                    {rec?.note && <span className="italic">· “{rec.note}”</span>}
+                  </div>
+                </div>
+                <span className={cx('chip px-3 py-1 text-xs text-white', CELL_STYLE[kind].bg)}>{CELL_STYLE[kind].label || '—'}</span>
+                <button className="btn-ghost py-1.5" onClick={() => onEdit(s)} aria-label={`Change attendance for ${s.full_name}`}><Pencil size={14} /> Change</button>
+              </motion.div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}

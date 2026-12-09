@@ -44,9 +44,14 @@ The level also covers who to target per field, a message formula, a value-first 
 PKT evening for US/UK clients), a 3-step follow-up sequence, and discovery calls.
 
 ### Roles
-- **Student:** sees only their own roadmap, progress, XP, rank, streak and outreach tracker.
-- **Trainer (admin):** dashboard of all students (sorted by who needs attention), review queue, any student's roadmap
-  and outreach, add/edit/pause/delete users, set or reset passwords, browse all roadmaps.
+- **Student:** sees only their own roadmap, progress, XP, rank, streak, attendance and outreach tracker.
+- **Trainer (admin):** dashboard of all students (sorted by who needs attention), any student's roadmap and outreach,
+  browse all roadmaps. Everything else depends on the permissions the super admin gives them:
+  add students · edit students · delete students · reset student passwords · review work · manage attendance ·
+  send announcements · app settings (attendance location, push setup). Pages and buttons they may not use are hidden.
+- **Super admin:** everything, plus the only one who can add, edit, delete, promote or demote trainers and admins,
+  change roles and permissions, and read the **Audit log** (who changed what, kept for a year).
+  There is always at least one active super admin, and nobody can delete, demote or pause themselves.
 
 Access rules are enforced **in the database** (Row Level Security + checks inside each function), not just in the UI.
 Students can never approve their own work, read other students' data, or change their own role or field.
@@ -121,6 +126,11 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    as `VAPID_PRIVATE_KEY`. Then turn notifications on in **Settings → Notifications** and press **Send test**.
    The setup card shows devices, pushes sent and the last error, if any.
 8. **Attendance:** at the center, **Settings → Attendance location → Use my current location** → Save.
+9. **Super admin + permissions:** paste and run
+   [`supabase/migrations/20261211000000_super_admin.sql`](supabase/migrations/20261211000000_super_admin.sql)
+   (safe to re-run). It makes `assasinhack0@gmail.com` the super admin (edit the email in the file for your own
+   install) and, on its first run, gives existing trainers every permission, so nothing changes for them until the
+   super admin adjusts it under **People → Edit**.
 
 ### 2. Frontend (Netlify)
 1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.
@@ -165,8 +175,22 @@ burn that with 30 users; this one is designed to stay far below it.
 - Users are created by a `SECURITY DEFINER` SQL function, so there are no Edge Functions to deploy and no service key
   anywhere in the frontend.
 
-Rough numbers: a student session is ~5–20 KB of database egress; the trainer dashboard for 30 students is ~60 KB.
-At 30 users × several sessions a day you stay in the low hundreds of MB a month.
+- **Paged lists:** announcements (20 at a time), audit log (50), attendance past the 1000-row API cap.
+  The dashboard reads a slim attendance column set (status only) for its 30-day percentages.
+- **Static files:** hashed JS/CSS cached for a year (`immutable`), HTML and service worker always re-checked,
+  manifest cached a day and icons a week. The service worker serves the app shell offline and never caches API calls.
+
+**Measured egress** (JSON sizes from the real API, before gzip, so an upper bound) for 30 students and 2 trainers:
+
+| Who | Per app open | Per day (typical) |
+| --- | --- | --- |
+| Student | ~20 KB (profile, progress, 40 days of attendance, announcements); ~36 KB with the outreach page | ~60–110 KB (3 opens) |
+| Trainer | ~85 KB dashboard (30-student overview + review queue + 30-day attendance); attendance month grid ~160 KB when opened | ~0.5 MB |
+| **Total** | | **~3–4.5 MB/day → ~100–135 MB/month, about 2–3% of the free 5 GB** |
+
+Push notifications are sent by the Edge Function (~4 KB each to the browser's push service), well inside the
+free 500,000 invocations a month. App files come from Netlify's CDN, not Supabase: about 260 KB gzipped on first
+visit, then cached.
 
 > Note: Supabase pauses free projects after 7 days with no activity. During holidays, log in once a week or upgrade to Pro.
 
@@ -186,10 +210,14 @@ Push to GitHub and Netlify redeploys automatically.
 ```
 src/
   content/          roadmap data (types, shared career levels, 8 tracks)
-  lib/              supabase client, queries (cache rules), progress maths
+  lib/              supabase client, perms, progress + attendance maths, PWA/push helpers
+  lib/queries/      data layer: TanStack Query hooks per domain (keys + egress rules in keys.ts)
   auth/             session + profile
-  components/       layout, roadmap path, level/task cards, outreach panel, celebrations
+  components/       layout, ui kit, roadmap path, level/ (task cards), attendance/, prompts/ (install, push)
   pages/student/    home, level, outreach, settings
-  pages/admin/      dashboard, review queue, student detail, people, roadmaps
-supabase/migrations the complete backend in one SQL file
+  pages/admin/      dashboard, review queue, student detail, users/ (people), attendance/, setup/, audit log
+supabase/migrations backend SQL, one file per release (run in order)
+supabase/functions  push (Web Push sender)
 ```
+Components stay under 200 lines (`npm run lint`, ESLint `max-lines`): UI is split into small presentational
+pieces, data access lives in `lib/queries`, and logic in hooks.

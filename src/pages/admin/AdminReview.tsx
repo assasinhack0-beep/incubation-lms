@@ -11,7 +11,7 @@ import { TRACK_BY_ID, type Task, type Level } from '../../content'
 import type { QueueRow } from '../../lib/types'
 import { PageHeader } from '../../components/Layout'
 import { Avatar, Empty, PageLoader, Spinner, TrackBadge, cx } from '../../components/ui'
-import { Segment } from './AdminOverview'
+import { Segment } from '../../components/Segment'
 
 export default function AdminReview() {
   const q = useReviewQueue()

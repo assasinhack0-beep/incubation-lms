@@ -5,7 +5,7 @@ import { LogOut, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { Avatar, cx } from './ui'
 import { CelebrationHost } from './celebrate'
-import { PromptBanner, usePushSync } from './AppPrompts'
+import { PromptBanner, usePushSync } from './prompts'
 import { TRACK_BY_ID } from '../content'
 import { roleLabel } from '../lib/perms'
 
