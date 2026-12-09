@@ -8,6 +8,16 @@ import { AuthProvider } from './auth/AuthProvider'
 import App from './App'
 import './index.css'
 
+// After a redeploy, an open tab may ask for code files that no longer exist.
+// Reload once to pick up the new version instead of showing a broken page.
+window.addEventListener('vite:preloadError', (e) => {
+  const last = Number(sessionStorage.getItem('reloaded-for-update') ?? 0)
+  if (Date.now() - last < 10_000) return // avoid reload loops
+  e.preventDefault()
+  sessionStorage.setItem('reloaded-for-update', String(Date.now()))
+  window.location.reload()
+})
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
