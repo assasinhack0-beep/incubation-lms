@@ -145,3 +145,19 @@ body {
     }
   }
 }
+
+/* Cursors: a hand on everything you can click, "not allowed" when it is disabled.
+   (Tailwind v4 no longer gives buttons a pointer by default.) */
+@layer base {
+  button, [role='button'], [role='tab'], [role='switch'], [role='menuitem'], [role='option'],
+  a[href], summary, select, label:has(input[type='checkbox'], input[type='radio'], [role='switch']),
+  input[type='checkbox'], input[type='radio'], input[type='file'], input[type='color'],
+  input[type='date']::-webkit-calendar-picker-indicator, input[type='time']::-webkit-calendar-picker-indicator,
+  [data-clickable] {
+    cursor: pointer;
+  }
+  button:disabled, [aria-disabled='true'], select:disabled, input:disabled, fieldset:disabled *,
+  label:has(input:disabled) {
+    cursor: not-allowed;
+  }
+}

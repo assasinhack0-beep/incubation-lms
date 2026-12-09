@@ -18,6 +18,7 @@ export function CheckButton({ task, row, meta, done, student, onToggle, xpPop, c
             aria-label={task.proof !== 'check' ? (done ? 'Approved' : 'Needs proof') : done ? 'Mark as not done' : 'Mark as done'}
             className={cx(
               'grid h-8 w-8 place-items-center rounded-xl border-2 transition',
+              (!student || task.proof !== 'check') && 'cursor-default', // status icon, not a control
               done ? 'border-transparent text-white' : 'border-white/15 text-transparent',
               student && task.proof === 'check' && !done && 'hover:border-violet-400/70 hover:bg-violet-500/10',
               task.proof !== 'check' && !done && 'border-dashed',

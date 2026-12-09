@@ -60,6 +60,7 @@ export function MonthCalendar({ studentId, joined, studentName, editable }: { st
                 k === 'future' || k === 'before' || k === 'off' ? 'text-ink-500' : 'text-white',
                 d === today && 'ring-2 ring-white/60',
                 canEdit && 'cursor-pointer hover:ring-2 hover:ring-violet-400',
+                !editable && 'cursor-default', // read-only calendar, not a disabled control
               )}
             >
               {Number(d.slice(8))}

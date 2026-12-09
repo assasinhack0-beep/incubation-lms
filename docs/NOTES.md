@@ -53,7 +53,7 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
         on class days to unmarked students (skip approved leave); admin sets any day present/late/absent/leave + note.
         Leave requests: student submits date(s) + reason → push + in-app to admins of that batch; approve/reject
         notifies the student; approved leave counts as leave.
-- [ ] 2. cursor-pointer on every clickable element; not-allowed when disabled.
+- [x] 2. cursor-pointer (global rules in src/index.css; read-only calendar days and task status icons use cursor-default) on every clickable element; not-allowed when disabled.
 - [ ] 3. Batch-scoped admins (Boys / Girls / both), enforced in RLS + every RPC (queue, attendance, leave, reports,
         announcements, people). Super admin sees all.
 - [ ] 4. Student photos: Storage bucket `avatars` + RLS; client crop square, 256px WebP (~30 KB), max 2 MB input,
