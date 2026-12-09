@@ -1,0 +1,178 @@
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { motion } from 'motion/react'
+import { Activity, Clock, Flame, GraduationCap, RefreshCw, Search, TrendingUp, UserPlus } from 'lucide-react'
+import { useOverview } from '../../lib/queries'
+import { useTracks } from '../../lib/useTracks'
+import { computeTrack, rankFor, timeAgo } from '../../lib/progress'
+import { TRACKS, TRACK_BY_ID, type TrackId } from '../../content'
+import type { OverviewRow } from '../../lib/types'
+import { PageHeader } from '../../components/Layout'
+import { Avatar, Empty, PageLoader, ProgressBar, StatCard, TrackBadge, cx, useDebounced } from '../../components/ui'
+import { errorMessage } from '../../lib/supabase'
+
+type Sort = 'attention' | 'progress' | 'name' | 'activity'
+
+export default function AdminOverview() {
+  const q = useOverview()
+  const students = useMemo(() => (q.data ?? []).filter((r) => r.role === 'student'), [q.data])
+  const { tracks, loading } = useTracks(students.map((s) => s.track_id))
+  const [search, setSearch] = useState('')
+  const term = useDebounced(search.trim().toLowerCase())
+  const [batch, setBatch] = useState<'all' | 'boys' | 'girls'>('all')
+  const [track, setTrack] = useState<'all' | TrackId>('all')
+  const [sort, setSort] = useState<Sort>('attention')
+
+  const enriched = useMemo(
+    () =>
+      students.map((s) => {
+        const t = s.track_id ? tracks.get(s.track_id) : undefined
+        const st = t ? computeTrack(t, new Set(s.done_ids)) : null
+        const cur = st?.levels[st.currentIndex]
+        const lastActive = s.last_activity ?? s.last_seen_at
+        const inactiveDays = lastActive ? (Date.now() - new Date(lastActive).getTime()) / 86400000 : 999
+        return { s, st, cur, lastActive, inactiveDays }
+      }),
+    [students, tracks],
+  )
+
+  const filtered = useMemo(() => {
+    const list = enriched.filter(({ s }) =>
+      (batch === 'all' || s.batch === batch) &&
+      (track === 'all' || s.track_id === track) &&
+      (!term || s.full_name.toLowerCase().includes(term) || s.email.includes(term)),
+    )
+    const score = (x: (typeof list)[number]) => x.s.pending_count * 10 + (x.inactiveDays > 3 ? 5 : 0) + (x.s.is_active ? 0 : -100)
+    return list.sort((a, b) => {
+      if (sort === 'progress') return (b.st?.pct ?? 0) - (a.st?.pct ?? 0)
+      if (sort === 'name') return a.s.full_name.localeCompare(b.s.full_name)
+      if (sort === 'activity') return a.inactiveDays - b.inactiveDays
+      return score(b) - score(a)
+    })
+  }, [enriched, batch, track, term, sort])
+
+  if (q.isLoading || loading) return <PageLoader />
+  if (q.error) return <Empty icon="⚠️" title="Could not load the dashboard" text={errorMessage(q.error)} />
+
+  const active = enriched.filter((e) => e.s.is_active)
+  const pending = students.reduce((a, s) => a + s.pending_count, 0)
+  const activeToday = active.filter((e) => e.inactiveDays < 1).length
+  const avg = active.length ? active.reduce((a, e) => a + (e.st?.pct ?? 0), 0) / active.length : 0
+  const touches7 = students.reduce((a, s) => a + s.touches_7d, 0)
+
+  return (
+    <div>
+      <PageHeader title="Trainer dashboard" subtitle="Everyone's progress at a glance. Sorted by who needs attention first.">
+        <div className="flex gap-2">
+          <button className="btn-ghost" onClick={() => q.refetch()} disabled={q.isFetching} aria-label="Refresh">
+            <RefreshCw size={16} className={cx(q.isFetching && 'animate-spin')} /> Refresh
+          </button>
+          <Link to="/admin/users?new=1" className="btn-primary"><UserPlus size={16} /> Add student</Link>
+        </div>
+      </PageHeader>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <StatCard label="Students" value={active.length} icon={<GraduationCap size={14} />} accent="#8b5cf6" />
+        <StatCard label="Active today" value={activeToday} icon={<Activity size={14} />} accent="#10b981" delay={0.05} />
+        <StatCard label="To review" value={pending} icon={<Clock size={14} />} accent="#f59e0b" delay={0.1} />
+        <StatCard label="Avg progress" value={Math.round(avg * 100)} suffix="%" icon={<TrendingUp size={14} />} accent="#22d3ee" delay={0.15} />
+        <StatCard label="Outreach (7d)" value={touches7} icon={<Flame size={14} />} accent="#ec4899" delay={0.2} />
+      </div>
+
+      {pending > 0 && (
+        <Link to="/admin/review" className="card mt-4 flex items-center gap-3 border-amber-400/30 bg-amber-400/[0.06] p-4 transition hover:bg-amber-400/10">
+          <Clock className="text-amber-300" size={20} />
+          <span className="flex-1 font-semibold">{pending} submission{pending > 1 ? 's' : ''} waiting for review. Students can't unlock the next level until they're approved.</span>
+          <span className="text-sm font-bold text-amber-300">Review →</span>
+        </Link>
+      )}
+
+      {/* Filters */}
+      <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center">
+        <div className="relative flex-1">
+          <Search size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-ink-400" />
+          <input className="input pl-9" placeholder="Search students" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Segment value={batch} onChange={setBatch} options={[['all', 'All'], ['boys', 'Boys'], ['girls', 'Girls']]} />
+          <select className="input w-auto" value={track} onChange={(e) => setTrack(e.target.value as TrackId | 'all')} aria-label="Field">
+            <option value="all">All fields</option>
+            {TRACKS.map((t) => <option key={t.id} value={t.id}>{t.emoji} {t.title}</option>)}
+          </select>
+          <select className="input w-auto" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort">
+            <option value="attention">Needs attention</option>
+            <option value="progress">Most progress</option>
+            <option value="activity">Recently active</option>
+            <option value="name">Name</option>
+          </select>
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="mt-6">
+          <Empty icon="🎓" title={students.length ? 'No students match these filters' : 'No students yet'} text={students.length ? undefined : 'Add your first student and assign their field.'}>
+            {!students.length && <Link to="/admin/users?new=1" className="btn-primary"><UserPlus size={16} /> Add student</Link>}
+          </Empty>
+        </div>
+      ) : (
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((e, i) => <StudentCard key={e.s.id} {...e} i={i} />)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function Segment<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: [T, string][] }) {
+  return (
+    <div className="flex rounded-xl border border-white/10 bg-ink-900/80 p-1">
+      {options.map(([v, l]) => (
+        <button key={v} onClick={() => onChange(v)} className={cx('relative rounded-lg px-3 py-1.5 text-sm font-semibold', value === v ? 'text-white' : 'text-ink-400')}>
+          {value === v && <motion.span layoutId={`seg-${options.map((o) => o[0]).join()}`} className="absolute inset-0 rounded-lg bg-white/10" />}
+          <span className="relative">{l}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function StudentCard({ s, st, cur, lastActive, inactiveDays, i }: { s: OverviewRow; st: ReturnType<typeof computeTrack> | null; cur: ReturnType<typeof computeTrack>['levels'][number] | undefined; lastActive: string | null; inactiveDays: number; i: number }) {
+  const meta = s.track_id ? TRACK_BY_ID[s.track_id] : null
+  const rank = rankFor(st?.pct ?? 0)
+  return (
+    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.4) }} whileHover={{ y: -3 }}>
+      <Link to={`/admin/students/${s.id}`} className={cx('card relative block overflow-hidden p-4 transition hover:border-white/15', !s.is_active && 'opacity-50')}>
+        {meta && <div className="absolute -top-12 -right-12 h-32 w-32 rounded-full opacity-20 blur-2xl" style={{ background: meta.from }} />}
+        <div className="relative flex items-start gap-3">
+          <Avatar name={s.full_name} size={44} from={meta?.from} to={meta?.to} />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="truncate font-bold">{s.full_name}</span>
+              {s.pending_count > 0 && <span className="chip bg-amber-400/15 text-amber-300">{s.pending_count} to review</span>}
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <TrackBadge id={s.track_id} />
+              {s.batch && <span className="chip bg-white/5 text-ink-300 capitalize">{s.batch}</span>}
+              {!s.is_active && <span className="chip bg-white/5 text-ink-400">Inactive</span>}
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-xl font-extrabold tabular-nums">{Math.round((st?.pct ?? 0) * 100)}%</div>
+            <div className="text-[11px] text-ink-400">{rank.emoji} {rank.name}</div>
+          </div>
+        </div>
+        <ProgressBar pct={st?.pct ?? 0} from={meta?.from} to={meta?.to} className="relative mt-4" height={6} />
+        <div className="relative mt-3 truncate text-xs text-ink-300">
+          {cur ? <>Level {cur.level.number}/{st?.levels.length}: <span className="font-semibold text-ink-100">{cur.level.title}</span></> : 'No field assigned'}
+        </div>
+        <div className="relative mt-3 flex items-center justify-between text-xs">
+          <span className={cx('flex items-center gap-1.5', inactiveDays > 3 ? 'text-rose-300' : 'text-ink-400')}>
+            <span className={cx('h-2 w-2 rounded-full', inactiveDays < 1 ? 'bg-emerald-400' : inactiveDays <= 3 ? 'bg-amber-400' : 'bg-rose-500')} />
+            {timeAgo(lastActive)}
+          </span>
+          <span className="text-ink-400">⭐ {st?.xp ?? 0} XP{s.touches_7d > 0 && <> · 📣 {s.touches_7d}/wk</>}</span>
+        </div>
+      </Link>
+    </motion.div>
+  )
+}

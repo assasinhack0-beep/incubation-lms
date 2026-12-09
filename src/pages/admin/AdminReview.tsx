@@ -1,0 +1,105 @@
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { AnimatePresence, motion } from 'motion/react'
+import { toast } from 'sonner'
+import { Link2, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
+import { useReview, useReviewQueue } from '../../lib/queries'
+import { useTracks } from '../../lib/useTracks'
+import { errorMessage } from '../../lib/supabase'
+import { timeAgo } from '../../lib/progress'
+import { TRACK_BY_ID, type Task, type Level } from '../../content'
+import type { QueueRow } from '../../lib/types'
+import { PageHeader } from '../../components/Layout'
+import { Avatar, Empty, PageLoader, Spinner, TrackBadge, cx } from '../../components/ui'
+import { Segment } from './AdminOverview'
+
+export default function AdminReview() {
+  const q = useReviewQueue()
+  const rows = useMemo(() => q.data ?? [], [q.data])
+  const { tracks, loading } = useTracks(rows.map((r) => r.profiles?.track_id))
+  const [batch, setBatch] = useState<'all' | 'boys' | 'girls'>('all')
+
+  const lookup = useMemo(() => {
+    const m = new Map<string, { task: Task; level: Level }>()
+    tracks.forEach((t) => t.levels.forEach((level) => level.tasks.forEach((task) => m.set(task.id, { task, level }))))
+    return m
+  }, [tracks])
+
+  if (q.isLoading || loading) return <PageLoader />
+  const shown = rows.filter((r) => batch === 'all' || r.profiles?.batch === batch)
+
+  return (
+    <div>
+      <PageHeader title="Review queue" subtitle="Oldest first. Approving a task counts it toward the student's level unlock.">
+        <div className="flex gap-2">
+          <Segment value={batch} onChange={setBatch} options={[['all', 'All'], ['boys', 'Boys'], ['girls', 'Girls']]} />
+          <button className="btn-ghost" onClick={() => q.refetch()} disabled={q.isFetching} aria-label="Refresh"><RefreshCw size={16} className={cx(q.isFetching && 'animate-spin')} /></button>
+        </div>
+      </PageHeader>
+      {shown.length === 0 ? (
+        <Empty icon="✅" title="All caught up!" text="No submissions waiting for review." />
+      ) : (
+        <div className="flex flex-col gap-3">
+          <AnimatePresence initial={false}>
+            {shown.map((r) => (
+              <QueueItem key={`${r.student_id}:${r.task_id}`} r={r} info={lookup.get(r.task_id)} />
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function QueueItem({ r, info }: { r: QueueRow; info?: { task: Task; level: Level } }) {
+  const review = useReview()
+  const [fb, setFb] = useState('')
+  const [showFb, setShowFb] = useState(false)
+  const meta = r.profiles?.track_id ? TRACK_BY_ID[r.profiles.track_id] : null
+  const isUrl = /^https?:\/\/\S+$/i.test((r.proof ?? '').trim())
+
+  const go = (status: 'approved' | 'changes_requested') => {
+    if (status === 'changes_requested' && !fb.trim()) { setShowFb(true); return toast.error('Write what the student should change.') }
+    review.mutate({ studentId: r.student_id, taskId: r.task_id, status, feedback: fb }, {
+      onSuccess: () => toast.success(status === 'approved' ? `Approved for ${r.profiles?.full_name}` : 'Sent back with feedback'),
+      onError: (e) => toast.error(errorMessage(e)),
+    })
+  }
+
+  return (
+    <motion.div layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 60, height: 0, marginTop: 0 }} className="card p-4 sm:p-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <Avatar name={r.profiles?.full_name ?? '?'} size={36} from={meta?.from} to={meta?.to} />
+        <div className="min-w-0 flex-1">
+          <Link to={`/admin/students/${r.student_id}`} className="font-bold hover:underline">{r.profiles?.full_name}</Link>
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-400">
+            <TrackBadge id={r.profiles?.track_id} />
+            {r.profiles?.batch && <span className="capitalize">{r.profiles.batch}</span>}
+            <span>· {timeAgo(r.updated_at)}</span>
+          </div>
+        </div>
+      </div>
+      <div className="mt-3">
+        <div className="text-xs font-semibold text-ink-400">Level {info?.level.number}: {info?.level.title}</div>
+        <div className="font-bold">{info?.task.title ?? r.task_id}</div>
+        {info && <p className="mt-1 line-clamp-2 text-sm text-ink-300">{info.task.description}</p>}
+      </div>
+      <div className="mt-3 rounded-xl border border-white/[0.06] bg-ink-900/60 p-3">
+        {isUrl ? (
+          <a href={r.proof!.trim()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 truncate text-sm font-semibold text-cyan-300 hover:underline"><Link2 size={14} className="shrink-0" /><span className="truncate">{r.proof}</span></a>
+        ) : <p className="text-sm whitespace-pre-wrap text-ink-200">{r.proof}</p>}
+      </div>
+      {r.feedback && <p className="mt-2 text-xs text-ink-400">Previous feedback: {r.feedback}</p>}
+      <AnimatePresence>
+        {showFb && (
+          <motion.textarea initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 80 }} exit={{ opacity: 0, height: 0 }} className="input mt-3" placeholder="Feedback (optional when approving, required when requesting changes)" value={fb} onChange={(e) => setFb(e.target.value)} maxLength={2000} />
+        )}
+      </AnimatePresence>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button className="btn bg-emerald-500/90 text-white hover:bg-emerald-500" onClick={() => go('approved')} disabled={review.isPending}>{review.isPending ? <Spinner /> : <ShieldCheck size={15} />} Approve</button>
+        <button className="btn-danger" onClick={() => go('changes_requested')} disabled={review.isPending}><XCircle size={15} /> Request changes</button>
+        {!showFb && <button className="btn-ghost" onClick={() => setShowFb(true)}>Add feedback</button>}
+      </div>
+    </motion.div>
+  )
+}

@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --color-ink-950: #07070d;
+  --color-ink-900: #0b0b14;
+  --color-ink-850: #10101c;
+  --color-ink-800: #151524;
+  --color-ink-700: #1e1e33;
+  --color-ink-600: #2a2a44;
+  --color-ink-500: #3b3b5c;
+  --color-ink-400: #6b6b8f;
+  --color-ink-300: #9a9abb;
+  --color-ink-200: #c8c8de;
+  --color-ink-100: #ececf7;
+  --color-brand-500: #8b5cf6;
+  --color-brand-400: #a78bfa;
+  --color-cyan-glow: #22d3ee;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink-900 text-ink-100 antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 10% -10%, rgb(139 92 246 / 0.12), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgb(34 211 238 / 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgb(139 92 246 / 0.4);
+}
+
+@utility card {
+  @apply rounded-2xl border border-white/[0.06] bg-ink-800/70 backdrop-blur-sm;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-gradient-to-r from-violet-500 to-indigo-500 text-white shadow-lg shadow-violet-500/20 hover:brightness-110;
+}
+@utility btn-ghost {
+  @apply btn border border-white/10 bg-white/[0.03] text-ink-100 hover:bg-white/[0.07];
+}
+@utility btn-danger {
+  @apply btn border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20;
+}
+@utility input {
+  @apply w-full rounded-xl border border-white/10 bg-ink-900/80 px-3.5 py-2.5 text-sm text-ink-100 placeholder:text-ink-400
+    outline-none transition focus:border-violet-400/60 focus:ring-4 focus:ring-violet-500/15;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-semibold tracking-wide text-ink-300 uppercase;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold;
+}
+
+.shimmer {
+  background: linear-gradient(110deg, transparent 20%, rgb(255 255 255 / 0.08) 40%, transparent 60%);
+  background-size: 200% 100%;
+  animation: shimmer 2.4s linear infinite;
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.skeleton {
+  @apply rounded-xl bg-white/[0.05];
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

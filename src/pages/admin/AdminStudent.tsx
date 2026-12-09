@@ -1,0 +1,114 @@
+import { useState } from 'react'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, KeyRound, Pencil } from 'lucide-react'
+import { useOverview, useProfile } from '../../lib/queries'
+import { useStudentTrack } from '../../lib/useStudentTrack'
+import { rankFor, timeAgo } from '../../lib/progress'
+import { RoadmapPath } from '../../components/RoadmapPath'
+import { LevelHeader, TaskList } from '../../components/LevelView'
+import { OutreachPanel } from '../../components/OutreachPanel'
+import { Avatar, Empty, PageLoader, ProgressRing, TrackBadge } from '../../components/ui'
+import { Segment } from './AdminOverview'
+import { EditUserModal, ResetPasswordModal } from './AdminUsers'
+import type { Profile } from '../../lib/types'
+
+export default function AdminStudent() {
+  const { id, slug } = useParams()
+  const overview = useOverview()
+  const fromOverview = overview.data?.find((r) => r.id === id)
+  const direct = useProfile(fromOverview ? undefined : id)
+  const profile: Profile | undefined = fromOverview ?? direct.data
+  const s = useStudentTrack(id, profile?.track_id)
+  const [tab, setTab] = useState<'roadmap' | 'outreach'>('roadmap')
+  const [edit, setEdit] = useState(false)
+  const [reset, setReset] = useState(false)
+
+  if (!profile && (overview.isLoading || direct.isLoading)) return <PageLoader />
+  if (!profile) return <Empty icon="🔍" title="Student not found" />
+  if (!profile.track_id) {
+    return (
+      <div>
+        <Back />
+        <Empty icon="🧭" title={`${profile.full_name} has no field assigned`}>
+          <button className="btn-primary" onClick={() => setEdit(true)}><Pencil size={16} /> Assign field</button>
+        </Empty>
+        <EditUserModal user={edit ? profile : null} onClose={() => setEdit(false)} />
+      </div>
+    )
+  }
+  if (s.loading || !s.state || !s.meta) return <PageLoader />
+
+  // Level detail
+  if (slug) {
+    const idx = s.state.levels.findIndex((l) => l.level.slug === slug)
+    const l = s.state.levels[idx]
+    if (!l) return <Navigate to={`/admin/students/${id}`} replace />
+    const prev = s.state.levels[idx - 1]
+    const next = s.state.levels[idx + 1]
+    return (
+      <div>
+        <Link to={`/admin/students/${id}`} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-300 hover:text-white">
+          <ArrowLeft size={16} /> {profile.full_name}
+        </Link>
+        {!l.unlocked && <div className="card mb-4 border-amber-400/20 bg-amber-400/5 p-3 text-sm text-amber-200">🔒 This level is still locked for the student.</div>}
+        <LevelHeader l={l} meta={s.meta} />
+        <TaskList l={l} rows={s.rows} mode={{ kind: 'admin', studentId: profile.id }} meta={s.meta} />
+        <div className="mt-8 flex justify-between">
+          {prev ? <Link className="btn-ghost" to={`/admin/students/${id}/level/${prev.level.slug}`}><ArrowLeft size={16} /> Level {prev.level.number}</Link> : <span />}
+          {next && <Link className="btn-ghost" to={`/admin/students/${id}/level/${next.level.slug}`}>Level {next.level.number} <ArrowRight size={16} /></Link>}
+        </div>
+      </div>
+    )
+  }
+
+  const rank = rankFor(s.state.pct)
+  const cur = s.state.levels[s.state.currentIndex]
+  return (
+    <div>
+      <Back />
+      <div className="card relative overflow-hidden p-5 sm:p-6">
+        <div className="absolute -top-20 -right-10 h-60 w-60 rounded-full opacity-25 blur-3xl" style={{ background: s.meta.from }} />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+          <Avatar name={profile.full_name} size={64} from={s.meta.from} to={s.meta.to} />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl font-extrabold">{profile.full_name}</h1>
+            <div className="text-sm text-ink-300">{profile.email}</div>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <TrackBadge id={profile.track_id} />
+              {profile.batch && <span className="chip bg-white/5 text-ink-300 capitalize">{profile.batch} batch</span>}
+              <span className="chip bg-white/5 text-ink-300">{rank.emoji} {rank.name}</span>
+              <span className="chip bg-white/5 text-ink-300">Last seen {timeAgo(profile.last_seen_at)}</span>
+            </div>
+            <div className="mt-2 text-sm text-ink-300">Now on <b className="text-ink-100">Level {cur.level.number}: {cur.level.title}</b> · {s.state.xp} XP · {s.state.pending} in review</div>
+          </div>
+          <ProgressRing pct={s.state.pct} size={96} stroke={9} from={s.meta.from} to={s.meta.to}>
+            <span className="text-lg font-extrabold">{Math.round(s.state.pct * 100)}%</span>
+          </ProgressRing>
+        </div>
+        <div className="relative mt-5 flex flex-wrap gap-2">
+          <button className="btn-ghost" onClick={() => setEdit(true)}><Pencil size={15} /> Edit</button>
+          <button className="btn-ghost" onClick={() => setReset(true)}><KeyRound size={15} /> Reset password</button>
+        </div>
+      </div>
+
+      <div className="mt-6 mb-4">
+        <Segment value={tab} onChange={setTab} options={[['roadmap', 'Roadmap'], ['outreach', 'Outreach']]} />
+      </div>
+      {tab === 'roadmap' ? (
+        <RoadmapPath state={s.state} meta={s.meta} viewAll hrefFor={(l) => `/admin/students/${id}/level/${l.level.slug}`} />
+      ) : (
+        <OutreachPanel studentId={profile.id} editable={false} />
+      )}
+      <EditUserModal user={edit ? profile : null} onClose={() => setEdit(false)} />
+      <ResetPasswordModal user={reset ? profile : null} onClose={() => setReset(false)} />
+    </div>
+  )
+}
+
+function Back() {
+  return (
+    <Link to="/admin" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-300 hover:text-white">
+      <ArrowLeft size={16} /> All students
+    </Link>
+  )
+}
