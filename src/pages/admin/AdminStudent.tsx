@@ -66,6 +66,12 @@ export default function AdminStudent() {
   return (
     <div>
       <Back />
+      {!profile.is_active && (
+        <div className="card mb-4 flex flex-wrap items-center gap-3 border-rose-400/30 bg-rose-500/[0.07] p-3 text-sm text-rose-100">
+          <span className="flex-1">⏸ This account is paused. {profile.full_name.split(' ')[0]} can log in but sees an "Account paused" screen and cannot save progress.</span>
+          <button className="btn-ghost py-1.5" onClick={() => setEdit(true)}>Reactivate</button>
+        </div>
+      )}
       <div className="card relative overflow-hidden p-5 sm:p-6">
         <div className="absolute -top-20 -right-10 h-60 w-60 rounded-full opacity-25 blur-3xl" style={{ background: s.meta.from }} />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -76,6 +82,7 @@ export default function AdminStudent() {
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <TrackBadge id={profile.track_id} />
               {profile.batch && <span className="chip bg-white/5 text-ink-300 capitalize">{profile.batch} batch</span>}
+              {!profile.is_active && <span className="chip bg-rose-500/15 text-rose-300">⏸ Inactive</span>}
               <span className="chip bg-white/5 text-ink-300">{rank.emoji} {rank.name}</span>
               <span className="chip bg-white/5 text-ink-300">Last seen {timeAgo(profile.last_seen_at)}</span>
             </div>
