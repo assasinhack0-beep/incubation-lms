@@ -134,6 +134,9 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
 10. **Attendance rules + leave:** run
    [`supabase/migrations/20261212000000_attendance_rules.sql`](supabase/migrations/20261212000000_attendance_rules.sql).
    First run sets class days Mon–Thu, 3:00–9:00 PM, late after 3:20 PM (all editable in Settings).
+11. **Batch-scoped trainers:** run
+   [`supabase/migrations/20261213000000_batch_scope.sql`](supabase/migrations/20261213000000_batch_scope.sql).
+   Existing trainers keep both batches; the super admin narrows them under **People → Edit → Looks after**.
 
 ### 2. Frontend (Netlify)
 1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.

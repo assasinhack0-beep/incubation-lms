@@ -1,5 +1,14 @@
 import { useAuth } from '../auth/AuthProvider'
-import type { Profile } from './types'
+import type { Batch, Profile } from './types'
+
+export const BATCHES: Batch[] = ['boys', 'girls']
+export const batchLabel = (b: Batch) => (b === 'boys' ? 'Boys' : 'Girls')
+
+/** Batches a staff member looks after. Super admin: all. Enforced in the database too. */
+export function scopeOf(p?: Pick<Profile, 'role' | 'batches'> | null): Batch[] {
+  if (!p || p.role === 'super_admin' || !p.batches?.length) return BATCHES
+  return BATCHES.filter((b) => p.batches!.includes(b))
+}
 
 /** What a regular admin (trainer) can be allowed to do. Enforced in the database too. */
 export const PERMISSIONS = [
@@ -36,5 +45,7 @@ export function useCan() {
     can: (perm: Perm) => can(profile, perm),
     isSuper: isSuper(profile),
     isStaff: isStaff(profile),
+    /** Batches I look after; one entry means a single-batch trainer. */
+    batches: scopeOf(profile),
   }
 }

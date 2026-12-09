@@ -44,7 +44,7 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
                   {isLate(u.id) && <LateBadge className="ml-1" />}
                 </td>
                 <td className="p-3">{u.role === 'student' ? <TrackBadge id={u.track_id} /> : <Access u={u} />}</td>
-                <td className="p-3 text-ink-300 capitalize">{u.batch ?? '—'}</td>
+                <td className="p-3 text-ink-300 capitalize">{u.role === 'admin' ? (u.batches?.length === 1 ? u.batches[0] : 'Both') : u.role === 'super_admin' ? 'All' : u.batch ?? '—'}</td>
                 <td className="p-3 text-ink-300">{timeAgo(u.last_seen_at)}</td>
                 <td className="p-3 pr-4">
                   <div className="flex justify-end gap-1">

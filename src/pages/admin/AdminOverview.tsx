@@ -11,11 +11,11 @@ import type { OverviewRow } from '../../lib/types'
 import { PageHeader } from '../../components/Layout'
 import { Avatar, Empty, PageLoader, ProgressBar, StatCard, TrackBadge, cx, useDebounced } from '../../components/ui'
 import { errorMessage } from '../../lib/supabase'
-import { Segment } from '../../components/Segment'
 import { useCan } from '../../lib/perms'
 import { LeaveAlert } from './attendance/LeaveAlert'
 import { LateBadge } from '../../components/LateBadge'
 import { useIsLateComer } from '../../lib/queries'
+import { useBatchFilter } from '../../components/BatchFilter'
 
 type Sort = 'attention' | 'progress' | 'name' | 'activity'
 
@@ -26,7 +26,7 @@ export default function AdminOverview() {
   const { tracks, loading } = useTracks(students.map((s) => s.track_id))
   const [search, setSearch] = useState('')
   const term = useDebounced(search.trim().toLowerCase())
-  const [batch, setBatch] = useState<'all' | 'boys' | 'girls'>('all')
+  const { batch, node: batchFilter } = useBatchFilter()
   const [track, setTrack] = useState<'all' | TrackId>('all')
   const [sort, setSort] = useState<Sort>('attention')
   const cfg = useAppConfig()
@@ -124,7 +124,7 @@ export default function AdminOverview() {
           <input className="input pl-9" placeholder="Search students" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <div className="flex flex-wrap gap-2">
-          <Segment value={batch} onChange={setBatch} options={[['all', 'All'], ['boys', 'Boys'], ['girls', 'Girls']]} />
+          {batchFilter}
           <select className="input w-auto" value={track} onChange={(e) => setTrack(e.target.value as TrackId | 'all')} aria-label="Field">
             <option value="all">All fields</option>
             {TRACKS.map((t) => <option key={t.id} value={t.id}>{t.emoji} {t.title}</option>)}

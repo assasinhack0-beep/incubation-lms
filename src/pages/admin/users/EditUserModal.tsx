@@ -16,18 +16,19 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
   const act = useAdminAction()
   const qc = useQueryClient()
   const { profile: me } = useAuth()
-  const { isSuper } = useCan()
+  const { isSuper, batches: myBatches } = useCan()
   const [name, setName] = useState('')
   const [role, setRole] = useState<Role>('student')
   const [track, setTrack] = useState<TrackId | ''>('')
   const [batch, setBatch] = useState<Batch | ''>('')
   const [active, setActive] = useState(true)
   const [perms, setPerms] = useState<Perm[]>([])
+  const [batches, setBatches] = useState<Batch[]>([])
 
   useEffect(() => {
     if (!user) return
     setName(user.full_name); setRole(user.role); setTrack(user.track_id ?? ''); setBatch(user.batch ?? ''); setActive(user.is_active)
-    setPerms((user.permissions ?? []) as Perm[])
+    setPerms((user.permissions ?? []) as Perm[]); setBatches(user.batches ?? ['boys', 'girls'])
   }, [user])
 
   const self = user?.id === me?.id
@@ -35,11 +36,15 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
     e.preventDefault()
     if (!user) return
     if (role === 'student' && !track) return toast.error('Pick a field for the student.')
+    if (isSuper && role === 'admin' && !batches.length) return toast.error('Pick at least one batch for the trainer.')
     try {
       await act.mutateAsync({ fn: 'admin_update_user', args: { p_user_id: user.id, p_full_name: name, p_role: role, p_track: role === 'student' ? track : null, p_batch: role === 'student' && batch ? batch : null, p_is_active: active } })
       const old = [...(user.permissions ?? [])].sort().join()
       if (isSuper && role === 'admin' && (user.role !== 'admin' || old !== [...perms].sort().join())) {
         await act.mutateAsync({ fn: 'super_set_permissions', args: { p_user_id: user.id, p_permissions: perms } })
+      }
+      if (isSuper && role === 'admin' && [...(user.batches ?? ['boys', 'girls'])].sort().join() !== [...batches].sort().join()) {
+        await act.mutateAsync({ fn: 'super_set_batches', args: { p_user_id: user.id, p_batches: batches } })
       }
       qc.invalidateQueries({ queryKey: qk.profile(user.id) })
       toast.success('Saved')
@@ -53,7 +58,8 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
     <Modal open={!!user} onClose={onClose} title={`Edit ${user?.full_name ?? ''}`} wide>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div><label className="label" htmlFor="en">Full name</label><input id="en" className="input" required value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></div>
-        <RoleFields role={role} setRole={setRole} roles={isSuper && !self ? ['student', 'admin', 'super_admin'] : [role]} track={track} setTrack={setTrack} batch={batch} setBatch={setBatch} />
+        <RoleFields role={role} setRole={setRole} roles={isSuper && !self ? ['student', 'admin', 'super_admin'] : [role]} track={track} setTrack={setTrack} batch={batch} setBatch={setBatch} batchOptions={myBatches}
+          {...(isSuper ? { batches, setBatches } : {})} />
         {isSuper && role === 'admin' && <PermissionPicker value={perms} onChange={setPerms} />}
         {user && user.track_id && track && track !== user.track_id && (
           <p className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">Changing the field starts the student on a new roadmap. Their old progress is kept and comes back if you switch back.</p>

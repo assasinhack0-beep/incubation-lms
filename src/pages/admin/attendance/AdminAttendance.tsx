@@ -13,13 +13,14 @@ import { DayView } from './DayView'
 import { MonthView } from './MonthView'
 import { groupByStudent } from './shared'
 import { LeavePanel } from './LeavePanel'
+import { useBatchFilter } from '../../../components/BatchFilter'
 
 export default function AdminAttendance() {
   const cfg = useAppConfig()
   const overview = useOverview()
   const today = cfg.data?.today ?? pkDay()
   const [tab, setTab] = useState<'day' | 'month'>('day')
-  const [batch, setBatch] = useState<'all' | 'boys' | 'girls'>('all')
+  const { batch, node: batchFilter } = useBatchFilter()
   const [day, setDay] = useState(today)
   const [month, setMonth] = useState(monthStart(today))
   const viewMonth = tab === 'day' ? monthStart(day) : month
@@ -57,7 +58,7 @@ export default function AdminAttendance() {
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <Segment value={tab} onChange={setTab} options={[['day', 'Day'], ['month', 'Month']]} />
-        <Segment value={batch} onChange={setBatch} options={[['all', 'All'], ['boys', 'Boys'], ['girls', 'Girls']]} />
+        {batchFilter}
       </div>
 
       {tab === 'day' ? (

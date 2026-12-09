@@ -13,13 +13,14 @@ import { genPassword } from './password'
 
 export function AddUserModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const act = useAdminAction()
-  const { isSuper } = useCan()
+  const { isSuper, batches: myBatches } = useCan()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState(genPassword)
   const [role, setRole] = useState<Role>('student')
   const [track, setTrack] = useState<TrackId | ''>('')
-  const [batch, setBatch] = useState<Batch | ''>('')
+  const [batch, setBatch] = useState<Batch | ''>(myBatches.length === 1 ? myBatches[0] : '')
+  const [batches, setBatches] = useState<Batch[]>(['boys', 'girls'])
   const [perms, setPerms] = useState<Perm[]>(['students.create', 'students.edit', 'passwords.reset', 'review', 'attendance', 'announcements'])
   const [created, setCreated] = useState<{ email: string; pw: string; name: string } | null>(null)
 
@@ -29,10 +30,11 @@ export function AddUserModal({ open, onClose }: { open: boolean; onClose: () => 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (role === 'student' && !track) return toast.error('Pick a field for the student.')
+    if (role === 'admin' && !batches.length) return toast.error('Pick at least one batch for the trainer.')
     const args = {
       p_email: email, p_password: pw, p_full_name: name, p_role: role,
       p_track: role === 'student' ? track : null, p_batch: role === 'student' && batch ? batch : null,
-      ...(role === 'admin' ? { p_permissions: perms } : {}),
+      ...(role === 'admin' ? { p_permissions: perms, p_batches: batches } : {}),
     }
     act.mutate({ fn: 'admin_create_user', args }, {
       onSuccess: () => { setCreated({ email: email.trim().toLowerCase(), pw, name }); toast.success(`${name} added`) },
@@ -67,7 +69,7 @@ export function AddUserModal({ open, onClose }: { open: boolean; onClose: () => 
               <button type="button" className="btn-ghost" onClick={() => setPw(genPassword())} title="Generate"><Shuffle size={16} /></button>
             </div>
           </div>
-          <RoleFields role={role} setRole={setRole} roles={isSuper ? ['student', 'admin', 'super_admin'] : ['student']} track={track} setTrack={setTrack} batch={batch} setBatch={setBatch} />
+          <RoleFields role={role} setRole={setRole} roles={isSuper ? ['student', 'admin', 'super_admin'] : ['student']} track={track} setTrack={setTrack} batch={batch} setBatch={setBatch} batchOptions={myBatches} batches={batches} setBatches={setBatches} />
           {role === 'admin' && <PermissionPicker value={perms} onChange={setPerms} />}
           <button className="btn-primary mt-2" disabled={act.isPending}>{act.isPending ? <Spinner /> : <UserPlus size={16} />} Create account</button>
         </form>

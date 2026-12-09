@@ -9,7 +9,7 @@ import type { TrackId } from '../../content'
  */
 
 export const PROGRESS_COLS = 'task_id,level_id,status,proof,feedback,reviewed_at,updated_at'
-export const PROFILE_COLS = 'id,email,full_name,role,track_id,batch,is_active,created_at,last_seen_at,notify_off,permissions'
+export const PROFILE_COLS = 'id,email,full_name,role,track_id,batch,is_active,created_at,last_seen_at,notify_off,permissions,batches'
 export const ATT_COLS = 'student_id,day,status,source,marked_at,distance_m,accuracy_m,note'
 /** For summaries (% present): about a third of the bytes. */
 export const ATT_LITE_COLS = 'student_id,day,status,source'

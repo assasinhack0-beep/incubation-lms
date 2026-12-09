@@ -5,10 +5,11 @@ import { Megaphone, Send, Trash2 } from 'lucide-react'
 import { useAnnouncements, useCreateAnnouncement, useDeleteAnnouncement, useOverview } from '../../lib/queries'
 import { timeAgo } from '../../lib/progress'
 import { TRACKS, TRACK_BY_ID, type TrackId } from '../../content'
-import type { Announcement } from '../../lib/types'
+import type { Announcement, Batch } from '../../lib/types'
 import { PageHeader } from '../../components/Layout'
 import { Empty, Modal, PageLoader, Spinner } from '../../components/ui'
 import { errorMessage } from '../../lib/supabase'
+import { batchLabel, useCan } from '../../lib/perms'
 
 export function audienceText(a: Pick<Announcement, 'audience' | 'audience_value'>) {
   if (a.audience === 'all') return 'All students'
@@ -24,7 +25,10 @@ export default function AdminAnnouncements() {
   const del = useDeleteAnnouncement()
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
-  const [target, setTarget] = useState('all')
+  const { batches } = useCan()
+  // A trainer looking after one batch can only post to that batch (the database enforces it too).
+  const full = batches.length > 1
+  const [target, setTarget] = useState(full ? 'all' : `batch:${batches[0]}`)
   const [confirm, setConfirm] = useState<Announcement | null>(null)
 
   const names = new Map((overview.data ?? []).map((p) => [p.id, p.full_name]))
@@ -57,10 +61,9 @@ export default function AdminAnnouncements() {
           <div className="min-w-56 flex-1">
             <label className="label" htmlFor="ann-to">Send to</label>
             <select id="ann-to" className="input" value={target} onChange={(e) => setTarget(e.target.value)}>
-              <option value="all">All students</option>
-              <option value="batch:boys">Boys batch</option>
-              <option value="batch:girls">Girls batch</option>
-              {TRACKS.map((t) => <option key={t.id} value={`track:${t.id}`}>{t.emoji} {t.title}</option>)}
+              {full && <option value="all">All students</option>}
+              {batches.map((b) => <option key={b} value={`batch:${b}`}>{batchLabel(b)} batch</option>)}
+              {full && TRACKS.map((t) => <option key={t.id} value={`track:${t.id}`}>{t.emoji} {t.title}</option>)}
             </select>
           </div>
           <button className="btn-primary" onClick={send} disabled={create.isPending}>{create.isPending ? <Spinner /> : <Send size={16} />} Send to {reach}</button>
@@ -85,7 +88,9 @@ export default function AdminAnnouncements() {
                       {a.created_by && names.get(a.created_by) && <span>by {names.get(a.created_by)}</span>}
                     </div>
                   </div>
-                  <button className="rounded-lg p-2 text-ink-400 hover:bg-rose-500/10 hover:text-rose-300" onClick={() => setConfirm(a)} aria-label="Delete announcement"><Trash2 size={16} /></button>
+                  {(full || (a.audience === 'batch' && batches.includes(a.audience_value as Batch))) && (
+                    <button className="rounded-lg p-2 text-ink-400 hover:bg-rose-500/10 hover:text-rose-300" onClick={() => setConfirm(a)} aria-label="Delete announcement"><Trash2 size={16} /></button>
+                  )}
                 </div>
               </motion.div>
             ))}

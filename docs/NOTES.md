@@ -54,8 +54,8 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
         Leave requests: student submits date(s) + reason → push + in-app to admins of that batch; approve/reject
         notifies the student; approved leave counts as leave.
 - [x] 2. cursor-pointer (global rules in src/index.css; read-only calendar days and task status icons use cursor-default) on every clickable element; not-allowed when disabled.
-- [ ] 3. Batch-scoped admins (Boys / Girls / both), enforced in RLS + every RPC (queue, attendance, leave, reports,
-        announcements, people). Super admin sees all.
+- [x] 3. Batch-scoped admins (migration `20261213000000_batch_scope.sql`, tests t/scope.mjs + e2e/scope.mjs): Boys / Girls / both,
+        enforced in RLS + every RPC (queue, attendance, leave, reports, announcements, people). Super admin sees all.
 - [ ] 4. Student photos: Storage bucket `avatars` + RLS; client crop square, 256px WebP (~30 KB), max 2 MB input,
         version-based cache busting; delete the object when a student is deleted (Storage API, not SQL).
 - [ ] 5. Performance + security pass: EXPLAIN ANALYZE hot queries, indexes; re-audit RLS + SECURITY DEFINER
@@ -75,3 +75,11 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   `leave_requests` + `request_leave` / `cancel_leave` / `decide_leave` (approve writes `leave` rows on class days).
   `_staff_can_see(student)` and `_staff_for(perm, student)` are the hooks item 3 must redefine for batch scope.
   e2e tests that mark attendance need `page.clock.setFixedTime` because the client also checks the time window.
+- 3: `profiles.batches text[]` (trainers; default both). Helpers: `_scope_ok(staff, student)`, `_my_batches()`,
+  `_my_full_scope()`, `_my_student_ids()` (array, used in RLS as `= any ((select ...)::uuid[])` so it runs once per
+  query). Students with no batch are visible only to trainers covering both. Single-batch trainers may only post
+  `batch` announcements for their batch. `super_set_batches(user, batches)`; `admin_create_user` gained `p_batches`;
+  `admin_overview` returns `batches`. Digests/summaries in `run_schedules` are per trainer, scoped.
+  **New reports (item 7) and any new RPC must call `_staff_can_see` / use `_my_student_ids()`.**
+  Frontend: `useCan().batches`, `useBatchFilter()` (src/components/BatchFilter.tsx), RoleFields `batchOptions`/`batches`.
+  Also fixed: deleting a trainer who had reviewed work failed (FK set-null hit task_progress_guard).

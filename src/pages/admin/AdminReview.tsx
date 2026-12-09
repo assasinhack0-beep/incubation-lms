@@ -11,13 +11,13 @@ import { TRACK_BY_ID, type Task, type Level } from '../../content'
 import type { QueueRow } from '../../lib/types'
 import { PageHeader } from '../../components/Layout'
 import { Avatar, Empty, PageLoader, Spinner, TrackBadge, cx } from '../../components/ui'
-import { Segment } from '../../components/Segment'
+import { useBatchFilter } from '../../components/BatchFilter'
 
 export default function AdminReview() {
   const q = useReviewQueue()
   const rows = useMemo(() => q.data ?? [], [q.data])
   const { tracks, loading } = useTracks(rows.map((r) => r.profiles?.track_id))
-  const [batch, setBatch] = useState<'all' | 'boys' | 'girls'>('all')
+  const { batch, node: batchFilter } = useBatchFilter()
 
   const lookup = useMemo(() => {
     const m = new Map<string, { task: Task; level: Level }>()
@@ -32,7 +32,7 @@ export default function AdminReview() {
     <div>
       <PageHeader title="Review queue" subtitle="Oldest first. Approving a task counts it toward the student's level unlock.">
         <div className="flex gap-2">
-          <Segment value={batch} onChange={setBatch} options={[['all', 'All'], ['boys', 'Boys'], ['girls', 'Girls']]} />
+          {batchFilter}
           <button className="btn-ghost" onClick={() => q.refetch()} disabled={q.isFetching} aria-label="Refresh"><RefreshCw size={16} className={cx(q.isFetching && 'animate-spin')} /></button>
         </div>
       </PageHeader>

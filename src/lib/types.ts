@@ -16,6 +16,8 @@ export interface Profile {
   last_seen_at: string | null
   notify_off?: string[]
   permissions?: string[]
+  /** Trainers: the batches they look after (super admin: all). */
+  batches?: Batch[] | null
 }
 
 export interface ProgressRow {
