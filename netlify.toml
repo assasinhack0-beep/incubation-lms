@@ -25,6 +25,18 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# The service worker and manifest must always be re-checked so updates roll out.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Content-Type = "application/manifest+json"
+
 [[headers]]
   for = "/*"
   [headers.values]

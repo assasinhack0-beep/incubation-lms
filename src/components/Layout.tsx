@@ -5,6 +5,7 @@ import { LogOut, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { Avatar, cx } from './ui'
 import { CelebrationHost } from './celebrate'
+import { PromptBanner, usePushSync } from './AppPrompts'
 import { TRACK_BY_ID } from '../content'
 
 export interface NavItem {
@@ -14,12 +15,17 @@ export interface NavItem {
   badge?: number
   locked?: boolean
   end?: boolean
+  /** Label in the mobile bottom bar. */
+  short?: string
+  /** Leave out of the mobile bottom bar (still in the desktop sidebar). */
+  desktopOnly?: boolean
 }
 
 export function Layout({ nav }: { nav: NavItem[] }) {
   const { profile, signOut } = useAuth()
   const loc = useLocation()
   const t = profile?.track_id ? TRACK_BY_ID[profile.track_id] : null
+  usePushSync()
 
   return (
     <div className="flex min-h-full">
@@ -84,6 +90,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12">
+          <PromptBanner />
           <AnimatePresence mode="wait">
             <motion.div
               key={loc.pathname}
@@ -99,18 +106,18 @@ export function Layout({ nav }: { nav: NavItem[] }) {
 
         {/* Mobile bottom nav */}
         <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-white/[0.06] bg-ink-950/90 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
-          {nav.map((n) => (
+          {nav.filter((n) => !n.desktopOnly).map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
               end={n.end}
-              className={({ isActive }) => cx('relative flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold', isActive ? 'text-white' : 'text-ink-400')}
+              className={({ isActive }) => cx('relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold', isActive ? 'text-white' : 'text-ink-400')}
             >
               {({ isActive }) => (
                 <>
                   {isActive && <motion.span layoutId="mnav-active" className="absolute inset-0 rounded-xl bg-white/[0.06]" />}
                   <n.icon size={20} className="relative" />
-                  <span className="relative">{n.label}</span>
+                  <span className="relative truncate">{n.short ?? n.label}</span>
                   {!!n.badge && <span className="absolute top-0 right-[22%] h-2 w-2 rounded-full bg-rose-500" />}
                 </>
               )}

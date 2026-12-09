@@ -1,0 +1,150 @@
+import type { AppConfig, AttendanceRow, AttendanceStatus } from './types'
+
+/** Attendance days follow Pakistan time, like the server. */
+const TZ = 'Asia/Karachi'
+const fmtDay = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' })
+const fmtTime = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false })
+
+export const pkDay = (d: Date = new Date()) => fmtDay.format(d)
+export const pkTime = (d: Date = new Date()) => fmtTime.format(d) // "HH:MM"
+
+const toDate = (day: string) => new Date(`${day}T00:00:00Z`)
+export const addDays = (day: string, n: number) => {
+  const d = toDate(day)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+/** ISO weekday, 1 = Monday … 7 = Sunday. */
+export const isoDow = (day: string) => toDate(day).getUTCDay() || 7
+export const monthStart = (day: string) => `${day.slice(0, 7)}-01`
+export const monthEnd = (day: string) => addDays(monthStart(addDays(monthStart(day), 32)), -1)
+export const shiftMonth = (day: string, n: number) => {
+  const d = toDate(monthStart(day))
+  d.setUTCMonth(d.getUTCMonth() + n)
+  return d.toISOString().slice(0, 10)
+}
+export const monthLabel = (day: string) => toDate(day).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+export const dayLabel = (day: string) => toDate(day).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+export function daysBetween(from: string, to: string) {
+  const out: string[] = []
+  for (let d = from; d <= to; d = addDays(d, 1)) out.push(d)
+  return out
+}
+
+export const WEEKDAYS = [
+  [1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [7, 'Sun'],
+] as const
+
+export function daysText(days: number[]) {
+  const s = [...days].sort()
+  if (s.join() === '1,2,3,4,5') return 'Mon–Fri'
+  if (s.join() === '1,2,3,4,5,6') return 'Mon–Sat'
+  if (s.length === 7) return 'Every day'
+  return s.map((d) => WEEKDAYS[d - 1][1]).join(', ')
+}
+
+export function time12(hhmm: string | null | undefined) {
+  if (!hhmm) return ''
+  const [h, m] = hhmm.split(':').map(Number)
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
+}
+
+export type CellKind = AttendanceStatus | 'missed' | 'off' | 'future' | 'open' | 'before'
+
+/**
+ * Status of one day for one student. A scheduled past day with no record is "missed"
+ * (counts as absent). Today stays "open" until something is recorded.
+ */
+export function cellKind(day: string, rec: Pick<AttendanceRow, 'status'> | undefined, cfg: Pick<AppConfig, 'att_days' | 'att_since' | 'today'>, joined: string): CellKind {
+  if (rec) return rec.status
+  if (day > cfg.today) return 'future'
+  const start = cfg.att_since && cfg.att_since > joined ? cfg.att_since : joined
+  if (!cfg.att_since || day < start) return 'before'
+  if (!cfg.att_days.includes(isoDow(day))) return 'off'
+  return day === cfg.today ? 'open' : 'missed'
+}
+
+export interface AttStats { present: number; absent: number; leave: number; working: number; pct: number | null }
+
+/** present ÷ (working days − leave). Extra days a trainer marked also count. */
+export function attendanceStats(
+  rows: Pick<AttendanceRow, 'day' | 'status'>[],
+  from: string,
+  to: string,
+  cfg: Pick<AppConfig, 'att_days' | 'att_since' | 'today'>,
+  joined: string,
+): AttStats {
+  const byDay = new Map(rows.map((r) => [r.day, r]))
+  let present = 0, absent = 0, leave = 0
+  const end = to < cfg.today ? to : cfg.today
+  for (let d = from; d <= end; d = addDays(d, 1)) {
+    const k = cellKind(d, byDay.get(d), cfg, joined)
+    if (k === 'present') present++
+    else if (k === 'absent' || k === 'missed') absent++
+    else if (k === 'leave') leave++
+  }
+  const working = present + absent
+  return { present, absent, leave, working, pct: working ? present / working : null }
+}
+
+export const pctText = (p: number | null | undefined) => (p == null ? '–' : `${Math.round(p * 100)}%`)
+
+export const CELL_STYLE: Record<CellKind, { bg: string; label: string; short: string }> = {
+  present: { bg: 'bg-emerald-500/80', label: 'Present', short: 'P' },
+  absent: { bg: 'bg-rose-500/80', label: 'Absent', short: 'A' },
+  missed: { bg: 'bg-rose-500/35', label: 'Not marked', short: 'A' },
+  leave: { bg: 'bg-sky-500/70', label: 'Leave', short: 'L' },
+  open: { bg: 'bg-amber-400/40', label: 'Not marked yet', short: '·' },
+  off: { bg: 'bg-white/[0.03]', label: 'No class', short: '' },
+  future: { bg: 'bg-white/[0.02]', label: '', short: '' },
+  before: { bg: 'bg-white/[0.02]', label: 'Not tracked', short: '' },
+}
+
+// ------------------------------------------------------------------ GPS
+
+export interface Fix { lat: number; lng: number; accuracy: number }
+
+/**
+ * Best GPS reading within `ms`: keeps watching until accuracy is good enough,
+ * then stops. Errors are turned into plain-language messages.
+ */
+export function getBestPosition(goodEnough: number, ms = 15000): Promise<Fix> {
+  return new Promise((resolve, reject) => {
+    if (!window.isSecureContext || !('geolocation' in navigator)) {
+      reject(new Error('This browser cannot share your location. Open the app in Chrome or Safari.'))
+      return
+    }
+    let best: Fix | null = null
+    let done = false
+    const finish = (fn: () => void) => {
+      if (done) return
+      done = true
+      navigator.geolocation.clearWatch(id)
+      clearTimeout(timer)
+      fn()
+    }
+    const id = navigator.geolocation.watchPosition(
+      (p) => {
+        const fix = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }
+        if (!best || fix.accuracy < best.accuracy) best = fix
+        if (fix.accuracy <= goodEnough) finish(() => resolve(fix))
+      },
+      (err) => finish(() => reject(new Error(geoMessage(err)))),
+      { enableHighAccuracy: true, maximumAge: 0, timeout: ms },
+    )
+    const timer = setTimeout(() => finish(() => (best ? resolve(best) : reject(new Error(geoMessage({ code: 3 } as GeolocationPositionError))))), ms)
+  })
+}
+
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+
+export function geoMessage(err: Pick<GeolocationPositionError, 'code'>) {
+  if (err.code === 1) {
+    return isIOS()
+      ? 'Location permission is off. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites (or this app) → While Using. Then try again.'
+      : 'Location permission is blocked. Tap the icon next to the web address → Permissions → Location → Allow, then try again.'
+  }
+  if (err.code === 2) return 'Your phone could not find your location. Turn on Location / GPS and try again.'
+  return 'Finding your location took too long. Go near a window or outside and try again.'
+}

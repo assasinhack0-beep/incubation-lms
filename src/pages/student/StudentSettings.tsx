@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { toast } from 'sonner'
 import { KeyRound, Save, UserRound } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -7,6 +7,9 @@ import { supabase, errorMessage } from '../../lib/supabase'
 import { qk } from '../../lib/queries'
 import { PageHeader } from '../../components/Layout'
 import { Spinner, TrackBadge } from '../../components/ui'
+import { InstallCard, NotificationSettings } from '../../components/AppPrompts'
+
+const AdminSetup = lazy(() => import('../admin/AdminSetup'))
 
 export default function SettingsPage() {
   const me = useMe()
@@ -59,6 +62,13 @@ export default function SettingsPage() {
         <input id="pw2" type="password" className="input" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" />
         <button className="btn-primary mt-4" onClick={savePw} disabled={busy !== null}>{busy === 'pw' ? <Spinner /> : <KeyRound size={16} />} Update password</button>
       </div>
+      <NotificationSettings />
+      <InstallCard />
+      {me.role === 'admin' && (
+        <Suspense fallback={<div className="card mt-5 h-40 skeleton" />}>
+          <AdminSetup />
+        </Suspense>
+      )}
     </div>
   )
 }

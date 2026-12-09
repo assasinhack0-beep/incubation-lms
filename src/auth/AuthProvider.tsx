@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { supabase } from '../lib/supabase'
 import { useProfile } from '../lib/queries'
+import { forgetDevice } from '../lib/pwa'
 import type { Profile } from '../lib/types'
 
 interface AuthCtx {
@@ -55,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profileError: profile.error,
     signOut: async () => {
       toast.dismiss()
+      await forgetDevice(uid)
       await supabase.auth.signOut()
     },
   }

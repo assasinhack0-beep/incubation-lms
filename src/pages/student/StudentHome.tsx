@@ -8,6 +8,9 @@ import { useOutreach } from '../../lib/queries'
 import { rankFor, streak, dayKey } from '../../lib/progress'
 import { RoadmapPath } from '../../components/RoadmapPath'
 import { AnimatedNumber, Empty, PageLoader, ProgressBar, ProgressRing, StatCard } from '../../components/ui'
+import { AttendanceCard } from '../../components/Attendance'
+import { AnnouncementsFeed } from '../../components/AnnouncementsFeed'
+import { pkDay } from '../../lib/attendance'
 
 export default function StudentHome() {
   const me = useMe()
@@ -95,6 +98,9 @@ export default function StudentHome() {
         <StatCard label="Day streak" value={st} icon={<Flame size={14} />} accent="#f97316" delay={0.15} />
         <StatCard label="In review" value={state.pending} icon={<Clock size={14} />} accent="#22d3ee" delay={0.2} />
       </div>
+
+      <AttendanceCard studentId={me.id} joined={pkDay(new Date(me.created_at))} from={meta.from} to={meta.to} />
+      <AnnouncementsFeed userId={me.id} />
 
       {/* Needs changes */}
       {needsChanges.length > 0 && (

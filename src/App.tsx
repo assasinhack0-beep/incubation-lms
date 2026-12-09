@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { ClipboardCheck, LayoutDashboard, Map, Megaphone, Settings, Users, BookOpen } from 'lucide-react'
+import { ClipboardCheck, LayoutDashboard, Map, Megaphone, Settings, Users, BookOpen, MapPin, Bell } from 'lucide-react'
 import { useAuth } from './auth/AuthProvider'
 import { configMissing } from './lib/supabase'
 import { Layout, type NavItem } from './components/Layout'
@@ -19,6 +19,8 @@ const AdminStudent = lazy(() => import('./pages/admin/AdminStudent'))
 const AdminReview = lazy(() => import('./pages/admin/AdminReview'))
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'))
 const AdminRoadmaps = lazy(() => import('./pages/admin/AdminRoadmaps'))
+const AdminAttendance = lazy(() => import('./pages/admin/AdminAttendance'))
+const AdminAnnouncements = lazy(() => import('./pages/admin/AdminAnnouncements'))
 
 export default function App() {
   const { session, profile, loading, profileError, signOut } = useAuth()
@@ -84,10 +86,12 @@ function AdminRoutes() {
   const queue = useReviewQueue()
   const nav: NavItem[] = useMemo(
     () => [
-      { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/admin', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, end: true },
       { to: '/admin/review', label: 'Review', icon: ClipboardCheck, badge: queue.data?.length },
+      { to: '/admin/attendance', label: 'Attendance', short: 'Attend', icon: MapPin },
       { to: '/admin/users', label: 'People', icon: Users },
-      { to: '/admin/roadmaps', label: 'Roadmaps', icon: BookOpen },
+      { to: '/admin/announcements', label: 'Announcements', short: 'Announce', icon: Bell },
+      { to: '/admin/roadmaps', label: 'Roadmaps', icon: BookOpen, desktopOnly: true },
       { to: '/admin/settings', label: 'Settings', icon: Settings },
     ],
     [queue.data?.length],
@@ -99,6 +103,8 @@ function AdminRoutes() {
         <Route path="/admin/review" element={<AdminReview />} />
         <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="/admin/roadmaps" element={<AdminRoadmaps />} />
+        <Route path="/admin/attendance" element={<AdminAttendance />} />
+        <Route path="/admin/announcements" element={<AdminAnnouncements />} />
         <Route path="/admin/students/:id" element={<AdminStudent />} />
         <Route path="/admin/students/:id/level/:slug" element={<AdminStudent />} />
         <Route path="/admin/settings" element={<SettingsPage />} />

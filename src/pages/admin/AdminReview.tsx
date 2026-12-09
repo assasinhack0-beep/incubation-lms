@@ -60,7 +60,7 @@ function QueueItem({ r, info }: { r: QueueRow; info?: { task: Task; level: Level
 
   const go = (status: 'approved' | 'changes_requested') => {
     if (status === 'changes_requested' && !fb.trim()) { setShowFb(true); return toast.error('Write what the student should change.') }
-    review.mutate({ studentId: r.student_id, taskId: r.task_id, status, feedback: fb }, {
+    review.mutate({ studentId: r.student_id, trackId: r.profiles?.track_id, taskId: r.task_id, status, feedback: fb }, {
       onSuccess: () => toast.success(status === 'approved' ? `Approved for ${r.profiles?.full_name}` : 'Sent back with feedback'),
       onError: (e) => toast.error(errorMessage(e)),
     })

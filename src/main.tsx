@@ -7,6 +7,9 @@ import { Toaster } from 'sonner'
 import { AuthProvider } from './auth/AuthProvider'
 import App from './App'
 import './index.css'
+import { initPwa } from './lib/pwa'
+
+initPwa()
 
 // After a redeploy, an open tab may ask for code files that no longer exist.
 // Reload once to pick up the new version instead of showing a broken page.

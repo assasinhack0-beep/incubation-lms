@@ -14,6 +14,7 @@ export interface Profile {
   is_active: boolean
   created_at: string
   last_seen_at: string | null
+  notify_off?: string[]
 }
 
 export interface ProgressRow {
@@ -54,4 +55,62 @@ export interface OverviewRow extends Profile {
 export interface QueueRow extends ProgressRow {
   student_id: string
   profiles: { full_name: string; track_id: TrackId | null; batch: Batch | null } | null
+}
+
+export type AttendanceStatus = 'present' | 'absent' | 'leave'
+
+export interface AttendanceRow {
+  student_id: string
+  day: string
+  status: AttendanceStatus
+  source: 'gps' | 'manual'
+  marked_at: string
+  distance_m: number | null
+  accuracy_m: number | null
+  note: string | null
+}
+
+/** What every member may know about the setup (no coordinates). */
+export interface AppConfig {
+  att_configured: boolean
+  att_place: string | null
+  att_radius_m: number
+  att_start: string | null
+  att_end: string | null
+  att_days: number[]
+  att_since: string | null
+  vapid_public_key: string | null
+  today: string
+}
+
+export interface AppSettings {
+  att_place: string | null
+  att_lat: number | null
+  att_lng: number | null
+  att_radius_m: number
+  att_start: string | null
+  att_end: string | null
+  att_days: number[]
+  att_since: string | null
+  vapid_public_key: string | null
+  push_subject: string | null
+}
+
+export interface Announcement {
+  id: string
+  created_by: string | null
+  title: string
+  body: string
+  audience: 'all' | 'batch' | 'track'
+  audience_value: string | null
+  created_at: string
+}
+
+export interface PushStatus {
+  devices: number
+  people: number
+  sent_24h: number
+  waiting: number
+  last_error: string | null
+  cron: boolean
 }

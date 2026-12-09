@@ -128,7 +128,7 @@ function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: Task; le
   const doReview = (status: 'approved' | 'changes_requested') => {
     if (status === 'changes_requested' && !fb.trim()) return toast.error('Tell the student what to change.')
     review.mutate(
-      { studentId: mode.studentId, taskId: task.id, status, feedback: fb },
+      { studentId: mode.studentId, trackId: meta.id, taskId: task.id, status, feedback: fb },
       {
         onSuccess: () => {
           toast.success(status === 'approved' ? 'Approved ✅' : 'Sent back with feedback')

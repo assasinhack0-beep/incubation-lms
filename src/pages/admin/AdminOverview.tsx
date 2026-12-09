@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Activity, Clock, Flame, GraduationCap, RefreshCw, Search, TrendingUp, UserPlus } from 'lucide-react'
-import { useOverview } from '../../lib/queries'
+import { Activity, Clock, Flame, GraduationCap, MapPin, RefreshCw, Search, TrendingUp, UserPlus } from 'lucide-react'
+import { useAppConfig, useAttendance, useOverview } from '../../lib/queries'
+import { addDays, attendanceStats, pctText, pkDay, type AttStats } from '../../lib/attendance'
 import { useTracks } from '../../lib/useTracks'
 import { computeTrack, rankFor, timeAgo } from '../../lib/progress'
 import { TRACKS, TRACK_BY_ID, type TrackId } from '../../content'
@@ -22,6 +23,19 @@ export default function AdminOverview() {
   const [batch, setBatch] = useState<'all' | 'boys' | 'girls'>('all')
   const [track, setTrack] = useState<'all' | TrackId>('all')
   const [sort, setSort] = useState<Sort>('attention')
+  const cfg = useAppConfig()
+  const today = cfg.data?.today ?? pkDay()
+  const att = useAttendance('all', addDays(today, -29), today, !!cfg.data?.att_configured)
+  const attBy = useMemo(() => {
+    const m = new Map<string, AttStats>()
+    const c = cfg.data
+    if (!c?.att_configured || !att.data) return m
+    const rows = new Map<string, typeof att.data>()
+    for (const r of att.data) rows.set(r.student_id, [...(rows.get(r.student_id) ?? []), r])
+    for (const s of students) m.set(s.id, attendanceStats(rows.get(s.id) ?? [], addDays(today, -29), today, c, pkDay(new Date(s.created_at))))
+    return m
+  }, [att.data, cfg.data, students, today])
+  const presentToday = (att.data ?? []).filter((r) => r.day === today && r.status === 'present').length
 
   const enriched = useMemo(
     () =>
@@ -31,9 +45,9 @@ export default function AdminOverview() {
         const cur = st?.levels[st.currentIndex]
         const lastActive = s.last_activity ?? s.last_seen_at
         const inactiveDays = lastActive ? (Date.now() - new Date(lastActive).getTime()) / 86400000 : 999
-        return { s, st, cur, lastActive, inactiveDays }
+        return { s, st, cur, lastActive, inactiveDays, att: attBy.get(s.id) }
       }),
-    [students, tracks],
+    [students, tracks, attBy],
   )
 
   const filtered = useMemo(() => {
@@ -42,7 +56,8 @@ export default function AdminOverview() {
       (track === 'all' || s.track_id === track) &&
       (!term || s.full_name.toLowerCase().includes(term) || s.email.includes(term)),
     )
-    const score = (x: (typeof list)[number]) => x.s.pending_count * 10 + (x.inactiveDays > 3 ? 5 : 0) + (x.s.is_active ? 0 : -100)
+    const score = (x: (typeof list)[number]) =>
+      x.s.pending_count * 10 + (x.inactiveDays > 3 ? 5 : 0) + (x.att?.pct != null && x.att.pct < 0.75 ? 3 : 0) + (x.s.is_active ? 0 : -100)
     return list.sort((a, b) => {
       if (sort === 'progress') return (b.st?.pct ?? 0) - (a.st?.pct ?? 0)
       if (sort === 'name') return a.s.full_name.localeCompare(b.s.full_name)
@@ -64,19 +79,26 @@ export default function AdminOverview() {
     <div>
       <PageHeader title="Trainer dashboard" subtitle="Everyone's progress at a glance. Sorted by who needs attention first.">
         <div className="flex gap-2">
-          <button className="btn-ghost" onClick={() => q.refetch()} disabled={q.isFetching} aria-label="Refresh">
+          <button className="btn-ghost" onClick={() => { q.refetch(); att.refetch() }} disabled={q.isFetching} aria-label="Refresh">
             <RefreshCw size={16} className={cx(q.isFetching && 'animate-spin')} /> Refresh
           </button>
           <Link to="/admin/users?new=1" className="btn-primary"><UserPlus size={16} /> Add student</Link>
         </div>
       </PageHeader>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Students" value={active.length} icon={<GraduationCap size={14} />} accent="#8b5cf6" />
         <StatCard label="Active today" value={activeToday} icon={<Activity size={14} />} accent="#10b981" delay={0.05} />
         <StatCard label="To review" value={pending} icon={<Clock size={14} />} accent="#f59e0b" delay={0.1} />
         <StatCard label="Avg progress" value={Math.round(avg * 100)} suffix="%" icon={<TrendingUp size={14} />} accent="#22d3ee" delay={0.15} />
         <StatCard label="Outreach (7d)" value={touches7} icon={<Flame size={14} />} accent="#ec4899" delay={0.2} />
+        {cfg.data?.att_configured ? (
+          <Link to="/admin/attendance" className="contents">
+            <StatCard label="Present today" value={presentToday} suffix={` / ${active.length}`} icon={<MapPin size={14} />} accent="#14b8a6" delay={0.25} />
+          </Link>
+        ) : (
+          <Link to="/admin/settings" className="card grid place-items-center p-4 text-center text-xs font-semibold text-ink-300 hover:text-white">📍 Set up attendance →</Link>
+        )}
       </div>
 
       {pending > 0 && (
@@ -136,7 +158,7 @@ export function Segment<T extends string>({ value, onChange, options }: { value:
   )
 }
 
-function StudentCard({ s, st, cur, lastActive, inactiveDays, i }: { s: OverviewRow; st: ReturnType<typeof computeTrack> | null; cur: ReturnType<typeof computeTrack>['levels'][number] | undefined; lastActive: string | null; inactiveDays: number; i: number }) {
+function StudentCard({ s, st, cur, lastActive, inactiveDays, att, i }: { s: OverviewRow; st: ReturnType<typeof computeTrack> | null; cur: ReturnType<typeof computeTrack>['levels'][number] | undefined; lastActive: string | null; inactiveDays: number; att?: AttStats; i: number }) {
   const meta = s.track_id ? TRACK_BY_ID[s.track_id] : null
   const rank = rankFor(st?.pct ?? 0)
   return (
@@ -170,7 +192,10 @@ function StudentCard({ s, st, cur, lastActive, inactiveDays, i }: { s: OverviewR
             <span className={cx('h-2 w-2 rounded-full', inactiveDays < 1 ? 'bg-emerald-400' : inactiveDays <= 3 ? 'bg-amber-400' : 'bg-rose-500')} />
             {timeAgo(lastActive)}
           </span>
-          <span className="text-ink-400">⭐ {st?.xp ?? 0} XP{s.touches_7d > 0 && <> · 📣 {s.touches_7d}/wk</>}</span>
+          <span className="text-ink-400">
+            {att && <span className={cx(att.pct != null && att.pct < 0.75 && 'text-rose-300')} title="Attendance, last 30 days">📍 {pctText(att.pct)} · </span>}
+            ⭐ {st?.xp ?? 0} XP{s.touches_7d > 0 && <> · 📣 {s.touches_7d}/wk</>}
+          </span>
         </div>
       </Link>
     </motion.div>

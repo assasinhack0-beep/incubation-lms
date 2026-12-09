@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, KeyRound, Pencil } from 'lucide-react'
-import { useOverview, useProfile } from '../../lib/queries'
+import { useAppConfig, useAttendance, useOverview, useProfile } from '../../lib/queries'
+import { addDays, attendanceStats, pctText, pkDay } from '../../lib/attendance'
+import { MonthCalendar } from '../../components/Attendance'
 import { useStudentTrack } from '../../lib/useStudentTrack'
 import { rankFor, timeAgo } from '../../lib/progress'
 import { RoadmapPath } from '../../components/RoadmapPath'
 import { LevelHeader, TaskList } from '../../components/LevelView'
 import { OutreachPanel } from '../../components/OutreachPanel'
-import { Avatar, Empty, PageLoader, ProgressRing, TrackBadge } from '../../components/ui'
+import { Avatar, Empty, PageLoader, ProgressRing, TrackBadge, cx } from '../../components/ui'
 import { Segment } from './AdminOverview'
 import { EditUserModal, ResetPasswordModal } from './AdminUsers'
 import type { Profile } from '../../lib/types'
@@ -19,7 +21,10 @@ export default function AdminStudent() {
   const direct = useProfile(fromOverview ? undefined : id)
   const profile: Profile | undefined = fromOverview ?? direct.data
   const s = useStudentTrack(id, profile?.track_id)
-  const [tab, setTab] = useState<'roadmap' | 'outreach'>('roadmap')
+  const [tab, setTab] = useState<'roadmap' | 'outreach' | 'attendance'>('roadmap')
+  const cfg = useAppConfig()
+  const today = cfg.data?.today ?? pkDay()
+  const att = useAttendance(id, addDays(today, -29), today, !!cfg.data?.att_configured)
   const [edit, setEdit] = useState(false)
   const [reset, setReset] = useState(false)
 
@@ -63,6 +68,8 @@ export default function AdminStudent() {
 
   const rank = rankFor(s.state.pct)
   const cur = s.state.levels[s.state.currentIndex]
+  const joined = pkDay(new Date(profile.created_at))
+  const att30 = cfg.data?.att_configured && att.data ? attendanceStats(att.data, addDays(today, -29), today, cfg.data, joined) : null
   return (
     <div>
       <Back />
@@ -85,6 +92,11 @@ export default function AdminStudent() {
               {!profile.is_active && <span className="chip bg-rose-500/15 text-rose-300">⏸ Inactive</span>}
               <span className="chip bg-white/5 text-ink-300">{rank.emoji} {rank.name}</span>
               <span className="chip bg-white/5 text-ink-300">Last seen {timeAgo(profile.last_seen_at)}</span>
+              {att30 && (
+                <button onClick={() => setTab('attendance')} className={cx('chip', att30.pct != null && att30.pct < 0.75 ? 'bg-rose-500/15 text-rose-300' : 'bg-emerald-500/15 text-emerald-300')} title="Attendance, last 30 days">
+                  📍 {pctText(att30.pct)} attendance (30d)
+                </button>
+              )}
             </div>
             <div className="mt-2 text-sm text-ink-300">Now on <b className="text-ink-100">Level {cur.level.number}: {cur.level.title}</b> · {s.state.xp} XP · {s.state.pending} in review</div>
           </div>
@@ -99,10 +111,15 @@ export default function AdminStudent() {
       </div>
 
       <div className="mt-6 mb-4">
-        <Segment value={tab} onChange={setTab} options={[['roadmap', 'Roadmap'], ['outreach', 'Outreach']]} />
+        <Segment value={tab} onChange={setTab} options={[['roadmap', 'Roadmap'], ['outreach', 'Outreach'], ['attendance', 'Attendance']]} />
       </div>
       {tab === 'roadmap' ? (
         <RoadmapPath state={s.state} meta={s.meta} viewAll hrefFor={(l) => `/admin/students/${id}/level/${l.level.slug}`} />
+      ) : tab === 'attendance' ? (
+        <div className="card max-w-md p-4 sm:p-5">
+          <MonthCalendar studentId={profile.id} joined={joined} studentName={profile.full_name} editable />
+          <p className="mt-3 text-xs text-ink-400">Tap a day to mark present, absent or leave, with a note.</p>
+        </div>
       ) : (
         <OutreachPanel studentId={profile.id} editable={false} />
       )}

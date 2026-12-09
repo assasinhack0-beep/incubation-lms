@@ -57,6 +57,39 @@ Students can never approve their own work, read other students' data, or change 
 - XP per task, ranks (Rookie → Explorer → Builder → Pro → Job-Ready → Legend), day streaks, a level-complete
   celebration, and confetti when you hit 100 outreach touches.
 
+### Attendance with a location lock
+- A trainer stands at the center and taps **Settings → Attendance location → Use my current location**, then sets the
+  radius (default 150 m), the place name, the class days and an optional daily time window (Pakistan time).
+- Students tap **Mark attendance** on their home screen. The phone's GPS reading is sent to a database function
+  (`mark_attendance`) that does the distance check itself (haversine formula). It refuses when the student is
+  outside the radius ("You are 420 m away"), when the GPS accuracy is worse than the radius, outside the time window,
+  on a day without class, or when today is already recorded. One record per student per day.
+- Only the date, time, distance and accuracy are stored. Coordinates are never saved, and students never see the
+  center's exact coordinates.
+- Trainers get an **Attendance** page (today's present/absent list by batch, a monthly grid with % per student,
+  tap any day to mark present / absent / leave with a note, CSV export). Attendance % (last 30 days) shows on the
+  dashboard cards and on each student's page, which also has a calendar.
+- **Honest limit:** browser GPS can be faked with developer tools or "fake GPS" apps. Treat it as a deterrent that
+  makes cheating deliberate, not as proof. Spot-check with a quick head count now and then.
+
+### Installable app (PWA)
+- Students and trainers can install the site as an app (Android/desktop: **Install the app** prompt; iPhone: Safari →
+  **Share → Add to Home Screen**, shown step by step in the app).
+- A small service worker caches the app shell. Pages are always fetched fresh when online (so a deploy is picked up
+  right away); hashed files are cached forever. Supabase requests are never cached.
+
+### Push notifications
+- Opt-in per device after login, and per type in **Settings → Notifications**.
+- Students: attendance reminder when the window opens, "streak ends tonight" at 8 PM, task approved / changes
+  requested / trainer feedback, level unlocked, announcements.
+- Trainers: new submissions (batched, at most once an hour, 8 AM–10 PM), a daily summary after attendance closes
+  (who is absent, who has had no activity for 3 days). Trainers send **Announcements** to everyone, a batch or a
+  field; they also show on students' home screens.
+- **iPhone:** notifications only work after installing to the Home Screen (iOS 16.4+), then turning them on inside the app.
+- How it works: the database queues notifications (triggers + one `pg_cron` job every 5 minutes) and calls the
+  `push` Edge Function, which encrypts and delivers them (Web Push with VAPID, no third-party service). Free-plan
+  friendly: a few hundred function calls a month.
+
 ---
 
 ## Setup (about 10 minutes)
@@ -74,6 +107,20 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    Use the app to add the second trainer and all students after that.
 4. **Turn off public sign-ups:** Authentication → Sign In / Providers → disable **"Allow new users to sign up"**.
    Accounts are created only by trainers inside the app.
+
+5. **Attendance + notifications:** paste and run
+   [`supabase/migrations/20261210000000_attendance_push.sql`](supabase/migrations/20261210000000_attendance_push.sql)
+   the same way (safe to re-run). It enables `pg_cron` and `pg_net`, which are available on the free plan.
+6. **Push function:** Edge Functions → **Deploy a new function → Via Editor**, name it exactly `push`, replace the
+   code with [`supabase/functions/push/index.ts`](supabase/functions/push/index.ts), and deploy. Then open the
+   function's settings and turn **off "Verify JWT"** (the database calls it without a login; calling it only sends
+   what the database has queued).
+   CLI alternative: `npx supabase functions deploy push --no-verify-jwt`.
+7. **Keys:** in the app, as a trainer: **Settings → Push notifications setup**, enter a contact email, **Generate keys**.
+   The app saves the public key and shows the private key once. Paste it in Supabase → **Edge Functions → Secrets**
+   as `VAPID_PRIVATE_KEY`. Then turn notifications on in **Settings → Notifications** and press **Send test**.
+   The setup card shows devices, pushes sent and the last error, if any.
+8. **Attendance:** at the center, **Settings → Attendance location → Use my current location** → Save.
 
 ### 2. Frontend (Netlify)
 1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.
