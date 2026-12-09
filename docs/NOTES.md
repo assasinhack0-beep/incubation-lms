@@ -45,3 +45,26 @@
 - Trainer dashboard open ~85 KB (overview 14 KB, queue ~5 KB, 30-day attendance lite ~63 KB); attendance month
   grid ~160 KB when opened; ~0.5 MB/day.
 - Total ~3–4.5 MB/day, ~100–135 MB/month (2–3% of the free 5 GB).
+
+## Batch 4 checklist (from Ameen, 2026-12-09). Push after each item; one migration per item when SQL is needed.
+Rules: components < 200 lines, egress budget, every rule enforced in the database.
+- [ ] 1. Attendance rules: Mon–Thu, 15:00–21:00 PKT defaults; after 15:20 = `late` (present/late/absent/leave);
+        4+ lates in a calendar month = "Late comer" badge visible to everyone (resets monthly); reminders 15:00 + 15:10
+        on class days to unmarked students (skip approved leave); admin sets any day present/late/absent/leave + note.
+        Leave requests: student submits date(s) + reason → push + in-app to admins of that batch; approve/reject
+        notifies the student; approved leave counts as leave.
+- [ ] 2. cursor-pointer on every clickable element; not-allowed when disabled.
+- [ ] 3. Batch-scoped admins (Boys / Girls / both), enforced in RLS + every RPC (queue, attendance, leave, reports,
+        announcements, people). Super admin sees all.
+- [ ] 4. Student photos: Storage bucket `avatars` + RLS; client crop square, 256px WebP (~30 KB), max 2 MB input,
+        version-based cache busting; delete the object when a student is deleted (Storage API, not SQL).
+- [ ] 5. Performance + security pass: EXPLAIN ANALYZE hot queries, indexes; re-audit RLS + SECURITY DEFINER
+        (search_path, perm + batch checks), revoke grants, rate-limit sensitive RPCs, strict CSP + headers,
+        dashboard toggles (leaked-password protection, MFA for admins), Security Advisor clean.
+- [ ] 6. AI review with Groq: Edge Function `ai-review`, secret GROQ_API_KEY; per-task mode auto/assist/manual
+        (written = auto when confident, link = assist); GitHub README via public API; prompt-injection guard,
+        strict JSON, confidence threshold → assist; log decisions to audit; queue for rate limits.
+- [ ] 7. Reports: per-student + all-students summary (batch/field/month filters), print / PDF / CSV, batch-scoped.
+- [ ] 8. Roadmap redesign (student + admin), research LMS patterns; before/after screenshots.
+- [ ] 9. AI student watch: daily Groq summary per admin of slipping students with reasons; push + dashboard card.
+- [ ] 10. Region move prep (Tokyo → Mumbai): nothing project-specific hard-coded; docs/MIGRATE_REGION.md.
