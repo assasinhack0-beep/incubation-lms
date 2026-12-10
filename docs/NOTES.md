@@ -85,7 +85,16 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   "opens after Level N", 📍 on placement levels), finished levels fold to "✓ N more levels completed" when >2.
   `useScrollToTask` scrolls to and flashes the task. Needs-changes box merged into NextStepCard. Admin student
   page uses the same path ("Current level"). Test: e2e/road.mjs; e2e.cjs updated for the new buttons.
-- [ ] 9. AI student watch: daily Groq summary per admin of slipping students with reasons; push + dashboard card.
+- [x] 9. AI student watch (migration `20261220000000_student_watch.sql`, re-deploy `ai-review`; tests t/watch.mjs +
+  e2e/watch.mjs). `_watch_all()` computes signals for all active students in one query (~5 ms): idle days (placement
+  rows excluded), absent run (consecutive absents, a present/late/leave breaks it), lates in 14 d, sent-back tasks in
+  14 d (new `review_events` log, trigger on task_progress), outreach this week < half of last week (last week ≥ 20).
+  Thresholds + time in app_settings (watch_*; Settings → Student watch). `watch_tick()` (own cron, every 5 min): daily
+  at watch_time builds one `watch_reports` row per staff member with review or attendance permission (batch scope via
+  `_scope_ok`), AI on → queued for the ai-review function (`watch_claim`/`watch_finish`, S-labels only, names put back
+  in SQL), AI off/failed 3× → plain summary. Push type `watch` (can be switched off). Hourly "when it matters":
+  absent run ≥ threshold or idle ≥ 2× threshold → immediate push to staff in scope, once a week per student+reason
+  (`watch_alerts`). Dashboard `WatchCard` via `my_watch()`; "Check now" = `watch_refresh()` (6/h, no push).
 - [ ] 10. Region move prep (Tokyo → Mumbai): nothing project-specific hard-coded; docs/MIGRATE_REGION.md.
 
 ### Notes per item

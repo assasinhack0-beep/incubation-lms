@@ -115,6 +115,12 @@ export interface AppSettings {
   vapid_public_key: string | null
   push_subject: string | null
   /** AI review (Groq); missing until the AI migration runs. */
+  watch_enabled?: boolean
+  watch_time?: string
+  watch_idle_days?: number
+  watch_absent_days?: number
+  watch_lates?: number
+  watch_rejections?: number
   ai_enabled?: boolean
   ai_model?: string
   ai_threshold?: number
@@ -219,4 +225,16 @@ export interface StudentReport {
   outreach: { days: number; linkedin: number; dms: number; emails: number; followups: number; proposals: number; replies: number; calls: number; clients: number }
   placements?: { level_no: number; level_title: string | null; from_level: number | null; by: string | null; at: string; added: number; removed: number }[]
   ai: { task_id: string; decision: 'approve' | 'changes'; confidence: number | null; feedback: string | null; reasoning: string | null; flags: string[]; applied: 'auto' | 'trainer' | 'overridden' | null; at: string }[]
+}
+
+export interface WatchReason { code: 'idle' | 'absent' | 'late' | 'rejected' | 'outreach'; n: number; text: string }
+export interface WatchItem { id: string; name: string; batch: Batch | null; score: number; reasons: WatchReason[]; note?: string | null }
+export interface WatchReport {
+  day: string
+  status: 'queued' | 'running' | 'done' | 'plain'
+  summary: string | null
+  model: string | null
+  at: string
+  ai: boolean
+  items: WatchItem[]
 }

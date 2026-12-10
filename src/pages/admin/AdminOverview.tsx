@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { Activity, Clock, Flame, GraduationCap, MapPin, RefreshCw, Search, TrendingUp, UserPlus } from 'lucide-react'
-import { useAppConfig, useAttendance, useOverview } from '../../lib/queries'
+import { useAppConfig, useAttendance, useIsLateComer, useOverview } from '../../lib/queries'
 import { addDays, attendanceStats, pctText, pkDay, schedFor, type AttStats } from '../../lib/attendance'
 import { useTracks } from '../../lib/useTracks'
 import { computeTrack, rankFor, timeAgo } from '../../lib/progress'
@@ -14,8 +14,8 @@ import { errorMessage } from '../../lib/supabase'
 import { useCan } from '../../lib/perms'
 import { LeaveAlert } from './attendance/LeaveAlert'
 import { LateBadge } from '../../components/LateBadge'
-import { useIsLateComer } from '../../lib/queries'
 import { useBatchFilter } from '../../components/BatchFilter'
+import { WatchCard } from '../../components/watch/WatchCard'
 
 type Sort = 'attention' | 'progress' | 'name' | 'activity'
 
@@ -107,6 +107,7 @@ export default function AdminOverview() {
         )}
       </div>
 
+      {(can('review') || can('attendance')) && <WatchCard />}
       {pending > 0 && can('review') && (
         <Link to="/admin/review" className="card mt-4 flex items-center gap-3 border-amber-400/30 bg-amber-400/[0.06] p-4 transition hover:bg-amber-400/10">
           <Clock className="text-amber-300" size={20} />

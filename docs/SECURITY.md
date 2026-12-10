@@ -18,6 +18,9 @@ What the code and migrations already enforce, and the few switches that live in 
 - **Photos:** private bucket, 100 KB max, WebP/JPEG only, people write only their own file.
 - **Placement** (Set current level) needs its own permission, stays inside the trainer's batch, is checked again
   inside the progress guard, writes no reviewer, sends no AI review and is audited.
+- **Student watch:** reports are readable only through `my_watch()` (own report, students still in the trainer's
+  scope); the tables have no client access. Groq receives anonymised signals (S1, S2, … with numbers), never names,
+  emails or ids; first names are put back inside the database. "Check now" is rate-limited (6 an hour).
 - **Audit log** of every trainer action, readable by the super admin only.
 - **AI review:** the Groq key lives only in Edge Function secrets. Student answers are sent as quoted data;
   instructions inside them are ignored and flagged, the model must answer in strict JSON, and anything unsure

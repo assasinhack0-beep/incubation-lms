@@ -24,6 +24,7 @@ const TYPES: Record<'student' | 'admin', [string, string, string][]> = {
     ['submissions', 'New submissions', 'At most once an hour, 8 AM – 10 PM'],
     ['leave', 'Leave requests', 'When a student asks for leave'],
     ['summary', 'Daily summary', 'Who is absent and who is stuck (no activity for 3 days)'],
+    ['watch', 'Student watch', 'Evening report of slipping students, and an alert when someone is absent for days in a row'],
   ],
 }
 

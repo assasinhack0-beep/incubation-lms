@@ -165,6 +165,13 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    On a student's page, **Set current level** moves them to any level; earlier levels count as done (marked as a
    placement in reports). The super admin can always do it; give trainers the new **Set a student's current level**
    permission under People.
+18. **Student watch:** run
+   [`supabase/migrations/20261220000000_student_watch.sql`](supabase/migrations/20261220000000_student_watch.sql)
+   and **re-deploy `ai-review`** with the new [`index.ts`](supabase/functions/ai-review/index.ts) (same function,
+   it now also writes the watch summary; Verify JWT stays off). Every evening at 9:30 PM each trainer gets one push and a
+   **Student watch** card on the dashboard: students who are slipping and why (no activity, absent days in a row, late,
+   work sent back, outreach dropping). With AI review on, Groq adds a short summary and a next step per student; it gets
+   numbers only, never names. Time and thresholds: **Settings → Student watch**.
 
 ### 2. Frontend (Netlify)
 1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.
