@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { ChevronDown, ExternalLink, Link2, PenLine, Sparkles } from 'lucide-react'
 import { TRACKS, type TrackId } from '../../content'
 import { useTrack } from '../../lib/queries'
@@ -33,7 +33,7 @@ export default function AdminRoadmaps() {
       </div>
 
       {!t.data ? <PageLoader /> : (
-        <motion.div key={id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
+        <m.div key={id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
           <div className="card p-5">
             <h2 className="text-xl font-extrabold">{t.data.title}</h2>
             <p className="mt-1 text-sm text-ink-300">
@@ -59,11 +59,11 @@ export default function AdminRoadmaps() {
                       <span className="flex flex-wrap items-center gap-2"><span className="font-bold">{l.title}</span><KindChip kind={l.kind} /></span>
                       <span className="block truncate text-xs text-ink-400">{l.duration} · {l.tasks.length} tasks · {l.goal}</span>
                     </span>
-                    <motion.span animate={{ rotate: isOpen ? 180 : 0 }}><ChevronDown size={18} /></motion.span>
+                    <m.span animate={{ rotate: isOpen ? 180 : 0 }}><ChevronDown size={18} /></m.span>
                   </button>
                   <AnimatePresence initial={false}>
                     {isOpen && (
-                      <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
+                      <m.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
                         <div className="border-t border-white/[0.05] px-4 pt-3 pb-4">
                           <p className="text-sm text-violet-200"><Sparkles size={13} className="mr-1 inline" />{l.aiAngle}</p>
                           <ol className="mt-3 flex flex-col gap-3">
@@ -88,14 +88,14 @@ export default function AdminRoadmaps() {
                             ))}
                           </ol>
                         </div>
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
                 </div>
               )
             })}
           </div>
-        </motion.div>
+        </m.div>
       )}
     </div>
   )

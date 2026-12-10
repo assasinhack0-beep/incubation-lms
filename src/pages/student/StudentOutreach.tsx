@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 import { Lock } from 'lucide-react'
 import { useMe } from '../../auth/AuthProvider'
 import { useStudentTrack } from '../../lib/useStudentTrack'
@@ -19,10 +19,10 @@ export default function StudentOutreach() {
     const before = s.state.levels.filter((l) => l.level.number < (lvl?.level.number ?? Infinity))
     const done = before.filter((l) => l.complete).length
     return (
-      <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="card mx-auto mt-6 max-w-lg p-8 text-center">
-        <motion.div className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-white/5" animate={{ rotate: [0, -6, 6, 0] }} transition={{ duration: 2.4, repeat: Infinity }}>
+      <m.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="card mx-auto mt-6 max-w-lg p-8 text-center">
+        <m.div className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-white/5" animate={{ rotate: [0, -6, 6, 0] }} transition={{ duration: 2.4, repeat: Infinity }}>
           <Lock size={36} className="text-ink-300" />
-        </motion.div>
+        </m.div>
         <h1 className="mt-5 text-2xl font-extrabold">Outreach Engine is locked</h1>
         <p className="mt-2 text-sm text-ink-300">
           The 100-touches-a-day client hunting system unlocks when you reach <b>Level {lvl?.level.number}: {lvl?.level.title}</b>.
@@ -33,7 +33,7 @@ export default function StudentOutreach() {
           <ProgressBar pct={before.length ? done / before.length : 0} from={s.meta.from} to={s.meta.to} />
         </div>
         <Link to="/app" className="btn-primary mt-6">Back to my roadmap</Link>
-      </motion.div>
+      </m.div>
     )
   }
 

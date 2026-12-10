@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { Check } from 'lucide-react'
 import type { Task, TrackMeta } from '../../content'
 import type { ProgressRow } from '../../lib/types'
@@ -10,7 +10,7 @@ export function CheckButton({ task, row, meta, done, student, onToggle, xpPop, c
 }) {
   return (
         <div className="relative pt-0.5">
-          <motion.button
+          <m.button
             type="button"
             whileTap={student && task.proof === 'check' ? { scale: 0.85 } : undefined}
             onClick={task.proof === 'check' ? onToggle : undefined}
@@ -27,15 +27,15 @@ export function CheckButton({ task, row, meta, done, student, onToggle, xpPop, c
           >
             <AnimatePresence>
               {done && (
-                <motion.span initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 18 }}>
+                <m.span initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 18 }}>
                   <Check size={18} strokeWidth={3.2} />
-                </motion.span>
+                </m.span>
               )}
             </AnimatePresence>
-          </motion.button>
+          </m.button>
           <AnimatePresence>
             {xpPop > 0 && (
-              <motion.span
+              <m.span
                 key={xpPop}
                 className="pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2 text-xs font-extrabold whitespace-nowrap text-amber-300"
                 initial={{ y: 0, opacity: 1 }}
@@ -44,7 +44,7 @@ export function CheckButton({ task, row, meta, done, student, onToggle, xpPop, c
                 onAnimationComplete={clearPop}
               >
                 +{task.xp} XP
-              </motion.span>
+              </m.span>
             )}
           </AnimatePresence>
         </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useAppConfig, useAttendance } from '../../lib/queries'
 import type { Batch } from '../../lib/types'
@@ -47,7 +47,7 @@ export function MonthCalendar({ studentId, batch, joined, studentName, editable 
           const k = cellKind(d, rec, c, joined)
           const canEdit = editable && d <= today
           return (
-            <motion.button
+            <m.button
               key={d}
               type="button"
               disabled={!canEdit}
@@ -67,7 +67,7 @@ export function MonthCalendar({ studentId, batch, joined, studentName, editable 
             >
               {Number(d.slice(8))}
               {rec?.source === 'manual' && <span className="absolute top-0.5 right-1 text-[8px] opacity-80">✎</span>}
-            </motion.button>
+            </m.button>
           )
         })}
       </div>

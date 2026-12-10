@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { toast } from 'sonner'
 import { Check, X } from 'lucide-react'
 import { useDecideLeave, useLeaveRequests } from '../../../lib/queries'
@@ -50,7 +50,7 @@ function PendingRow({ r, name }: { r: LeaveRequest; name: string }) {
       onError: (e) => toast.error(errorMessage(e)),
     })
   return (
-    <motion.div layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="border-t border-white/[0.05] py-3 first:border-t-0">
+    <m.div layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="border-t border-white/[0.05] py-3 first:border-t-0">
       <div className="flex flex-wrap items-baseline gap-x-2 text-sm">
         <b>{name}</b><span className="font-semibold text-ink-200">{leaveDays(r.day_from, r.day_to)}</span>
         <span className="text-xs text-ink-400">asked {timeAgo(r.created_at)}</span>
@@ -61,6 +61,6 @@ function PendingRow({ r, name }: { r: LeaveRequest; name: string }) {
         <button className="btn bg-emerald-500 py-2 text-paper hover:bg-emerald-600" onClick={() => go(true)} disabled={decide.isPending}>{decide.isPending ? <Spinner /> : <Check size={15} />} Approve</button>
         <button className="btn-danger py-2" onClick={() => go(false)} disabled={decide.isPending}><X size={15} /> Reject</button>
       </div>
-    </motion.div>
+    </m.div>
   )
 }

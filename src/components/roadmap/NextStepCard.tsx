@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
 import { ArrowRight, Clock, Lock, MessageSquareWarning, PartyPopper, Play } from 'lucide-react'
 import type { TrackMeta } from '../../content'
 import type { NextStep } from '../../lib/nextStep'
@@ -15,10 +14,8 @@ export function NextStepCard({ step, meta, base = '/app' }: { step: NextStep; me
   const accent = fix ? 'var(--color-rose-500)' : kind === 'waiting' ? 'var(--color-amber-500)' : meta.from
   const tone = fix ? 'text-rose-300' : kind === 'waiting' ? 'text-amber-300' : 'text-violet-200'
   return (
-    <motion.section
+    <section
       data-testid="next-step"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
       className="card relative mt-5 overflow-hidden border-l-4 p-4 sm:p-5"
       style={{ borderLeftColor: accent }}
     >
@@ -64,6 +61,6 @@ export function NextStepCard({ step, meta, base = '/app' }: { step: NextStep; me
           </span>
         </div>
       )}
-    </motion.section>
+    </section>
   )
 }

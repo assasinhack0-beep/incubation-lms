@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { animate, AnimatePresence, motion, useInView, useMotionValue, useTransform } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { AlertTriangle, BarChart3, CheckCircle2, Compass, EyeOff, GraduationCap, Loader2, MapPin, PauseCircle, ScrollText, Search, Users, Wrench, X } from 'lucide-react'
 import clsx from 'clsx'
 import { TRACK_BY_ID, type TrackId } from '../content'
@@ -8,18 +8,29 @@ import { TRACK_ICON } from './trackIcon'
 
 export const cx = clsx
 
-/** Number that counts up when it changes. */
+/** Number that counts up once when it first scrolls into view (plain rAF, no animation library). */
 export function AnimatedNumber({ value, className, suffix = '' }: { value: number; className?: string; suffix?: string }) {
-  const mv = useMotionValue(0)
-  const text = useTransform(mv, (v) => `${Math.round(v).toLocaleString()}${suffix}`)
   const ref = useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { once: true })
+  const shown = useRef(0)
+  const fmt = (v: number) => `${Math.round(v).toLocaleString()}${suffix}`
   useEffect(() => {
-    if (!inView) return
-    const c = animate(mv, value, { duration: 1.1, ease: [0.16, 1, 0.3, 1] })
-    return c.stop
-  }, [value, inView, mv])
-  return <motion.span ref={ref} className={className}>{text}</motion.span>
+    const el = ref.current
+    if (!el) return
+    const from = shown.current
+    if (from === value || matchMedia('(prefers-reduced-motion: reduce)').matches) { shown.current = value; el.textContent = fmt(value); return }
+    let raf = 0, start = 0
+    const step = (t: number) => {
+      start ||= t
+      const k = Math.min(1, (t - start) / 900), e = 1 - (1 - k) ** 4
+      shown.current = from + (value - from) * e
+      el.textContent = fmt(shown.current)
+      if (k < 1) raf = requestAnimationFrame(step)
+    }
+    const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { io.disconnect(); raf = requestAnimationFrame(step) } })
+    io.observe(el)
+    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+  }, [value, suffix])
+  return <span ref={ref} className={className}>{fmt(shown.current)}</span>
 }
 
 /** Circular progress with an animated solid stroke. */
@@ -33,12 +44,10 @@ export function ProgressRing({
     <div className="relative grid place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--color-white)" strokeOpacity={0.1} strokeWidth={stroke} fill="none" />
-        <motion.circle
+        <circle
           cx={size / 2} cy={size / 2} r={r} stroke={from} strokeWidth={stroke} fill="none" strokeLinecap="butt"
-          strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
-          animate={{ strokeDashoffset: c * (1 - Math.min(1, Math.max(0, pct))) }}
-          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+          strokeDasharray={c} className="anim-ring"
+          style={{ strokeDashoffset: c * (1 - Math.min(1, Math.max(0, pct))), '--ring-c': c } as React.CSSProperties}
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
@@ -49,14 +58,7 @@ export function ProgressRing({
 export function ProgressBar({ pct, from = '#8b5cf6', to = '#22d3ee', className, height = 8 }: { pct: number; from?: string; to?: string; className?: string; height?: number }) {
   return (
     <div className={cx('w-full overflow-hidden rounded-sm bg-white/[0.1]', className)} style={{ height }} data-to={to}>
-      <motion.div
-        className="relative h-full rounded-sm"
-        style={{ background: from }}
-        initial={{ width: 0 }}
-        animate={{ width: `${Math.round(Math.min(1, pct) * 100)}%` }}
-        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-      >
-      </motion.div>
+      <div className="anim-grow-x h-full rounded-sm" style={{ background: from, width: `${Math.round(Math.min(1, pct) * 100)}%` }} />
     </div>
   )
 }
@@ -108,8 +110,8 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50 grid place-items-end bg-black/55 sm:place-items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={onClose}>
-          <motion.div
+        <m.div className="fixed inset-0 z-50 grid place-items-end bg-black/55 sm:place-items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={onClose}>
+          <m.div
             role="dialog"
             aria-modal="true"
             aria-label={title}
@@ -125,8 +127,8 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
               <button className="rounded-lg p-1.5 text-ink-300 hover:bg-white/10" onClick={onClose} aria-label="Close"><X size={18} /></button>
             </div>
             {children}
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   )
@@ -137,24 +139,21 @@ const EMPTY_ICON: Record<string, typeof X> = { '🧭': Compass, '👥': Users, '
 export function Empty({ icon, title, text, children }: { icon: ReactNode; title: string; text?: string; children?: ReactNode }) {
   const Mapped = typeof icon === 'string' ? EMPTY_ICON[icon] : undefined
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card ajrak flex flex-col items-center gap-3 overflow-hidden px-6 py-12 text-center">
+    <div className="card ajrak flex flex-col items-center gap-3 overflow-hidden px-6 py-12 text-center">
       <div className="grid h-14 w-14 place-items-center rounded-2xl border border-white/[0.12] bg-ink-800 text-violet-200">{Mapped ? <Mapped size={24} /> : icon}</div>
       <h3 className="text-lg font-semibold">{title}</h3>
       {text && <p className="max-w-sm text-sm text-ink-300">{text}</p>}
       {children}
-    </motion.div>
+    </div>
   )
 }
 
 export function StatCard({ label, value, icon, suffix, accent = 'var(--color-violet-300)', delay = 0 }: { label: string; value: number; icon: ReactNode; suffix?: string; accent?: string; delay?: number }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }}
-      className="card relative overflow-hidden p-4"
-    >
+    <div className="card relative overflow-hidden p-4" data-delay={delay}>
       <div className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-wide text-ink-300 uppercase"><span style={{ color: accent }}>{icon}</span>{label}</div>
       <div className="mt-2 font-display text-3xl font-semibold tabular-nums"><AnimatedNumber value={value} suffix={suffix} /></div>
-    </motion.div>
+    </div>
   )
 }
 
@@ -179,7 +178,7 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: () => v
       onClick={(e) => { e.preventDefault(); onChange() }}
       className={cx('relative h-6 w-11 shrink-0 rounded-full transition', on ? 'bg-primary' : 'bg-white/15')}
     >
-      <motion.span layout transition={{ type: 'spring', stiffness: 600, damping: 35 }} className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-paper', on ? 'right-0.5' : 'left-0.5')} />
+      <m.span layout transition={{ type: 'spring', stiffness: 600, damping: 35 }} className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-paper', on ? 'right-0.5' : 'left-0.5')} />
     </button>
   )
 }

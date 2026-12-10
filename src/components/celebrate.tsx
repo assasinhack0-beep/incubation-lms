@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { Trophy, Unlock } from 'lucide-react'
 
 type Celebration = {
@@ -82,7 +82,7 @@ export function CelebrationHost() {
   return (
     <AnimatePresence>
       {c && (
-        <motion.div
+        <m.div
           key={c.id}
           className="fixed inset-0 z-[60] grid place-items-center bg-black/60 p-6"
           initial={{ opacity: 0 }}
@@ -90,7 +90,7 @@ export function CelebrationHost() {
           exit={{ opacity: 0 }}
           onClick={close}
         >
-          <motion.div
+          <m.div
             className="card ajrak relative w-full max-w-sm overflow-hidden p-8 text-center"
             initial={{ scale: 0.94, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -98,32 +98,32 @@ export function CelebrationHost() {
             transition={{ type: 'spring', damping: 24, stiffness: 260 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <motion.div
+            <m.div
               className="mx-auto mb-4 grid h-20 w-20 place-items-center rounded-2xl bg-primary text-on-primary"
               initial={{ scale: 0.8 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', damping: 12, stiffness: 220, delay: 0.1 }}
             >
               <Trophy size={40} />
-            </motion.div>
+            </m.div>
             <div className="font-mono text-xs tracking-[0.2em] text-ink-300 uppercase">Level complete</div>
             <h2 className="mt-1 text-3xl font-semibold">{c.title}</h2>
             <p className="mt-2 text-sm text-ink-300">{c.subtitle}</p>
             {c.next && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
                 className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-sm font-semibold text-emerald-300"
               >
                 <Unlock size={16} /> Unlocked: {c.next}
-              </motion.div>
+              </m.div>
             )}
             <button className="btn-primary mt-6 w-full" onClick={close}>
               Keep going
             </button>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   )

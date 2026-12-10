@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 import { Activity, Clock, Flame, GraduationCap, MapPin, RefreshCw, Search, TrendingUp, UserPlus } from 'lucide-react'
 import { useAppConfig, useAttendance, useIsLateComer, useOverview } from '../../lib/queries'
 import { addDays, attendanceStats, pctText, pkDay, schedFor, type AttStats } from '../../lib/attendance'
@@ -161,7 +161,7 @@ function StudentCard({ s, st, cur, lastActive, inactiveDays, att, i }: { s: Over
   const rank = rankFor(st?.pct ?? 0)
   const late = useIsLateComer()(s.id)
   return (
-    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.4) }} whileHover={{ y: -3 }}>
+    <m.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.4) }} whileHover={{ y: -3 }}>
       <Link to={`/admin/students/${s.id}`} className={cx('card relative block overflow-hidden p-4 transition hover:border-white/15', !s.is_active && 'border-dashed')}>
         <div className="relative flex items-start gap-3">
           <Avatar name={s.full_name} size={44} from={meta?.from} to={meta?.to} id={s.id} v={s.avatar_version} />
@@ -197,6 +197,6 @@ function StudentCard({ s, st, cur, lastActive, inactiveDays, att, i }: { s: Over
           </span>
         </div>
       </Link>
-    </motion.div>
+    </m.div>
   )
 }

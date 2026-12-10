@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { toast } from 'sonner'
 import { Link2, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
 import { useAiEnabled, useAiReviews, useCatalogSync, useReview, useReviewQueue } from '../../lib/queries'
@@ -77,7 +77,7 @@ function QueueItem({ r, info, ai, aiOn }: { r: QueueRow; info?: { task: Task; le
   }
 
   return (
-    <motion.div layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 60, height: 0, marginTop: 0 }} className="card p-4 sm:p-5">
+    <m.div layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 60, height: 0, marginTop: 0 }} className="card p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-3">
         <Avatar name={r.profiles?.full_name ?? '?'} size={36} from={meta?.from} to={meta?.to} id={r.student_id} v={r.profiles?.avatar_version} />
         <div className="min-w-0 flex-1">
@@ -104,7 +104,7 @@ function QueueItem({ r, info, ai, aiOn }: { r: QueueRow; info?: { task: Task; le
         canAsk={aiOn && can('review') && (info?.task.proof === 'link' || info?.task.proof === 'text')} />
       <AnimatePresence>
         {showFb && (
-          <motion.textarea initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 80 }} exit={{ opacity: 0, height: 0 }} className="input mt-3" placeholder="Feedback (optional when approving, required when requesting changes)" value={fb} onChange={(e) => setFb(e.target.value)} maxLength={2000} />
+          <m.textarea initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 80 }} exit={{ opacity: 0, height: 0 }} className="input mt-3" placeholder="Feedback (optional when approving, required when requesting changes)" value={fb} onChange={(e) => setFb(e.target.value)} maxLength={2000} />
         )}
       </AnimatePresence>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -112,6 +112,6 @@ function QueueItem({ r, info, ai, aiOn }: { r: QueueRow; info?: { task: Task; le
         <button className="btn-danger" onClick={() => go('changes_requested')} disabled={review.isPending}><XCircle size={15} /> Request changes</button>
         {!showFb && <button className="btn-ghost" onClick={() => setShowFb(true)}>Add feedback</button>}
       </div>
-    </motion.div>
+    </m.div>
   )
 }

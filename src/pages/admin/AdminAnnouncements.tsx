@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { toast } from 'sonner'
 import { Megaphone, Send, Trash2 } from 'lucide-react'
 import { useAnnouncements, useCreateAnnouncement, useDeleteAnnouncement, useOverview } from '../../lib/queries'
@@ -79,7 +79,7 @@ export default function AdminAnnouncements() {
         <div className="flex flex-col gap-3">
           <AnimatePresence initial={false}>
             {list.data.map((a) => (
-              <motion.div key={a.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40, height: 0 }} className="card p-4">
+              <m.div key={a.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40, height: 0 }} className="card p-4">
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="font-bold">{a.title}</div>
@@ -94,7 +94,7 @@ export default function AdminAnnouncements() {
                     <button className="rounded-lg p-2 text-ink-400 hover:bg-rose-500/10 hover:text-rose-300" onClick={() => setConfirm(a)} aria-label="Delete announcement"><Trash2 size={16} /></button>
                   )}
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </AnimatePresence>
           {list.hasNextPage && (

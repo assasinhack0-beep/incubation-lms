@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import type { Session } from '@supabase/supabase-js'
+import type { Session } from '@supabase/auth-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { supabase } from '../lib/supabase'
 import { useProfile } from '../lib/queries'
 import { forgetDevice } from '../lib/pwa'
+import { clearProfile, saveProfile } from '../lib/bootCache'
 import type { Profile } from '../lib/types'
 
 interface AuthCtx {
@@ -35,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Token refreshes fire often; only react to identity changes.
       if (event === 'TOKEN_REFRESHED') return
       setSession(s)
-      if (event === 'SIGNED_OUT') qc.clear()
+      if (event === 'SIGNED_OUT') { qc.clear(); clearProfile() }
     })
     return () => data.subscription.unsubscribe()
   }, [qc])
@@ -49,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const uid = session?.user.id
   const profile = useProfile(uid)
+  useEffect(() => { if (profile.data && profile.isFetchedAfterMount) saveProfile(profile.data) }, [profile.data, profile.isFetchedAfterMount])
 
   // Throttled server-side ping so admins can see who is active.
   useEffect(() => {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { toast } from 'sonner'
 import { Bell, BellRing, Download, Smartphone, SquarePlus, X } from 'lucide-react'
 import { useAppConfig } from '../../lib/queries'
@@ -63,7 +63,7 @@ export function PromptBanner() {
     <>
       <AnimatePresence>
         {kind && (
-          <motion.div
+          <m.div
             key={kind}
             initial={{ opacity: 0, y: -8, height: 0 }}
             animate={{ opacity: 1, y: 0, height: 'auto' }}
@@ -71,16 +71,16 @@ export function PromptBanner() {
             className="overflow-hidden"
           >
             <div className={cx('card mb-5 flex flex-wrap items-center gap-3 p-3 sm:p-4', content[kind].color)}>
-              <motion.span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10" animate={{ rotate: [0, -12, 12, -6, 0] }} transition={{ duration: 1.2, delay: 0.6 }}>
+              <m.span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10" animate={{ rotate: [0, -12, 12, -6, 0] }} transition={{ duration: 1.2, delay: 0.6 }}>
                 {content[kind].icon}
-              </motion.span>
+              </m.span>
               <p className="min-w-[12rem] flex-1 text-sm text-ink-100">{content[kind].text}</p>
               <div className="flex items-center gap-1">
                 {content[kind].action}
                 <button className="rounded-lg p-2 text-ink-400 hover:bg-white/10 hover:text-white" onClick={close} aria-label="Not now"><X size={16} /></button>
               </div>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
       <IOSInstallModal open={iosHelp} onClose={() => setIosHelp(false)} />

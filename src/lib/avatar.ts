@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { storage, supabase } from './supabase'
 
 /**
  * Profile photos. One square image per person in the private "avatars" bucket, named by user id.
@@ -61,7 +61,7 @@ export async function loadAvatar(id: string, v: number): Promise<string> {
   const key = cacheKey(id, v)
   const hit = await cache?.match(key)
   if (hit) return URL.createObjectURL(await hit.blob())
-  const { data, error } = await supabase.storage.from(BUCKET).download(id)
+  const { data, error } = await (await storage()).from(BUCKET).download(id)
   if (error || !data) throw error ?? new Error('No photo')
   if (cache) {
     // Drop older versions of this person's photo, then keep this one.
@@ -73,7 +73,7 @@ export async function loadAvatar(id: string, v: number): Promise<string> {
 
 /** Upload (or replace) and bump the version. Returns the new version. */
 export async function uploadAvatar(id: string, blob: Blob): Promise<number> {
-  const up = await supabase.storage.from(BUCKET).upload(id, blob, { upsert: true, contentType: blob.type, cacheControl: '31536000' })
+  const up = await (await storage()).from(BUCKET).upload(id, blob, { upsert: true, contentType: blob.type, cacheControl: '31536000' })
   if (up.error) throw up.error
   const { data, error } = await supabase.rpc('set_avatar', { p_user: id, p_present: true })
   if (error) throw error
@@ -85,7 +85,7 @@ export async function uploadAvatar(id: string, blob: Blob): Promise<number> {
 
 /** Delete the stored object (Storage API, so the file itself is gone) and clear the version. */
 export async function removeAvatar(id: string, clearVersion = true) {
-  const { error } = await supabase.storage.from(BUCKET).remove([id])
+  const { error } = await (await storage()).from(BUCKET).remove([id])
   if (error) throw error
   if (clearVersion) {
     const r = await supabase.rpc('set_avatar', { p_user: id, p_present: false })

@@ -1,19 +1,21 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
 import type { AppConfig, AttendanceRow, AttendanceStatus } from '../types'
 import { qk, ATT_COLS, ATT_LITE_COLS } from './keys'
 
 /** App config visible to everyone, and attendance (read, mark, override). */
+export const configQuery = queryOptions({
+  queryKey: qk.config,
+  staleTime: 30 * 60_000,
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc('app_config')
+    if (error) throw error
+    return data as AppConfig
+  },
+})
+
 export function useAppConfig() {
-  return useQuery({
-    queryKey: qk.config,
-    staleTime: 30 * 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('app_config')
-      if (error) throw error
-      return data as AppConfig
-    },
-  })
+  return useQuery(configQuery)
 }
 
 /** Attendance rows for one student, or for everyone (scope "all", trainers only). `lite` skips time, distance and note. */

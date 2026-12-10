@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useOutlet } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { m } from 'motion/react'
 import { Lock, LogOut, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { Avatar, cx } from './ui'
@@ -9,6 +9,7 @@ import { PromptBanner, usePushSync } from './prompts'
 import { TRACK_BY_ID } from '../content'
 import { roleLabel } from '../lib/perms'
 import { ThemeToggle } from './ThemeControls'
+import { prefetchLikely, prefetchRoute } from '../routes'
 
 export interface NavItem {
   to: string
@@ -28,6 +29,8 @@ export function Layout({ nav }: { nav: NavItem[] }) {
   const loc = useLocation()
   const t = profile?.track_id ? TRACK_BY_ID[profile.track_id] : null
   usePushSync()
+  // Menu pages are small chunks: fetch them once the first page is idle, so taps open instantly.
+  useEffect(() => { prefetchLikely([...nav.map((n) => n.to), ...(profile?.role === 'student' ? ['/app/level/'] : ['/admin/students/'])]) }, [nav, profile?.role])
 
   return (
     <div className="flex min-h-full">
@@ -39,6 +42,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
             <NavLink
               key={n.to}
               to={n.to}
+              onPointerEnter={() => prefetchRoute(n.to)}
               end={n.end}
               className={({ isActive }) =>
                 cx(
@@ -50,15 +54,15 @@ export function Layout({ nav }: { nav: NavItem[] }) {
               {({ isActive }) => (
                 <>
                   {isActive && (
-                    <motion.span layoutId="nav-active" className="absolute inset-0 rounded-xl border-l-[3px] border-primary bg-violet-500/10" transition={{ type: 'spring', damping: 34, stiffness: 420 }} />
+                    <m.span layoutId="nav-active" className="absolute inset-0 rounded-xl border-l-[3px] border-primary bg-violet-500/10" transition={{ type: 'spring', damping: 34, stiffness: 420 }} />
                   )}
                   <n.icon size={18} className="relative" />
                   <span className="relative flex-1">{n.label}</span>
                   {n.locked && <Lock size={13} className="relative text-ink-400" aria-label="Locked" />}
                   {!!n.badge && (
-                    <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="relative rounded-md bg-rose-500 px-1.5 py-0.5 font-mono text-[11px] font-bold text-paper">
+                    <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="relative rounded-md bg-rose-500 px-1.5 py-0.5 font-mono text-[11px] font-bold text-paper">
                       {n.badge}
-                    </motion.span>
+                    </m.span>
                   )}
                 </>
               )}
@@ -97,17 +101,10 @@ export function Layout({ nav }: { nav: NavItem[] }) {
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12 print:max-w-none print:p-0">
           <PromptBanner />
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={loc.pathname}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22 }}
-            >
-              <FrozenOutlet />
-            </motion.div>
-          </AnimatePresence>
+          {/* CSS slide only (no fade): content is visible from the first frame, so LCP is not delayed. */}
+          <div key={loc.pathname} className="page-in">
+            <FrozenOutlet />
+          </div>
         </main>
 
         {/* Mobile bottom nav */}
@@ -116,12 +113,13 @@ export function Layout({ nav }: { nav: NavItem[] }) {
             <NavLink
               key={n.to}
               to={n.to}
+              onPointerEnter={() => prefetchRoute(n.to)}
               end={n.end}
               className={({ isActive }) => cx('relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold', isActive ? 'text-violet-200' : 'text-ink-400')}
             >
               {({ isActive }) => (
                 <>
-                  {isActive && <motion.span layoutId="mnav-active" className="absolute inset-0 rounded-xl bg-violet-500/10" />}
+                  {isActive && <m.span layoutId="mnav-active" className="absolute inset-0 rounded-xl bg-violet-500/10" />}
                   <n.icon size={20} className="relative" />
                   <span className="relative truncate">{n.short ?? n.label}</span>
                   {!!n.badge && <span className="absolute top-0 right-[22%] h-2 w-2 rounded-full bg-rose-500" />}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { CalendarDays, CalendarPlus, MapPin, TriangleAlert } from 'lucide-react'
 import { useAppConfig, useAttendance } from '../../lib/queries'
 import { CELL_STYLE, addDays, attendanceStats, cellKind, dayLabel, daysBetween, daysText, isoDow, monthStart, pctText, pkDay, pkTime, time12 } from '../../lib/attendance'
@@ -35,7 +35,7 @@ export function AttendanceCard({ studentId, joined, from = '#10b981', to = '#22d
   const err = flow.err
 
   return (
-    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="card relative mt-5 overflow-hidden p-4 sm:p-5">
+    <section className="card relative mt-5 overflow-hidden p-4 sm:p-5">
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
         <ProgressRing pct={stats?.pct ?? 0} size={72} stroke={7} from={from} to={to}>
           <div className="text-sm font-extrabold">{pctText(stats?.pct)}</div>
@@ -69,26 +69,26 @@ export function AttendanceCard({ studentId, joined, from = '#10b981', to = '#22d
 
       <AnimatePresence>
         {err && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+          <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
             <div role="alert" className="relative mt-4 flex gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-sm text-rose-100">
               <TriangleAlert size={16} className="mt-0.5 shrink-0" />
               <span className="flex-1">{err}</span>
               <button className="text-xs font-bold underline" onClick={() => flow.setErr(null)}>OK</button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
       <AnimatePresence>
         {cal && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="relative overflow-hidden">
+          <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="relative overflow-hidden">
             <div className="mt-4 border-t border-white/[0.06] pt-4">
               <MonthCalendar studentId={studentId} joined={joined} />
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
       <LeaveModal open={leave} onClose={() => setLeave(false)} />
-    </motion.section>
+    </section>
   )
 }
 
@@ -99,13 +99,11 @@ function Last14({ rows, c, today, joined }: { rows: AttendanceRow[]; c: AppConfi
       {daysBetween(addDays(today, -13), today).map((d, i) => {
         const k = cellKind(d, byDay.get(d), c, joined)
         return (
-          <motion.span
+          <span
             key={d}
             title={`${dayLabel(d)}: ${CELL_STYLE[k].label || '—'}`}
-            initial={{ scaleY: 0 }}
-            animate={{ scaleY: 1 }}
-            transition={{ delay: i * 0.03 }}
-            className={cx('h-5 flex-1 rounded-[4px] sm:w-3 sm:flex-none', CELL_STYLE[k].bg, d === today && 'ring-1 ring-white/50')}
+            style={{ animationDelay: `${i * 30}ms` }}
+            className={cx('anim-grow-y h-5 flex-1 rounded-[4px] sm:w-3 sm:flex-none', CELL_STYLE[k].bg, d === today && 'ring-1 ring-white/50')}
           />
         )
       })}

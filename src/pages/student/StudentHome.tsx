@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { Award, ChevronDown, Clock, Flame, ListChecks, Sparkles, Star } from 'lucide-react'
 import { useMe } from '../../auth/AuthProvider'
 import { useStudentTrack, useLevelCelebrations } from '../../lib/useStudentTrack'
@@ -44,9 +44,7 @@ export default function StudentHome() {
   return (
     <div>
       {/* Hero */}
-      <motion.section
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
+      <section
         className="card relative overflow-hidden border-l-4 p-6 sm:p-8"
         style={{ borderLeftColor: meta.from }}
       >
@@ -88,7 +86,7 @@ export default function StudentHome() {
             </ProgressRing>
           </div>
         </div>
-      </motion.section>
+      </section>
 
       <NextStepCard step={nextStep(state, s.rows)} meta={meta} />
 
@@ -116,11 +114,11 @@ export default function StudentHome() {
             <span className="block font-bold">Why this roadmap is built for the AI era</span>
             <span className="text-xs text-ink-400">What changed in {meta.title.toLowerCase()} and how we adapted the plan</span>
           </span>
-          <motion.span animate={{ rotate: whyOpen ? 180 : 0 }}><ChevronDown size={18} /></motion.span>
+          <m.span animate={{ rotate: whyOpen ? 180 : 0 }}><ChevronDown size={18} /></m.span>
         </button>
         <AnimatePresence initial={false}>
           {whyOpen && (
-            <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-4">
+            <m.ul initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-4">
               {track.aiShift.map((x, i) => (
                 <li key={i} className="flex gap-3 border-t border-white/[0.05] py-3 text-sm text-ink-200">
                   <span className="mt-0.5 font-bold" style={{ color: meta.to }}>{i + 1}.</span> {x}
@@ -129,7 +127,7 @@ export default function StudentHome() {
               <li className="border-t border-white/[0.05] py-3 text-sm text-ink-300">
                 <span className="font-semibold text-ink-100">Roles you can apply for: </span>{track.roles.join(' · ')}
               </li>
-            </motion.ul>
+            </m.ul>
           )}
         </AnimatePresence>
       </div>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 import { AlarmClock, CalendarDays, ChevronLeft, ChevronRight, MapPin, Pencil } from 'lucide-react'
 import { CELL_STYLE, addDays, cellKind, dayLabel, isoDow, schedFor } from '../../../lib/attendance'
 import type { OverviewRow } from '../../../lib/types'
@@ -46,7 +46,7 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
           {list.map(({ s, rec, kind }, i) => {
             const meta = s.track_id ? TRACK_BY_ID[s.track_id] : null
             return (
-              <motion.div key={s.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className="card flex flex-wrap items-center gap-3 p-3">
+              <m.div key={s.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className="card flex flex-wrap items-center gap-3 p-3">
                 <Avatar name={s.full_name} size={36} from={meta?.from} to={meta?.to} id={s.id} v={s.avatar_version} />
                 <div className="min-w-0 flex-1">
                   <Link to={`/admin/students/${s.id}`} className="truncate font-bold hover:underline">{s.full_name}</Link>
@@ -61,7 +61,7 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
                 </div>
                 <span className={cx('chip px-3 py-1 text-xs', CELL_STYLE[kind].bg, CELL_STYLE[kind].text ?? 'text-ink-100')}>{CELL_STYLE[kind].label || '—'}</span>
                 <button className="btn-ghost py-1.5" onClick={() => onEdit(s)} aria-label={`Change attendance for ${s.full_name}`}><Pencil size={14} /> Change</button>
-              </motion.div>
+              </m.div>
             )
           })}
         </div>

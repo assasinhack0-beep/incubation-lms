@@ -11,22 +11,23 @@ import Login from './pages/Login'
 import { MfaChallenge } from './pages/MfaChallenge'
 import { LocationGate } from './components/LocationGate'
 import { isStaff, useCan, type Perm } from './lib/perms'
+import { pages } from './routes'
 
-// Route-level code splitting: students never download admin code and vice versa.
-const StudentHome = lazy(() => import('./pages/student/StudentHome'))
-const StudentLevel = lazy(() => import('./pages/student/StudentLevel'))
-const StudentOutreach = lazy(() => import('./pages/student/StudentOutreach'))
-const SettingsPage = lazy(() => import('./pages/student/StudentSettings'))
-const AdminOverview = lazy(() => import('./pages/admin/AdminOverview'))
-const AdminStudent = lazy(() => import('./pages/admin/AdminStudent'))
-const AdminReview = lazy(() => import('./pages/admin/AdminReview'))
-const AdminUsers = lazy(() => import('./pages/admin/users/AdminUsers'))
-const AdminRoadmaps = lazy(() => import('./pages/admin/AdminRoadmaps'))
-const AdminAttendance = lazy(() => import('./pages/admin/attendance/AdminAttendance'))
-const AdminAnnouncements = lazy(() => import('./pages/admin/AdminAnnouncements'))
-const AdminAudit = lazy(() => import('./pages/admin/AdminAudit'))
-const AdminReports = lazy(() => import('./pages/admin/reports/AdminReports'))
-const StudentReport = lazy(() => import('./pages/admin/reports/StudentReport'))
+// Route-level code splitting: students never download admin code and vice versa (chunks in routes.ts).
+const StudentHome = lazy(pages.StudentHome)
+const StudentLevel = lazy(pages.StudentLevel)
+const StudentOutreach = lazy(pages.StudentOutreach)
+const SettingsPage = lazy(pages.Settings)
+const AdminOverview = lazy(pages.AdminOverview)
+const AdminStudent = lazy(pages.AdminStudent)
+const AdminReview = lazy(pages.AdminReview)
+const AdminUsers = lazy(pages.AdminUsers)
+const AdminRoadmaps = lazy(pages.AdminRoadmaps)
+const AdminAttendance = lazy(pages.AdminAttendance)
+const AdminAnnouncements = lazy(pages.AdminAnnouncements)
+const AdminAudit = lazy(pages.AdminAudit)
+const AdminReports = lazy(pages.AdminReports)
+const StudentReport = lazy(pages.StudentReport)
 
 export default function App() {
   const { session, profile, loading, profileError, signOut, mfaNeeded } = useAuth()

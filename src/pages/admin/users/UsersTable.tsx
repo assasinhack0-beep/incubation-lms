@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 import { KeyRound, Pencil, Trash2 } from 'lucide-react'
 import { useAuth } from '../../../auth/AuthProvider'
 import { timeAgo } from '../../../lib/progress'
@@ -28,7 +28,7 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
           {users.map((u, i) => {
             const may = policy(u, me?.id)
             return (
-              <motion.tr key={u.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className={cx('border-b border-white/[0.04] last:border-0', !u.is_active && 'text-ink-400')}>
+              <m.tr key={u.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className={cx('border-b border-white/[0.04] last:border-0', !u.is_active && 'text-ink-400')}>
                 <td className="p-3 pl-4">
                   <div className="flex items-center gap-3">
                     <Avatar name={u.full_name} size={34} id={u.id} v={u.avatar_version} />
@@ -53,7 +53,7 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
                     {may.remove && <IconBtn label="Delete" danger onClick={() => onDelete(u)}><Trash2 size={15} /></IconBtn>}
                   </div>
                 </td>
-              </motion.tr>
+              </m.tr>
             )
           })}
         </tbody>

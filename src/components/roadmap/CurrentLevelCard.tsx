@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
 import { ArrowRight, MapPin } from 'lucide-react'
 import type { Task, TrackMeta } from '../../content'
 import type { LevelState } from '../../lib/progress'
@@ -11,7 +10,7 @@ import { StripLegend, TaskStrip } from './TaskStrip'
 /** The expanded "you are here" level: progress ring, per-task strip and the next task. */
 export function CurrentLevelCard({ l, meta, href, rows, next, who = 'You are here' }: { l: LevelState; meta: TrackMeta; href: string; rows: Map<string, Pick<ProgressRow, 'status'>>; next?: Task; who?: string }) {
   return (
-    <motion.li initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative py-2" data-testid="current-level">
+    <li className="relative py-2" data-testid="current-level">
       <div className="card relative overflow-hidden border-2 border-violet-400/50 p-4 sm:p-5">
         <div className="flex items-start gap-4">
           <div className="relative z-10 shrink-0">
@@ -43,6 +42,6 @@ export function CurrentLevelCard({ l, meta, href, rows, next, who = 'You are her
           <ArrowRight size={16} className="shrink-0" />
         </Link>
       </div>
-    </motion.li>
+    </li>
   )
 }

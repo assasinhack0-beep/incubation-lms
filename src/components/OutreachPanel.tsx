@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 import { toast } from 'sonner'
 import { Save, Flame, MessageCircle, Target, Trophy } from 'lucide-react'
 import { useOutreach, useSaveOutreach } from '../lib/queries'
@@ -88,7 +88,7 @@ export function OutreachPanel({ studentId, editable }: { studentId: string; edit
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-semibold">{c.label}</div>
                         <div className="mt-1 h-1.5 w-full max-w-48 overflow-hidden rounded-full bg-white/5">
-                          <motion.div className="h-full rounded-full" style={{ background: c.color }} animate={{ width: `${Math.min(100, (v / c.target) * 100)}%` }} />
+                          <m.div className="h-full rounded-full" style={{ background: c.color }} animate={{ width: `${Math.min(100, (v / c.target) * 100)}%` }} />
                         </div>
                       </div>
                       <span className="hidden text-xs text-ink-400 sm:block">target {c.target}</span>
@@ -126,7 +126,7 @@ export function OutreachPanel({ studentId, editable }: { studentId: string; edit
             const t = log ? touches(log) : 0
             return (
               <div key={d} className="group relative flex h-full flex-1 flex-col justify-end" title={`${d}: ${t} touches, ${log?.replies ?? 0} replies`}>
-                <motion.div
+                <m.div
                   className="flex w-full flex-col-reverse overflow-hidden rounded-md"
                   initial={{ height: 0 }}
                   animate={{ height: `${Math.min(100, (t / 140) * 100)}%` }}
@@ -135,7 +135,7 @@ export function OutreachPanel({ studentId, editable }: { studentId: string; edit
                   {OUTREACH_CHANNELS.map((c) => (
                     <div key={c.key} style={{ background: c.color, flexGrow: log?.[c.key] ?? 0 }} />
                   ))}
-                </motion.div>
+                </m.div>
                 <div className={cx('mt-1.5 text-center text-[10px] tabular-nums', d === today ? 'font-bold text-white' : 'text-ink-500')}>{d.slice(8)}</div>
               </div>
             )

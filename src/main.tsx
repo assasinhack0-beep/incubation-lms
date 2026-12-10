@@ -2,15 +2,18 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MotionConfig } from 'motion/react'
+import { LazyMotion, MotionConfig } from 'motion/react'
 import { Toaster } from 'sonner'
 import { AuthProvider } from './auth/AuthProvider'
 import App from './App'
-import '@fontsource-variable/fraunces'
-import '@fontsource-variable/geist'
-import '@fontsource-variable/geist-mono'
+import './fonts.css'
 import './index.css'
 import { initPwa } from './lib/pwa'
+import { prefetchRoute } from './routes'
+import { seedProfile, sessionUserId } from './lib/bootCache'
+import { loadTrack } from './content'
+import { configQuery } from './lib/queries/attendance'
+import { progressQuery } from './lib/queries/student'
 
 initPwa()
 
@@ -23,6 +26,9 @@ window.addEventListener('vite:preloadError', (e) => {
   sessionStorage.setItem('reloaded-for-update', String(Date.now()))
   window.location.reload()
 })
+
+// The animation engine is a separate chunk, fetched after the first render.
+const motionFeatures = () => import('./lib/motionFeatures').then((r) => r.default)
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -39,14 +45,27 @@ const queryClient = new QueryClient({
   },
 })
 
+// Signed in: start the page's code (and the student's roadmap content) now, in parallel with
+// the session check, instead of one after the other.
+const boot = seedProfile(queryClient)
+if (sessionUserId()) {
+  prefetchRoute(location.pathname !== '/' ? location.pathname : boot?.role === 'student' ? '/app' : boot ? '/admin' : '')
+  if (boot?.track_id) loadTrack(boot.track_id).catch(() => {})
+  // First-screen data in parallel with the session check (both are cached, so the pages reuse them).
+  void queryClient.prefetchQuery(configQuery)
+  if (boot?.role === 'student') void queryClient.prefetchQuery(progressQuery(boot.id))
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <MotionConfig reducedMotion="user">
-            <App />
-          </MotionConfig>
+          <LazyMotion features={motionFeatures} strict>
+            <MotionConfig reducedMotion="user">
+              <App />
+            </MotionConfig>
+          </LazyMotion>
         </AuthProvider>
       </BrowserRouter>
       <Toaster theme="dark" position="top-center" richColors />

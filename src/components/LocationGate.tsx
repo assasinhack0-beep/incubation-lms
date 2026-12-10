@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { ChevronDown, LogOut, MapPin, RefreshCw, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { useAppConfig } from '../lib/queries'
@@ -93,11 +93,11 @@ export function LocationGate({ children }: { children: ReactNode }) {
     <div className="min-h-full px-4 py-8 sm:py-14">
       <div className="mx-auto max-w-lg">
         <Brand />
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card mt-8 p-6 sm:p-8" role="region" aria-labelledby="loc-title">
+        <m.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card mt-8 p-6 sm:p-8" role="region" aria-labelledby="loc-title">
           <div className="relative mx-auto grid h-20 w-20 place-items-center">
-                        <motion.span className="relative grid h-16 w-16 place-items-center rounded-full bg-emerald-500 text-paper">
+                        <m.span className="relative grid h-16 w-16 place-items-center rounded-full bg-emerald-500 text-paper">
               <MapPin size={30} />
-            </motion.span>
+            </m.span>
           </div>
           <h1 id="loc-title" className="mt-5 text-center text-2xl font-extrabold">
             {denied ? 'Location is blocked' : 'Allow location to continue'}
@@ -130,11 +130,11 @@ export function LocationGate({ children }: { children: ReactNode }) {
           <div className="mt-6 border-t border-white/[0.06] pt-4">
             <button className="flex w-full items-center justify-between text-sm font-semibold text-ink-200" onClick={() => setHelpOpen((v) => !v)} aria-expanded={open}>
               {denied ? 'How to allow location' : 'Blocked it by mistake? How to fix it'}
-              <motion.span animate={{ rotate: open ? 180 : 0 }}><ChevronDown size={17} /></motion.span>
+              <m.span animate={{ rotate: open ? 180 : 0 }}><ChevronDown size={17} /></m.span>
             </button>
             <AnimatePresence initial={false}>
               {open && (
-                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                   <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Your browser">
                     {(Object.keys(GUIDES) as Guide[]).map((g) => (
                       <button key={g} role="tab" aria-selected={guide === g} onClick={() => setGuide(g)} className={cx('rounded-lg border px-2.5 py-1 text-xs font-semibold', guide === g ? 'border-violet-400/50 bg-violet-500/20 text-white' : 'border-white/10 text-ink-400 hover:text-ink-200')}>
@@ -150,11 +150,11 @@ export function LocationGate({ children }: { children: ReactNode }) {
                       </li>
                     ))}
                   </ol>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
-        </motion.div>
+        </m.div>
         <button className="mx-auto mt-6 flex items-center gap-1.5 text-sm text-ink-400 hover:text-white" onClick={signOut}><LogOut size={15} /> Sign out</button>
       </div>
     </div>

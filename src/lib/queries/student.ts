@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
 import { loadTrack, type TrackId } from '../../content'
 import type { OutreachLog, Profile, ProgressRow, ProgressStatus } from '../types'
@@ -35,8 +35,9 @@ export function useProfile(id: string | undefined) {
   })
 }
 
-export function useProgress(studentId: string | undefined) {
-  return useQuery({
+/** Shared with main.tsx, which starts this request at boot for returning students. */
+export const progressQuery = (studentId: string | undefined) =>
+  queryOptions({
     queryKey: qk.progress(studentId ?? ''),
     enabled: !!studentId,
     staleTime: 5 * 60_000,
@@ -48,6 +49,9 @@ export function useProgress(studentId: string | undefined) {
       return data as unknown as ProgressRow[]
     },
   })
+
+export function useProgress(studentId: string | undefined) {
+  return useQuery(progressQuery(studentId))
 }
 
 export function useOutreach(studentId: string | undefined, days = 60) {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 import { ExternalLink, LocateFixed, MapPin, Save } from 'lucide-react'
 import { useAdminSettings, useBatchSchedules, useSaveSettings } from '../../../lib/queries'
 import { WEEKDAYS, getBestPosition } from '../../../lib/attendance'
@@ -84,7 +84,7 @@ export function AttendanceSetup() {
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button className="btn-primary" onClick={locate} disabled={locating}>
-          {locating ? <motion.span animate={{ scale: [1, 1.3, 1] }} transition={{ duration: 1, repeat: Infinity }}><LocateFixed size={16} /></motion.span> : <LocateFixed size={16} />}
+          {locating ? <m.span animate={{ scale: [1, 1.3, 1] }} transition={{ duration: 1, repeat: Infinity }}><LocateFixed size={16} /></m.span> : <LocateFixed size={16} />}
           {locating ? 'Finding location…' : 'Use my current location'}
         </button>
         {lat && lng && (
