@@ -1,8 +1,8 @@
 # Moving Supabase from Tokyo to Mumbai
 
 A Supabase project can't change region. You **create a new project in Mumbai (`ap-south-1`)**, build it from the
-migrations in this repo, copy the data across, then point Netlify at it. Nothing project-specific is in the code or
-the SQL. The only project-specific values are the two Netlify env vars, the two Edge Function secrets, and one button
+migrations in this repo, copy the data across, then point Vercel at it. Nothing project-specific is in the code or
+the SQL. The only project-specific values are the two Vercel env vars, the two Edge Function secrets, and one button
 in the app.
 
 This whole procedure was rehearsed on a local copy: empty database → all 13 migrations → load users + data. Every row
@@ -109,16 +109,16 @@ update public.profiles set avatar_version = null where avatar_version is not nul
 ```
 
 ## 7. Point the app at Mumbai
-1. Netlify → Site configuration → **Environment variables**:
+1. Vercel → Project Settings → **Environment Variables**:
    - `VITE_SUPABASE_URL` = `https://<new-ref>.supabase.co`
    - `VITE_SUPABASE_ANON_KEY` = the new anon / publishable key
-2. Deploys → **Trigger deploy → Clear cache and deploy site**.
+2. Deployments → latest → ⋯ → **Redeploy**.
 
-The security headers already allow any `*.supabase.co` project, so `netlify.toml` needs no change.
+The security headers already allow any `*.supabase.co` project, so `vercel.json` needs no change.
 
 ## 8. New project: Auth settings (dashboard)
 Same as the old project; see `docs/SECURITY.md` → "Dashboard switches":
-- Authentication → URL Configuration → **Site URL** = the Netlify address, plus the same Redirect URLs.
+- Authentication → URL Configuration → **Site URL** = `https://incubation-lms.vercel.app`, plus the same Redirect URLs.
 - Authentication → Sign In / Providers → Email: **public sign-ups off**. Password rules and leaked-password check as
   in SECURITY.md. **MFA (TOTP) on.**
 - Custom SMTP / email templates, if Tokyo had them.
@@ -143,7 +143,7 @@ Same as the old project; see `docs/SECURITY.md` → "Dashboard switches":
 
 ### If something goes wrong
 Nothing was changed in Tokyo except the paused jobs. To go back:
-1. Set the Netlify env vars back to the Tokyo values and redeploy.
+1. Set the Vercel env vars back to the Tokyo values and redeploy.
 2. On Tokyo, in the SQL Editor, start its three jobs again:
    ```sql
    select cron.schedule('incubation-lms-schedules', '*/5 * * * *', 'select public.run_schedules()');

@@ -27,7 +27,7 @@ What the code and migrations already enforce, and the few switches that live in 
   (low confidence, a site it cannot open, a possible injection) goes to a trainer instead of being decided.
   Only the service role can claim or finish AI jobs; every AI decision is in the audit log with its reasoning.
 
-## Enforced by Netlify (netlify.toml)
+## Enforced by the host (vercel.json; netlify.toml has the same rules)
 Content-Security-Policy (scripts only from the site, data only to `*.supabase.co`, no framing), HSTS,
 `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` (location for this site
 only; camera, microphone, payment off), `Cross-Origin-Opener-Policy`.
@@ -44,10 +44,10 @@ Supabase dashboard → your project:
    Then each trainer and the super admin: **Settings → Two-step login → Set up** in the app. Strongly
    recommended for everyone with trainer rights, and for the super admin especially.
 3. **Authentication → Rate Limits:** the defaults are fine (sign-in attempts are limited per IP).
-4. **Authentication → URL Configuration → Site URL:** the Netlify address of the app.
+4. **Authentication → URL Configuration → Site URL:** the app's address, `https://incubation-lms.vercel.app`.
 5. **Database → Extensions → pg_graphql: disable** (the app does not use GraphQL; this removes an API surface).
 6. **Edge Functions → Secrets:** only `VAPID_PRIVATE_KEY` and `GROQ_API_KEY`, pasted by Ameen.
-   Never put a service_role / secret key into Netlify or any `VITE_` variable.
+   Never put a service_role / secret key into Vercel or any `VITE_` variable.
 7. **Advisors → Security Advisor → Rerun.** Expected after all migrations: no errors; at most the leaked-password
    warning (Free plan) and "RLS enabled, no policy" **info** notes for internal tables (`schedule_log`,
    `rate_limits`, `notification_queue`), which is intended: only database functions use them.

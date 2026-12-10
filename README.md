@@ -177,17 +177,19 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    Nothing project-specific is hard-coded any more. On a new project, Settings shows **"Use this project"** once to
    connect pushes, reminders and AI. Moving region: [`docs/MIGRATE_REGION.md`](docs/MIGRATE_REGION.md).
 
-### 2. Frontend (Netlify)
-1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.
-   `netlify.toml` already sets the build command (`npm run build`), publish folder (`dist`), Node 22,
-   SPA routing, long-term caching of assets and security headers, so keep the defaults.
-2. Under **Site configuration → Environment variables** add:
-   - `VITE_SUPABASE_URL`: `https://vfjzygwfhyqtwcneifhu.supabase.co`
+### 2. Frontend (Vercel)
+Live: **https://incubation-lms.vercel.app** (auto-deploys `main`).
+1. In Vercel: **Add New → Project → Import** this GitHub repo. Framework preset **Vite**; build command
+   `npm run build`; output directory `dist`. `vercel.json` sets these too, plus SPA routing, a real 404 for
+   missing `/assets` files, long-term caching of assets and the full security headers (CSP etc.).
+2. Project Settings → **Node.js Version: 22.x** (Vite 8 needs Node 20.19+ / 22.12+).
+3. Project Settings → **Environment Variables** (Production and Preview):
+   - `VITE_SUPABASE_URL`: the Supabase Project URL (`https://<project-ref>.supabase.co`)
    - `VITE_SUPABASE_ANON_KEY`: the **anon / publishable** key (never the service_role / secret key)
-3. Deploy. Vite reads these at build time, so if you add or change them later, trigger a new deploy
-   (Deploys → Trigger deploy → Deploy site).
+4. Deploy. Vite reads these at build time, so after changing them redeploy (Deployments → ⋯ → Redeploy).
+5. Supabase → Authentication → URL Configuration → **Site URL**: `https://incubation-lms.vercel.app`.
 
-(`vercel.json` is kept so the app can also be deployed on Vercel with the same settings.)
+(`netlify.toml` is kept with the same rules; the old Netlify site is frozen and no longer deployed.)
 
 ### Local development
 ```bash
@@ -205,7 +207,7 @@ The free Supabase plan includes 5 GB uncached egress a month. A design that relo
 burn that with 30 users; this one is designed to stay far below it.
 
 - **Roadmap content lives in code, not the database.** ~110 KB of roadmap text (about 45 KB gzipped) is shipped as static, code-split
-  JS chunks from the hosting CDN (Netlify) with `Cache-Control: immutable`. A student downloads only their own track, once.
+  JS chunks from the hosting CDN (Vercel) with `Cache-Control: immutable`. A student downloads only their own track, once.
   Database egress for content: **zero**.
 - **The database stores only small rows:** one row per task a student completes, one row per outreach day.
 - **One request per screen.** The trainer dashboard is a single RPC (`admin_overview`) returning aggregated rows
@@ -234,7 +236,7 @@ burn that with 30 users; this one is designed to stay far below it.
 | **Total** | | **~3–4.5 MB/day → ~100–135 MB/month, about 2–3% of the free 5 GB** |
 
 Push notifications are sent by the Edge Function (~4 KB each to the browser's push service), well inside the
-free 500,000 invocations a month. App files come from Netlify's CDN, not Supabase: about 260 KB gzipped on first
+free 500,000 invocations a month. App files come from Vercel's CDN, not Supabase: about 260 KB gzipped on first
 visit, then cached.
 
 > Note: Supabase pauses free projects after 7 days with no activity. During holidays, log in once a week or upgrade to Pro.
@@ -249,7 +251,7 @@ field-specific details.
 
 **Rule:** task IDs are based on position (`web.react.3`). To keep students' progress, only **add** tasks at the
 end of a level and only add new levels at the end, or add `retired: true` to a task instead of deleting it.
-Push to GitHub and Netlify redeploys automatically.
+Push to GitHub and Vercel redeploys automatically.
 
 ## Project structure
 ```
