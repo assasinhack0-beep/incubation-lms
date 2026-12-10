@@ -89,6 +89,8 @@ export interface AppConfig {
   att_since: string | null
   vapid_public_key: string | null
   today: string
+  /** Students: their own timing (item 16), if a trainer set one; `today` = it applies today. */
+  my_timing?: { today: boolean; valid_from: string | null; valid_to: string | null; leave_at: string | null; days: { dow: number; arrive: string; late_after: string; leave: string | null }[] } | null
   /** Per-batch times (since the batch-schedules SQL). Students get only their own; trainers the batches they look after. */
   schedules?: Partial<Record<Batch, BatchSchedule>>
 }
@@ -238,4 +240,17 @@ export interface WatchReport {
   at: string
   ai: boolean
   items: WatchItem[]
+}
+
+/** Item 16: one class weekday of a student's own timing (times as HH:MM). */
+export interface TimingDay { dow: number; arrive: string; late_after: string; leave_at: string | null }
+
+/** A student's approved personal timing; overrides the batch timing on its days, within its dates. */
+export interface StudentTiming {
+  student_id: string
+  valid_from: string | null
+  valid_to: string | null
+  reason: string
+  updated_at: string
+  days: TimingDay[]
 }

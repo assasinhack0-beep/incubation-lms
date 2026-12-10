@@ -181,6 +181,12 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    When something unexpected breaks for someone, the app notes the page and the error (no names, emails or form
    contents), at most 20 per person per 10 minutes, kept 30 days. The super admin reads them under
    **Audit log → App errors**. Without this SQL the app works the same, it just keeps nothing.
+21. **Custom timings per student:** run
+   [`supabase/migrations/20261223000000_student_timings.sql`](supabase/migrations/20261223000000_student_timings.sql).
+   On a student's page, **Class timing** (needs "manage attendance" for that batch) sets their own arrival,
+   late-after and leave time per class day, an optional date range and a reason. Marking, late, both reminders
+   (moved to their arrival time) and auto-absent then use it; outside the dates the batch timing applies again.
+   A **Custom timing** badge shows on the student page, the attendance list and reports. Every change is audited.
 
 ### 2. Frontend (Vercel)
 Live: **https://incubation-lms.vercel.app** (auto-deploys `main`).

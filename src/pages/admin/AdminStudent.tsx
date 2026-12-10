@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Camera, FileBarChart, KeyRound, Lock, MapPin, MapPinned, Pencil } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Camera, Clock, FileBarChart, KeyRound, Lock, MapPin, MapPinned, Pencil } from 'lucide-react'
 import { PlacementModal } from '../../components/placement/PlacementModal'
 import { useAppConfig, useAttendance, useOverview, useProfile } from '../../lib/queries'
 import { addDays, attendanceStats, pctText, pkDay, schedFor } from '../../lib/attendance'
@@ -21,6 +21,9 @@ import { ResetPasswordModal } from './users/ResetPasswordModal'
 import type { Profile } from '../../lib/types'
 import { levelTitle, useTitle } from '../../lib/useTitle'
 import { throwIfFailed } from '../../lib/errors'
+import { useTimingOf } from '../../lib/queries/timing'
+import { TimingBadge } from '../../components/timing/TimingBadge'
+import { TimingModal } from '../../components/timing/TimingModal'
 
 export default function AdminStudent() {
   const { id, slug } = useParams()
@@ -41,6 +44,8 @@ export default function AdminStudent() {
   const [reset, setReset] = useState(false)
   const [photo, setPhoto] = useState(false)
   const [place, setPlace] = useState(false)
+  const [timing, setTiming] = useState(false)
+  const timingOf = useTimingOf()
   const lv = slug ? s.state?.levels.find((x) => x.level.slug === slug)?.level : undefined
   useTitle(profile ? (lv ? `${profile.full_name} · ${levelTitle(lv)}` : profile.full_name) : null)
 
@@ -85,6 +90,7 @@ export default function AdminStudent() {
   const rank = rankFor(s.state.pct)
   const cur = s.state.levels[s.state.currentIndex]
   const joined = pkDay(new Date(profile.created_at))
+  const sched = profile.batch ? cfg.data?.schedules?.[profile.batch] : undefined
   const att30 = cfg.data?.att_configured && att.data ? attendanceStats(att.data, addDays(today, -29), today, schedFor(cfg.data, profile.batch), joined) : null
   return (
     <div>
@@ -109,6 +115,7 @@ export default function AdminStudent() {
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <TrackBadge id={profile.track_id} />
               {isLate(profile.id) && <LateBadge />}
+              {timingOf(profile.id) && <TimingBadge t={timingOf(profile.id)!} today={today} full />}
               {profile.batch && <span className="chip bg-white/5 text-ink-300 capitalize">{profile.batch} batch</span>}
               {!profile.is_active && <span className="chip bg-rose-500/15 text-rose-300">⏸ Inactive</span>}
               <span className="chip bg-white/5 text-ink-300">{rank.name}</span>
@@ -129,6 +136,7 @@ export default function AdminStudent() {
           {can('students.edit') && <button className="btn-ghost" onClick={() => setEdit(true)}><Pencil size={15} /> Edit</button>}
           {can('passwords.reset') && <button className="btn-ghost" onClick={() => setReset(true)}><KeyRound size={15} /> Reset password</button>}
           {can('progress.adjust') && <button className="btn-ghost" onClick={() => setPlace(true)}><MapPinned size={15} /> Set current level</button>}
+          {can('attendance') && sched && <button className="btn-ghost" onClick={() => setTiming(true)}><Clock size={15} /> Class timing</button>}
           <Link className="btn-ghost" to={`/admin/reports/${profile.id}`}><FileBarChart size={15} /> Report</Link>
         </div>
       </div>
@@ -149,6 +157,7 @@ export default function AdminStudent() {
       <EditUserModal user={edit ? profile : null} onClose={() => setEdit(false)} />
       <ResetPasswordModal user={reset ? profile : null} onClose={() => setReset(false)} />
       {place && s.track && <PlacementModal student={profile} track={s.track} state={s.state} rows={s.rows} open onClose={() => setPlace(false)} />}
+      {timing && sched && <TimingModal open student={profile} sched={sched} current={timingOf(profile.id)} onClose={() => setTiming(false)} />}
       <AvatarEditor userId={profile.id} name={profile.full_name} version={profile.avatar_version} open={photo} onClose={() => setPhoto(false)} />
     </div>
   )

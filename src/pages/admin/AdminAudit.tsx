@@ -12,7 +12,7 @@ import { throwIfFailed } from '../../lib/errors'
 const ACTION: Record<string, string> = {
   'user.create': 'added', 'user.update': 'edited', 'user.permissions': 'changed permissions of',
   'user.password_reset': 'reset the password of', 'user.delete': 'deleted',
-  'attendance.set': 'set attendance for', 'announcement.send': 'sent an announcement',
+  'attendance.set': 'set attendance for', 'attendance.timing': 'set a custom class timing for', 'attendance.timing_removed': 'removed the custom class timing of', 'announcement.send': 'sent an announcement',
   'announcement.delete': 'deleted an announcement', 'settings.update': 'changed app settings', 'settings.schedule': 'changed class times', 'settings.project_url': 'connected server jobs to this project',
 }
 

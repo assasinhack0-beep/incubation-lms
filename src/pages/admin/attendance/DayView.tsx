@@ -8,6 +8,9 @@ import { Avatar, Empty, StatCard, TrackBadge, cx } from '../../../components/ui'
 import { joinedDay, type ViewProps } from './shared'
 import { useIsLateComer } from '../../../lib/queries'
 import { LateBadge } from '../../../components/LateBadge'
+import { useTimingOf } from '../../../lib/queries/timing'
+import { TimingBadge } from '../../../components/timing/TimingBadge'
+import { timingActive } from '../../../lib/timing'
 
 /** Everyone on one day: who marked, how far away, and a Change button. */
 export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, loading }: ViewProps & { day: string; setDay: (d: string) => void; onEdit: (s: OverviewRow) => void; loading: boolean }) {
@@ -19,6 +22,7 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
   const present = count(['present', 'late'])
   const order = { open: 0, missed: 0, absent: 1, leave: 2, late: 3, present: 4, off: 5, before: 6, future: 7 } as const
   const isLate = useIsLateComer()
+  const timingOf = useTimingOf()
   list.sort((a, b) => order[a.kind] - order[b.kind] || a.s.full_name.localeCompare(b.s.full_name))
 
   return (
@@ -51,6 +55,8 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
                 <div className="min-w-0 flex-1">
                   <Link to={`/admin/students/${s.id}`} className="truncate font-bold hover:underline">{s.full_name}</Link>
                   {isLate(s.id) && <LateBadge className="ml-2 align-middle" />}
+                  {(() => { const t = timingOf(s.id); const d = t && timingActive(t, day) && t.days.find((x) => x.dow === isoDow(day))
+                    return t && d ? <TimingBadge t={{ ...t, days: [d] }} today={today} full className="ml-2 align-middle" /> : null })()}
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-400">
                     <TrackBadge id={s.track_id} />
                     {s.batch && <span className="capitalize">{s.batch}</span>}

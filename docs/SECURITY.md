@@ -25,6 +25,10 @@ What the code and migrations already enforce, and the few switches that live in 
 - **App errors** (`client_errors`): only through `log_client_error` (signed-in, never raises, repeats folded, 20 per
   person per 10 min and 300 per hour overall, emails/long numbers scrubbed, 30-day retention) and
   `list_client_errors` (super admin only). Stores user id + page (ids replaced by `:id`) + message, nothing else.
+- **Custom timings** (`student_schedules`, `student_schedule_days`): read by the student and staff who look after
+  them; written only by `set_student_timing` / `clear_student_timing` (manage-attendance permission + batch scope,
+  validated against the batch's class days and closing time, rate-limited, audited). `_timing()` is the single
+  source of a student's times for a day (marking, late status, reminders, auto-absent).
 - **AI review:** the Groq key lives only in Edge Function secrets. Student answers are sent as quoted data;
   instructions inside them are ignored and flagged, the model must answer in strict JSON, and anything unsure
   (low confidence, a site it cannot open, a possible injection) goes to a trainer instead of being decided.

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, m } from 'motion/react'
-import { CalendarDays, CalendarPlus, MapPin, TriangleAlert } from 'lucide-react'
+import { CalendarDays, CalendarPlus, MapPin, TriangleAlert, Clock } from 'lucide-react'
 import { useAppConfig, useAttendance } from '../../lib/queries'
 import { CELL_STYLE, addDays, attendanceStats, cellKind, dayLabel, daysBetween, daysText, isoDow, monthStart, pctText, pkDay, pkTime, time12 } from '../../lib/attendance'
 import type { AppConfig, AttendanceRow } from '../../lib/types'
@@ -47,6 +47,11 @@ export function AttendanceCard({ studentId, joined, from = '#10b981', to = '#22d
             {c.att_start && c.att_end ? ` · ${time12(c.att_start)}–${time12(c.att_end)}` : c.att_start ? ` · from ${time12(c.att_start)}` : c.att_end ? ` · until ${time12(c.att_end)}` : ''}
             {' '}· this month {pctText(stats?.pct)}
           </div>
+          {c.my_timing?.today && (
+            <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-sky-200" title="Approved by your trainer">
+              <Clock size={12} /> Your timing today: on time until {time12(c.att_late_after)}{c.my_timing.leave_at && `, leave ${time12(c.my_timing.leave_at)}`}
+            </div>
+          )}
           <Last14 rows={rows} c={c} today={today} joined={joined} />
         </div>
         <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">

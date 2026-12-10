@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type FormEvent, type ReactNode } from 'react'
 import { FieldError } from './ui'
+import { time12 } from '../lib/attendance'
 
 /* Item 15: inline form validation. <Form> uses the fields' own rules (required, type="email",
    minLength…) but shows the message under the field in plain words instead of a browser bubble,
@@ -17,6 +18,8 @@ function message(el: Field): string {
   if (v.tooShort) return `Use at least ${(el as HTMLInputElement).minLength} characters.`
   if (v.tooLong) return `Use at most ${(el as HTMLInputElement).maxLength} characters.`
   const day = (d: string) => new Date(`${d}T00:00`).toLocaleDateString([], { day: 'numeric', month: 'short' })
+  if (el.type === 'time' && v.rangeUnderflow) return `Pick ${time12((el as HTMLInputElement).min)} or later.`
+  if (el.type === 'time' && v.rangeOverflow) return `Pick ${time12((el as HTMLInputElement).max)} or earlier.`
   if (el.type === 'date' && v.rangeUnderflow) return `Pick ${day((el as HTMLInputElement).min)} or later.`
   if (el.type === 'date' && v.rangeOverflow) return `Pick ${day((el as HTMLInputElement).max)} or earlier.`
   if (v.rangeUnderflow) return `The lowest allowed is ${(el as HTMLInputElement).min}.`

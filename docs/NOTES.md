@@ -139,10 +139,18 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   top, `NotFound` (404, also unknown level), `Form`/`Err` inline validation (Login, leave, add/edit person, reset
   password, task proof), server errors shown under the form with the input kept. Sign-in page says "Your session
   ended" and stays on the same address, so signing in returns to the page. Initial JS 170.6 → 174.9 KB brotli.
-- [ ] 16. Custom timings per student: personal schedule (per class weekday: arrival, late-after, leave; optional date
+- [x] 16. (migration `20261223000000_student_timings.sql`, test e2e/timing.mjs) Custom timings per student: personal schedule (per class weekday: arrival, late-after, leave; optional date
   range; reason) set on the student page (perm attendance, batch scope), overriding batch timing for the server
   check, late status, reminders (at the student's arrival time), auto-absent, late comers and reports; outside the
   range the batch timing applies. "Custom timing" badge on student page, attendance list, reports. Audited.
+  Done: `_timing(student, day)` decides a day's times (class days always from the batch; with a personal row:
+  opens at the earlier of batch start / arrival, late after the personal time, closes at the batch close; reminders
+  at arrival and arrival + the batch's reminder gap). `mark_attendance`, `run_schedules` (batch reminders/close skip
+  custom students; per-student reminders + close, each claimed once a day) and `app_config` (student's times today
+  + `my_timing`) use it. Late comers, reports and the watch count stored statuses, so they follow. Statuses already
+  stored are not recalculated when a timing changes. Late-after must be before the batch closes. Leave time is
+  informational; a cheap optional "Leaving now" check-out (one nullable `left_at` on attendance + one RPC + one
+  button) is possible later if Ameen wants it.
   Leave time informational (optional "Leaving now" check-out only if cheap and clean).
 
 ### Notes per item

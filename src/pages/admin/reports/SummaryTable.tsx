@@ -2,10 +2,15 @@ import { Link } from 'react-router-dom'
 import { pctText } from '../../../lib/attendance'
 import { Avatar, TrackBadge, cx } from '../../../components/ui'
 import type { SummaryLine } from './summaryLines'
+import { useTimingOf } from '../../../lib/queries/timing'
+import { TimingBadge } from '../../../components/timing/TimingBadge'
+import { pkDay } from '../../../lib/attendance'
 
 const th = 'p-2.5 font-semibold'
 
 export function SummaryTable({ lines, m }: { lines: SummaryLine[]; m: string }) {
+  const timingOf = useTimingOf()
+  const today = pkDay()
   return (
     <div className="card overflow-x-auto">
       <table className="w-full min-w-[900px] text-sm">
@@ -29,6 +34,7 @@ export function SummaryTable({ lines, m }: { lines: SummaryLine[]; m: string }) 
                   <span className="min-w-0">
                     <span className="block truncate">{p.full_name}</span>
                     <span className="print-muted block text-xs font-normal text-ink-400">{p.batch === 'boys' ? 'Boys' : p.batch === 'girls' ? 'Girls' : 'No batch'}{!p.is_active && ' · paused'}</span>
+                    {timingOf(p.id) && <TimingBadge t={timingOf(p.id)!} today={today} className="mt-0.5" />}
                   </span>
                 </Link>
               </td>

@@ -11,6 +11,7 @@ import { useBatchFilter } from '../../../components/BatchFilter'
 import { Empty, PageLoader } from '../../../components/ui'
 import { Kpi, MissingSql, ReportBar, useReportMonth } from '../../../components/reports/ReportBar'
 import { buildLines, summaryCsv, totals } from './summaryLines'
+import { useTimingOf } from '../../../lib/queries/timing'
 import { SummaryTable } from './SummaryTable'
 import { useTitle } from '../../../lib/useTitle'
 
@@ -27,6 +28,7 @@ export default function AdminReports() {
     .filter((p) => p.role === 'student' && (batch === 'all' || p.batch === batch) && (field === 'all' || p.track_id === field)),
   [overview.data, batch, field])
   const { tracks, loading } = useTracks(students.map((s) => s.track_id))
+  const timingOf = useTimingOf()
   const lines = useMemo(() => buildLines(students, tracks, sum.data), [students, tracks, sum.data])
   const tot = totals(lines)
 
@@ -37,7 +39,7 @@ export default function AdminReports() {
   return (
     <div className="report">
       <PageHeader title="Reports" subtitle={`${r.label} · ${scope}`} />
-      <ReportBar r={r} pdfTitle={fileBase} onCsv={sum.data ? () => downloadCsv(`${fileBase}.csv`, summaryCsv(lines)) : undefined}>
+      <ReportBar r={r} pdfTitle={fileBase} onCsv={sum.data ? () => downloadCsv(`${fileBase}.csv`, summaryCsv(lines, timingOf)) : undefined}>
         {node}
         <select className="input w-auto" value={field} onChange={(e) => setField(e.target.value as TrackId | 'all')} aria-label="Field">
           <option value="all">All fields</option>
