@@ -5,7 +5,8 @@ import { toast } from 'sonner'
 import { supabase } from '../lib/supabase'
 import { useProfile } from '../lib/queries'
 import { forgetDevice } from '../lib/pwa'
-import { clearProfile, saveProfile } from '../lib/bootCache'
+import { clearProfile, saveProfile, sessionUserId } from '../lib/bootCache'
+import { clearSnapshots } from '../lib/snapshot'
 import type { Profile } from '../lib/types'
 
 interface AuthCtx {
@@ -23,7 +24,9 @@ const Ctx = createContext<AuthCtx | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
-  const [ready, setReady] = useState(false)
+  // No stored session on this device: show the sign-in page on the first render (it is also
+  // prerendered into index.html, so nothing flickers while the app loads).
+  const [ready, setReady] = useState(() => sessionUserId() === null)
   const [mfa, setMfa] = useState<'unknown' | 'ok' | 'needed'>('unknown')
   const qc = useQueryClient()
 
@@ -36,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Token refreshes fire often; only react to identity changes.
       if (event === 'TOKEN_REFRESHED') return
       setSession(s)
-      if (event === 'SIGNED_OUT') { qc.clear(); clearProfile() }
+      if (event === 'SIGNED_OUT') { qc.clear(); clearProfile(); clearSnapshots() }
     })
     return () => data.subscription.unsubscribe()
   }, [qc])

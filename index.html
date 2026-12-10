@@ -12,12 +12,15 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Incubation" />
-    <!-- Light / dark before the first paint (no flash). Its sha256 is allowed in the CSP (vercel.json, netlify.toml). -->
-    <script>(function(){try{var t=localStorage.getItem('theme'),d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches),e=document.documentElement;e.setAttribute('data-theme',d?'dark':'light');document.querySelector('meta[name=theme-color]').setAttribute('content',d?'#14120F':'#F7F3EC')}catch(x){}})()</script>
+    <!-- Light / dark before the first paint (no flash); data-auth hides the prerendered sign-in page on signed-in devices. Its sha256 is allowed in the CSP (vercel.json, netlify.toml). -->
+    <script>(function(){try{var t=localStorage.getItem('theme'),d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches),e=document.documentElement;e.setAttribute('data-theme',d?'dark':'light');document.querySelector('meta[name=theme-color]').setAttribute('content',d?'#14120F':'#F7F3EC');for(var i=0;i<localStorage.length;i++)if(/^sb-.+-auth-token$/.test(localStorage.key(i)))e.setAttribute('data-auth','')}catch(x){}})()</script>
     <title>Incubation LMS</title>
   </head>
   <body>
     <div id="root"></div>
+    <!-- Students: paint the last saved screen of this page at once (src/lib/snapshot.ts), as soon as the two preloaded
+         fonts are ready (max 700 ms, so the text does not jump); React replaces it. Hash in CSP. -->
+    <script>(function(){try{var e=document.documentElement;if(!e.hasAttribute('data-auth'))return;var u=null;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.+-auth-token$/.test(k))u=(JSON.parse(localStorage.getItem(k)).user||{}).id}var l=JSON.parse(localStorage.getItem('snap:v1')||'[]'),s=document.querySelector('link[rel=stylesheet]'),c=s?s.getAttribute('href'):'',p=location.pathname.replace(/\/$/,'')||'/app';for(var j=0;j<l.length;j++){var x=l[j];if(x.p.replace(/\/$/,'')===p&&x.u===u&&x.c===c&&Date.now()-x.t<6048e5){var r=document.getElementById('root');r.innerHTML=x.h;r.removeAttribute('data-prerendered');r.style.visibility='hidden';var f=document.fonts,w=f?Promise.all([f.load('600 36px "Fraunces Variable"'),f.load('400 16px "Geist Variable"')]):Promise.resolve();window.__snap=Promise.race([w,new Promise(function(o){setTimeout(o,700)})]).then(function(){r.style.visibility=''},function(){r.style.visibility=''});break}}}catch(z){}})()</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

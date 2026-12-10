@@ -43,18 +43,18 @@ export function PromptBanner() {
 
   const content = {
     push: {
-      icon: <BellRing size={18} />, color: 'bg-violet-500/10 border-violet-400/30',
-      text: 'Get a notification when your work is reviewed, a level unlocks, or there is an announcement.',
+      icon: <BellRing size={18} />, color: 'border-violet-400/30', tint: 'var(--color-violet-500)',
+      text: 'Get notified when your work is reviewed.',
       action: <button className="btn-primary py-2" onClick={turnOn} disabled={busy}>{busy ? <Spinner /> : <Bell size={15} />} Turn on</button>,
     },
     ios: {
-      icon: <Smartphone size={18} />, color: 'bg-cyan-500/10 border-cyan-400/30',
-      text: 'Install the app on your iPhone to open it in one tap and get notifications.',
+      icon: <Smartphone size={18} />, color: 'border-cyan-400/30', tint: 'var(--color-cyan-500)',
+      text: 'Install the app for one-tap access.',
       action: <button className="btn-primary py-2" onClick={() => setIosHelp(true)}><SquarePlus size={15} /> How to install</button>,
     },
     install: {
-      icon: <Download size={18} />, color: 'bg-cyan-500/10 border-cyan-400/30',
-      text: 'Install the app for one-tap access, full screen, and notifications.',
+      icon: <Download size={18} />, color: 'border-cyan-400/30', tint: 'var(--color-cyan-500)',
+      text: 'Install the app for one-tap access.',
       action: <button className="btn-primary py-2" onClick={() => promptInstall().then((ok) => ok && toast.success('Installed'))}><Download size={15} /> Install the app</button>,
     },
   }
@@ -63,17 +63,21 @@ export function PromptBanner() {
     <>
       <AnimatePresence>
         {kind && (
+          // Floats above the page (bottom, above the phone menu) instead of pushing it down: it appears
+          // after async checks, and inserting it on top would shift the whole page (CLS).
           <m.div
             key={kind}
-            initial={{ opacity: 0, y: -8, height: 0 }}
-            animate={{ opacity: 1, y: 0, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden"
+            role="region"
+            aria-label="Suggestion"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            className="print:hidden fixed inset-x-3 bottom-[5.5rem] z-30 sm:left-auto sm:w-[26rem] lg:right-6 lg:bottom-6"
           >
-            <div className={cx('card mb-5 flex flex-wrap items-center gap-3 p-3 sm:p-4', content[kind].color)}>
-              <m.span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10" animate={{ rotate: [0, -12, 12, -6, 0] }} transition={{ duration: 1.2, delay: 0.6 }}>
+            <div className={cx('card flex flex-wrap items-center gap-3 border p-3 sm:p-4', content[kind].color)} style={{ background: `color-mix(in srgb, ${content[kind].tint} 10%, var(--ink-800))` }}>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10">
                 {content[kind].icon}
-              </m.span>
+              </span>
               <p className="min-w-[12rem] flex-1 text-sm text-ink-100">{content[kind].text}</p>
               <div className="flex items-center gap-1">
                 {content[kind].action}

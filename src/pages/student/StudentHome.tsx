@@ -16,6 +16,7 @@ import { pkDay } from '../../lib/attendance'
 import { TRACK_ICON } from '../../components/trackIcon'
 import type { TrackId } from '../../content'
 import { useTitle } from '../../lib/useTitle'
+import { Later } from '../../components/Later'
 
 export default function StudentHome() {
   useTitle('Roadmap')
@@ -104,7 +105,9 @@ export default function StudentHome() {
 
       {/* Roadmap */}
       <h2 className="mt-8 mb-4 text-xl font-extrabold">Your roadmap</h2>
-      <RoadmapPath state={state} meta={meta} rows={s.rows} hrefFor={(l) => `/app/level/${l.level.slug}`} />
+      <Later>
+        <RoadmapPath state={state} meta={meta} rows={s.rows} hrefFor={(l) => `/app/level/${l.level.slug}`} />
+      </Later>
 
       {/* Why this roadmap */}
       <div className="card mt-5 overflow-hidden">

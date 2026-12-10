@@ -10,6 +10,7 @@ import { TRACK_BY_ID } from '../content'
 import { roleLabel } from '../lib/perms'
 import { ThemeToggle } from './ThemeControls'
 import { prefetchLikely, prefetchRoute } from '../routes'
+import { useSnapshot } from '../lib/snapshot'
 
 export interface NavItem {
   to: string
@@ -29,6 +30,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
   const loc = useLocation()
   const t = profile?.track_id ? TRACK_BY_ID[profile.track_id] : null
   usePushSync()
+  useSnapshot(loc.pathname, profile?.id, profile?.role === 'student')
   // Menu pages are small chunks: fetch them once the first page is idle, so taps open instantly.
   useEffect(() => { prefetchLikely([...nav.map((n) => n.to), ...(profile?.role === 'student' ? ['/app/level/'] : ['/admin/students/'])]) }, [nav, profile?.role])
 

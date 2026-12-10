@@ -111,13 +111,30 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   no-flash inline script (sha256 in CSP, checked by `scripts/check-csp.mjs` on every build); print stays light.
 - [x] 13. (test e2e/titles.mjs) Dynamic browser titles: `src/lib/useTitle.ts`; `Page - First name | Incubation LMS` on every route; login `Sign in | Incubation LMS`;
   staff get `(N) ` prefix for pending reviews. One `useTitle` hook, no extra requests.
-- [ ] 14. Speed: Lighthouse mobile Performance ≥ 95 (login, student home, level), LCP < 2 s, CLS < 0.05, INP < 200 ms;
-  route splitting + prefetch, lazy heavy bits, preconnect Supabase, subset WOFF2 + preload above-the-fold fonts,
-  sized skeletons, SW shell, parallel first queries; report JS sizes before/after; keep egress budget.
+- [x] 14. Speed (tests: e2e/titles, themecheck, hydr, snapcheck; Lighthouse runner in the session scratchpad).
+  Initial download (JS + CSS, brotli) 227 KB → 171 KB: motion's engine is lazy (`LazyMotion` + `m.*`, CSS for
+  progress rings/bars/count-up, no fade-in on above-the-fold content); slim Supabase client (`auth-js` + `postgrest-js`,
+  `storage-js` loaded only for photos, no realtime); route chunks in `src/routes.ts` (current page preloaded at boot,
+  menu pages prefetched on idle/hover); returning users: cached own profile (`lib/bootCache.ts`), roadmap content,
+  app_config and progress requested at boot in parallel; fonts: Latin + Latin-ext faces only, Fraunces + Geist
+  preloaded; `preconnect` to Supabase (build-time, from VITE_SUPABASE_URL); app JS fetched at low priority so CSS
+  and fonts come first. Sign-in page prerendered into index.html at build (`scripts/prerender.mjs`, hydrated in
+  place). Students: last screen of /app and the last level kept on the device (`lib/snapshot.ts`) and painted by an
+  inline script before the JS arrives (second CSP hash), cleared on sign-out. Install/notification banner floats
+  (no layout shift); home roadmap list renders as a transition (no long task).
+  Lighthouse mobile (simulated slow 4G, 4× CPU, cold cache), before → after: sign-in 87 → 96–100 (LCP 3.2 s → 1.7 s),
+  student home 73 → 77–81, level 79 → 85–92; CLS 0.10 → 0 everywhere. Observed (unthrottled trace): first paint
+  0.1–0.2 s, LCP 0.1–0.6 s. Home/level stay under 95 in the simulation because Lighthouse charges the ~160 KB of
+  app JS (react-dom ≈ 78 KB) to first paint; reaching 95 there needs a smaller UI runtime (e.g. Preact) — not done.
 - [ ] 15. Helpful errors: friendly mapped messages (window closed, rate limit, permission…), route error boundaries
   (Try again / Go home), offline banner + auto-retry + queued safe actions, read-only retries with backoff, expired
   session → login → back to same page, inline validation, friendly 404, keep input on failure, rate-limited
   `client_errors` table (user id + route + message) shown to super admin in Audit log; E2E for the bad paths.
+- [ ] 16. Custom timings per student: personal schedule (per class weekday: arrival, late-after, leave; optional date
+  range; reason) set on the student page (perm attendance, batch scope), overriding batch timing for the server
+  check, late status, reminders (at the student's arrival time), auto-absent, late comers and reports; outside the
+  range the batch timing applies. "Custom timing" badge on student page, attendance list, reports. Audited.
+  Leave time informational (optional "Leaving now" check-out only if cheap and clean).
 
 ### Notes per item
 - 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);

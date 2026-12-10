@@ -27,8 +27,20 @@ function headHints(mode: string): Plugin {
   }
 }
 
+/** App code is fetched after the CSS and fonts the first screen needs (the sign-in page and the saved
+ *  screen paint without it): fetchpriority="low" on the entry script and its modulepreloads. */
+function jsAfterPaint(): Plugin {
+  return {
+    name: 'js-after-paint',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => html.replace(/<(script type="module"|link rel="modulepreload")/g, '<$1 fetchpriority="low"'),
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), headHints(mode)],
+  plugins: [react(), tailwindcss(), headHints(mode), jsAfterPaint()],
   build: {
     target: 'es2022',
     rollupOptions: {

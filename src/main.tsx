@@ -1,11 +1,7 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { LazyMotion, MotionConfig } from 'motion/react'
-import { Toaster } from 'sonner'
-import { AuthProvider } from './auth/AuthProvider'
-import App from './App'
+import { QueryClient } from '@tanstack/react-query'
+import { Root } from './Root'
 import './fonts.css'
 import './index.css'
 import { initPwa } from './lib/pwa'
@@ -27,9 +23,6 @@ window.addEventListener('vite:preloadError', (e) => {
   window.location.reload()
 })
 
-// The animation engine is a separate chunk, fetched after the first render.
-const motionFeatures = () => import('./lib/motionFeatures').then((r) => r.default)
-
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -45,30 +38,34 @@ const queryClient = new QueryClient({
   },
 })
 
-// Signed in: start the page's code (and the student's roadmap content) now, in parallel with
-// the session check, instead of one after the other.
-const boot = seedProfile(queryClient)
-if (sessionUserId()) {
-  prefetchRoute(location.pathname !== '/' ? location.pathname : boot?.role === 'student' ? '/app' : boot ? '/admin' : '')
-  if (boot?.track_id) loadTrack(boot.track_id).catch(() => {})
-  // First-screen data in parallel with the session check (both are cached, so the pages reuse them).
-  void queryClient.prefetchQuery(configQuery)
-  if (boot?.role === 'student') void queryClient.prefetchQuery(progressQuery(boot.id))
+function start() {
+  // Signed in: start the page's code (and the student's roadmap content) now, in parallel with
+  // the session check, instead of one after the other.
+  const boot = seedProfile(queryClient)
+  if (sessionUserId()) {
+    prefetchRoute(location.pathname !== '/' ? location.pathname : boot?.role === 'student' ? '/app' : boot ? '/admin' : '')
+    if (boot?.track_id) loadTrack(boot.track_id).catch(() => {})
+    // First-screen data in parallel with the session check (both are cached, so the pages reuse them).
+    void queryClient.prefetchQuery(configQuery)
+    if (boot?.role === 'student') void queryClient.prefetchQuery(progressQuery(boot.id))
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AuthProvider>
-          <LazyMotion features={motionFeatures} strict>
-            <MotionConfig reducedMotion="user">
-              <App />
-            </MotionConfig>
-          </LazyMotion>
-        </AuthProvider>
-      </BrowserRouter>
-      <Toaster theme="dark" position="top-center" richColors />
-    </QueryClientProvider>
-  </StrictMode>,
-)
+const el = document.getElementById('root')!
+const tree = <Root client={queryClient} Router={BrowserRouter} />
+// Signed-out visitors already see the sign-in page from the build (scripts/prerender.mjs): attach to
+// it in place. Everyone else gets a fresh render (over the saved snapshot, if there is one).
+if (el.hasAttribute('data-prerendered') && !document.documentElement.hasAttribute('data-auth')) {
+  el.removeAttribute('data-prerendered')
+  hydrateRoot(el, tree)
+} else {
+  if (el.hasAttribute('data-prerendered')) el.textContent = ''
+  el.style.visibility = ''
+  el.removeAttribute('data-prerendered')
+  createRoot(el).render(tree)
+}
+}
+
+// A saved screen is on its way (index.html): let the browser paint it before the app starts working.
+const snap = (window as { __snap?: Promise<void> }).__snap
+if (snap) void snap.then(() => requestAnimationFrame(() => setTimeout(start)))
+else start()
