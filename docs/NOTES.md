@@ -75,7 +75,16 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
         submissions unless "also reset submitted work". Optional per-task tick/untick in earlier levels. DB: new
         permission 'progress.adjust' (super always), batch scope, audit log, reports show "placed at Level N by X on
         date". Streaks + attendance unaffected.
-- [ ] 8. Roadmap redesign (student + admin), research LMS patterns; before/after screenshots.
+- [x] 8. Roadmap redesign (student + admin), no migration. Patterns used: Duolingo (one path, one highlighted
+  "start" node, the rest small), Khan Academy (per-task mastery squares per unit), Coursera ("resume" card that
+  opens the exact item, time per module), Brilliant (short steps, always one clear next action). Built:
+  `lib/nextStep.ts` (fix sent-back work first, else first open task of the current level, else "waiting for
+  review"), `components/roadmap/NextStepCard` (right under the hero, first phone screen: task, Task n of m, XP,
+  Start/Continue to `/app/level/<slug>#task-<id>`, "N tasks left to unlock Level X"), `CurrentLevelCard`
+  (progress ring + TaskStrip + "Next up"), `LevelRow` (one-line done/locked levels, first locked one dashed with
+  "opens after Level N", 📍 on placement levels), finished levels fold to "✓ N more levels completed" when >2.
+  `useScrollToTask` scrolls to and flashes the task. Needs-changes box merged into NextStepCard. Admin student
+  page uses the same path ("Current level"). Test: e2e/road.mjs; e2e.cjs updated for the new buttons.
 - [ ] 9. AI student watch: daily Groq summary per admin of slipping students with reasons; push + dashboard card.
 - [ ] 10. Region move prep (Tokyo → Mumbai): nothing project-specific hard-coded; docs/MIGRATE_REGION.md.
 

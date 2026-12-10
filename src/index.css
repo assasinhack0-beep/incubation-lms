@@ -180,3 +180,6 @@ body {
   .report section, .report tr { break-inside: avoid; }
   .report table { font-size: 10px; }
 }
+
+/* Roadmap: the task a "Continue" link points at */
+.task-flash { box-shadow: 0 0 0 2px rgb(167 139 250 / 0.9), 0 0 40px -8px rgb(139 92 246 / 0.7); transition: box-shadow 0.4s; }

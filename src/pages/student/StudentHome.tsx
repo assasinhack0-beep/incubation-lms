@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, ChevronDown, Clock, Flame, ListChecks, MessageSquareWarning, Sparkles, Star } from 'lucide-react'
+import { ChevronDown, Clock, Flame, ListChecks, Sparkles, Star } from 'lucide-react'
 import { useMe } from '../../auth/AuthProvider'
 import { useStudentTrack, useLevelCelebrations } from '../../lib/useStudentTrack'
 import { useOutreach } from '../../lib/queries'
 import { rankFor, streak, dayKey } from '../../lib/progress'
 import { RoadmapPath } from '../../components/RoadmapPath'
+import { NextStepCard } from '../../components/roadmap/NextStepCard'
+import { nextStep } from '../../lib/nextStep'
 import { AnimatedNumber, Empty, PageLoader, ProgressBar, ProgressRing, StatCard } from '../../components/ui'
 import { AttendanceCard } from '../../components/attendance'
 import { AnnouncementsFeed } from '../../components/AnnouncementsFeed'
@@ -32,10 +33,8 @@ export default function StudentHome() {
 
   const { state, meta, track } = s
   const rank = rankFor(state.pct)
-  const cur = state.levels[state.currentIndex]
   const st = streak(days)
   const firstName = me.full_name.split(' ')[0]
-  const needsChanges = state.levels.flatMap((l) => l.tasks.filter((t) => s.rows.get(t.id)?.status === 'changes_requested').map((t) => ({ t, l })))
 
   return (
     <div>
@@ -70,11 +69,6 @@ export default function StudentHome() {
                 <ProgressBar pct={rank.toNext} from={meta.from} to={meta.to} />
               </div>
             )}
-            {cur && !cur.complete && (
-              <Link to={`/app/level/${cur.level.slug}`} className="btn-primary mt-6">
-                Continue Level {cur.level.number}: {cur.level.title} <ArrowRight size={16} />
-              </Link>
-            )}
           </div>
           <div className="absolute top-0 right-0 md:hidden">
             <ProgressRing pct={state.pct} size={76} stroke={7} from={meta.from} to={meta.to}>
@@ -92,6 +86,8 @@ export default function StudentHome() {
         </div>
       </motion.section>
 
+      <NextStepCard step={nextStep(state, s.rows)} meta={meta} />
+
       {/* Stats */}
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="XP" value={state.xp} icon={<Star size={14} />} accent="#fbbf24" delay={0.05} />
@@ -104,21 +100,9 @@ export default function StudentHome() {
       <AnnouncementsFeed userId={me.id} />
       <LateComers meId={me.id} />
 
-      {/* Needs changes */}
-      {needsChanges.length > 0 && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card mt-5 border-rose-400/30 bg-rose-500/[0.07] p-4">
-          <div className="flex items-center gap-2 font-bold text-rose-200"><MessageSquareWarning size={18} /> Your trainer asked for changes</div>
-          <ul className="mt-2 flex flex-col gap-1.5">
-            {needsChanges.map(({ t, l }) => (
-              <li key={t.id}>
-                <Link to={`/app/level/${l.level.slug}`} className="text-sm text-rose-100 hover:underline">
-                  Level {l.level.number} · {t.title} →
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-      )}
+      {/* Roadmap */}
+      <h2 className="mt-8 mb-4 text-xl font-extrabold">Your roadmap</h2>
+      <RoadmapPath state={state} meta={meta} rows={s.rows} hrefFor={(l) => `/app/level/${l.level.slug}`} />
 
       {/* Why this roadmap */}
       <div className="card mt-5 overflow-hidden">
@@ -146,9 +130,6 @@ export default function StudentHome() {
         </AnimatePresence>
       </div>
 
-      {/* Roadmap */}
-      <h2 className="mt-10 mb-4 text-xl font-extrabold">Your roadmap</h2>
-      <RoadmapPath state={state} meta={meta} hrefFor={(l) => `/app/level/${l.level.slug}`} />
     </div>
   )
 }

@@ -132,7 +132,7 @@ export default function AdminStudent() {
         <Segment value={tab} onChange={setTab} options={[['roadmap', 'Roadmap'], ['outreach', 'Outreach'], ['attendance', 'Attendance']]} />
       </div>
       {tab === 'roadmap' ? (
-        <RoadmapPath state={s.state} meta={s.meta} viewAll hrefFor={(l) => `/admin/students/${id}/level/${l.level.slug}`} />
+        <RoadmapPath state={s.state} meta={s.meta} rows={s.rows} viewAll hrefFor={(l) => `/admin/students/${id}/level/${l.level.slug}`} />
       ) : tab === 'attendance' ? (
         <div className="card max-w-md p-4 sm:p-5">
           <MonthCalendar studentId={profile.id} batch={profile.batch} joined={joined} studentName={profile.full_name} editable={can('attendance')} />
