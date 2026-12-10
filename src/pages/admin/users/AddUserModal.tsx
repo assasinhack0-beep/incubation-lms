@@ -45,7 +45,7 @@ export function AddUserModal({ open, onClose }: { open: boolean; onClose: () => 
   const creds = created ? `Incubation LMS login\nLink: ${window.location.origin}\nEmail: ${created.email}\nPassword: ${created.pw}\n(Please change your password in Settings after first login.)` : ''
 
   return (
-    <Modal open={open} onClose={close} title={created ? 'Account ready 🎉' : 'Add a person'} wide>
+    <Modal open={open} onClose={close} title={created ? 'Account ready' : 'Add a person'} wide>
       {created ? (
         <div>
           <p className="text-sm text-ink-300">Share these login details with <b className="text-ink-100">{created.name}</b>. They can change the password in Settings.</p>

@@ -31,7 +31,7 @@ export function PromptBanner() {
     setBusy(true)
     try {
       await enablePush(vapid!)
-      toast.success('Notifications are on 🔔')
+      toast.success('Notifications are on')
     } catch (e) {
       toast.error(errorMessage(e))
       dismiss('push')
@@ -43,19 +43,19 @@ export function PromptBanner() {
 
   const content = {
     push: {
-      icon: <BellRing size={18} />, color: 'from-violet-500/20 to-fuchsia-500/10 border-violet-400/25',
+      icon: <BellRing size={18} />, color: 'bg-violet-500/10 border-violet-400/30',
       text: 'Get a notification when your work is reviewed, a level unlocks, or there is an announcement.',
       action: <button className="btn-primary py-2" onClick={turnOn} disabled={busy}>{busy ? <Spinner /> : <Bell size={15} />} Turn on</button>,
     },
     ios: {
-      icon: <Smartphone size={18} />, color: 'from-cyan-500/15 to-violet-500/10 border-cyan-400/25',
+      icon: <Smartphone size={18} />, color: 'bg-cyan-500/10 border-cyan-400/30',
       text: 'Install the app on your iPhone to open it in one tap and get notifications.',
       action: <button className="btn-primary py-2" onClick={() => setIosHelp(true)}><SquarePlus size={15} /> How to install</button>,
     },
     install: {
-      icon: <Download size={18} />, color: 'from-cyan-500/15 to-violet-500/10 border-cyan-400/25',
+      icon: <Download size={18} />, color: 'bg-cyan-500/10 border-cyan-400/30',
       text: 'Install the app for one-tap access, full screen, and notifications.',
-      action: <button className="btn-primary py-2" onClick={() => promptInstall().then((ok) => ok && toast.success('Installed 🎉'))}><Download size={15} /> Install the app</button>,
+      action: <button className="btn-primary py-2" onClick={() => promptInstall().then((ok) => ok && toast.success('Installed'))}><Download size={15} /> Install the app</button>,
     },
   }
 
@@ -70,7 +70,7 @@ export function PromptBanner() {
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className={cx('card mb-5 flex flex-wrap items-center gap-3 bg-gradient-to-r p-3 sm:p-4', content[kind].color)}>
+            <div className={cx('card mb-5 flex flex-wrap items-center gap-3 p-3 sm:p-4', content[kind].color)}>
               <motion.span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10" animate={{ rotate: [0, -12, 12, -6, 0] }} transition={{ duration: 1.2, delay: 0.6 }}>
                 {content[kind].icon}
               </motion.span>

@@ -11,6 +11,7 @@ import { Avatar, Spinner, TrackBadge } from '../../components/ui'
 import { AvatarEditor } from '../../components/AvatarEditor'
 import { TwoStepCard } from '../../components/TwoStepCard'
 import { InstallCard, NotificationSettings } from '../../components/prompts'
+import { AppearanceCard } from '../../components/ThemeControls'
 
 const AdminSetup = lazy(() => import('../admin/setup/AdminSetup'))
 
@@ -72,6 +73,7 @@ export default function SettingsPage() {
         <button className="btn-primary mt-4" onClick={savePw} disabled={busy !== null}>{busy === 'pw' ? <Spinner /> : <KeyRound size={16} />} Update password</button>
       </div>
       {isStaff(me) && <TwoStepCard />}
+      <AppearanceCard />
       <NotificationSettings />
       <InstallCard />
       {can(me, 'settings') && (

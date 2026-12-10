@@ -15,7 +15,7 @@ export function audienceText(a: Pick<Announcement, 'audience' | 'audience_value'
   if (a.audience === 'all') return 'All students'
   if (a.audience === 'batch') return `${a.audience_value === 'boys' ? 'Boys' : 'Girls'} batch`
   const t = TRACK_BY_ID[a.audience_value as TrackId]
-  return t ? `${t.emoji} ${t.title}` : 'One field'
+  return t ? t.title : 'One field'
 }
 
 export default function AdminAnnouncements() {
@@ -63,7 +63,7 @@ export default function AdminAnnouncements() {
             <select id="ann-to" className="input" value={target} onChange={(e) => setTarget(e.target.value)}>
               {full && <option value="all">All students</option>}
               {batches.map((b) => <option key={b} value={`batch:${b}`}>{batchLabel(b)} batch</option>)}
-              {full && TRACKS.map((t) => <option key={t.id} value={`track:${t.id}`}>{t.emoji} {t.title}</option>)}
+              {full && TRACKS.map((t) => <option key={t.id} value={`track:${t.id}`}>{t.title}</option>)}
             </select>
           </div>
           <button className="btn-primary" onClick={send} disabled={create.isPending}>{create.isPending ? <Spinner /> : <Send size={16} />} Send to {reach}</button>

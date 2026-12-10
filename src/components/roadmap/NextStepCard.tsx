@@ -12,26 +12,27 @@ export function NextStepCard({ step, meta, base = '/app' }: { step: NextStep; me
   const { kind, level: l, task, pos, left, unlocks, moreFixes } = step
   const fix = kind === 'fix'
   const Icon = fix ? MessageSquareWarning : kind === 'waiting' ? Clock : kind === 'finished' ? PartyPopper : Play
-  const accent = fix ? '#fb7185' : kind === 'waiting' ? '#fbbf24' : meta.from
+  const accent = fix ? 'var(--color-rose-500)' : kind === 'waiting' ? 'var(--color-amber-500)' : meta.from
+  const tone = fix ? 'text-rose-300' : kind === 'waiting' ? 'text-amber-300' : 'text-violet-200'
   return (
     <motion.section
       data-testid="next-step"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="card relative mt-5 overflow-hidden p-4 sm:p-5"
-      style={{ borderColor: `${accent}55`, background: `linear-gradient(135deg, ${accent}1f, transparent 70%), rgb(16 16 28)` }}
+      className="card relative mt-5 overflow-hidden border-l-4 p-4 sm:p-5"
+      style={{ borderLeftColor: accent }}
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-white" style={{ background: fix || kind === 'waiting' ? accent : `linear-gradient(135deg, ${meta.from}, ${meta.to})` }}>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-paper" style={{ background: accent }}>
           <Icon size={20} />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-bold tracking-wider uppercase" style={{ color: accent }}>{TITLE[kind]}</div>
+          <div className={`font-mono text-[11px] font-medium tracking-wider uppercase ${tone}`}>{TITLE[kind]}</div>
           {task ? (
             <>
-              <h2 className="mt-0.5 text-lg leading-snug font-extrabold">{task.title}</h2>
+              <h2 className="mt-0.5 text-xl leading-snug font-semibold">{task.title}</h2>
               <div className="mt-1 text-xs text-ink-300">
-                Level {l.level.number} · Task {pos} of {l.total} · <span className="font-semibold text-amber-300">+{task.xp} XP</span>
+                Level {l.level.number} · Task {pos} of {l.total} · <span className="font-mono font-medium text-amber-300">+{task.xp} XP</span>
               </div>
             </>
           ) : kind === 'waiting' ? (
@@ -42,7 +43,7 @@ export function NextStepCard({ step, meta, base = '/app' }: { step: NextStep; me
         </div>
       </div>
       {task && (
-        <Link to={taskHref(base, l, task)} className="btn-primary mt-4 w-full justify-center sm:w-auto" style={fix ? { background: accent } : undefined}>
+        <Link to={taskHref(base, l, task)} className="btn-primary mt-4 w-full justify-center sm:w-auto" style={fix ? { background: accent, color: '#F7F3EC' } : undefined}>
           {fix ? 'See trainer feedback' : pos === 1 && l.done === 0 ? 'Start' : 'Continue'} <ArrowRight size={16} />
         </Link>
       )}

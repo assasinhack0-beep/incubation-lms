@@ -23,7 +23,7 @@ export function TaskStrip({ tasks, rows, meta, nextId }: { tasks: Task[]; rows: 
               s === 'changes' && 'bg-rose-400',
               s === 'todo' && (t.id === nextId ? 'animate-pulse bg-white/40' : 'bg-white/10'),
             )}
-            style={s === 'done' ? { background: `linear-gradient(90deg, ${meta.from}, ${meta.to})` } : undefined}
+            style={s === 'done' ? { background: meta.from } : undefined}
           />
         )
       })}

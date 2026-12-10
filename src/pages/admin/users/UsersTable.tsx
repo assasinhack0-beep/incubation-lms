@@ -28,7 +28,7 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
           {users.map((u, i) => {
             const may = policy(u, me?.id)
             return (
-              <motion.tr key={u.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className={cx('border-b border-white/[0.04] last:border-0', !u.is_active && 'opacity-50')}>
+              <motion.tr key={u.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className={cx('border-b border-white/[0.04] last:border-0', !u.is_active && 'text-ink-400')}>
                 <td className="p-3 pl-4">
                   <div className="flex items-center gap-3">
                     <Avatar name={u.full_name} size={34} id={u.id} v={u.avatar_version} />

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { animate, AnimatePresence, motion, useInView, useMotionValue, useTransform } from 'motion/react'
-import { X, Loader2 } from 'lucide-react'
+import { AlertTriangle, BarChart3, CheckCircle2, Compass, EyeOff, GraduationCap, Loader2, MapPin, PauseCircle, ScrollText, Search, Users, Wrench, X } from 'lucide-react'
 import clsx from 'clsx'
 import { TRACK_BY_ID, type TrackId } from '../content'
 import { useAvatarUrl } from '../lib/queries/avatar'
+import { TRACK_ICON } from './trackIcon'
 
 export const cx = clsx
 
@@ -21,25 +22,19 @@ export function AnimatedNumber({ value, className, suffix = '' }: { value: numbe
   return <motion.span ref={ref} className={className}>{text}</motion.span>
 }
 
-/** Circular progress with animated stroke and gradient. */
+/** Circular progress with an animated solid stroke. */
 export function ProgressRing({
   pct, size = 120, stroke = 10, from = '#8b5cf6', to = '#22d3ee', children,
 }: { pct: number; size?: number; stroke?: number; from?: string; to?: string; children?: ReactNode }) {
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
-  const id = useRef(`g${Math.random().toString(36).slice(2)}`).current
+  void to // kept in the signature for callers; the theme uses solid fills
   return (
     <div className="relative grid place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor={from} />
-            <stop offset="1" stopColor={to} />
-          </linearGradient>
-        </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.07)" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--color-white)" strokeOpacity={0.1} strokeWidth={stroke} fill="none" />
         <motion.circle
-          cx={size / 2} cy={size / 2} r={r} stroke={`url(#${id})`} strokeWidth={stroke} fill="none" strokeLinecap="round"
+          cx={size / 2} cy={size / 2} r={r} stroke={from} strokeWidth={stroke} fill="none" strokeLinecap="butt"
           strokeDasharray={c}
           initial={{ strokeDashoffset: c }}
           animate={{ strokeDashoffset: c * (1 - Math.min(1, Math.max(0, pct))) }}
@@ -53,29 +48,28 @@ export function ProgressRing({
 
 export function ProgressBar({ pct, from = '#8b5cf6', to = '#22d3ee', className, height = 8 }: { pct: number; from?: string; to?: string; className?: string; height?: number }) {
   return (
-    <div className={cx('w-full overflow-hidden rounded-full bg-white/[0.06]', className)} style={{ height }}>
+    <div className={cx('w-full overflow-hidden rounded-sm bg-white/[0.1]', className)} style={{ height }} data-to={to}>
       <motion.div
-        className="relative h-full rounded-full"
-        style={{ background: `linear-gradient(90deg, ${from}, ${to})` }}
+        className="relative h-full rounded-sm"
+        style={{ background: from }}
         initial={{ width: 0 }}
         animate={{ width: `${Math.round(Math.min(1, pct) * 100)}%` }}
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
       >
-        {pct > 0 && pct < 1 && <div className="shimmer absolute inset-0" />}
       </motion.div>
     </div>
   )
 }
 
-/** Photo when the person has one (id + version), otherwise initials on a gradient. */
-export function Avatar({ name, size = 36, from = '#8b5cf6', to = '#22d3ee', id, v }: { name: string; size?: number; from?: string; to?: string; id?: string; v?: number | null }) {
+/** Photo when the person has one (id + version), otherwise initials on the field colour. */
+export function Avatar({ name, size = 36, from = '#1E3A8A', id, v }: { name: string; size?: number; from?: string; to?: string; id?: string; v?: number | null }) {
   const photo = useAvatarUrl(id, v).data
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('')
   if (photo && v) return <img src={photo} alt={name} width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
   return (
     <div
-      className="grid shrink-0 place-items-center rounded-full font-bold text-white shadow-inner"
-      style={{ width: size, height: size, fontSize: size * 0.38, background: `linear-gradient(135deg, ${from}, ${to})` }}
+      className="grid shrink-0 place-items-center rounded-full font-semibold text-paper"
+      style={{ width: size, height: size, fontSize: size * 0.38, background: from }}
     >
       {initials || '?'}
     </div>
@@ -84,10 +78,10 @@ export function Avatar({ name, size = 36, from = '#8b5cf6', to = '#22d3ee', id, 
 
 export function TrackBadge({ id, className }: { id: TrackId | null | undefined; className?: string }) {
   if (!id) return <span className={cx('chip bg-white/5 text-ink-300', className)}>No field</span>
-  const t = TRACK_BY_ID[id]
+  const t = TRACK_BY_ID[id], Icon = TRACK_ICON[id]
   return (
-    <span className={cx('chip text-white', className)} style={{ background: `linear-gradient(90deg, ${t.from}55, ${t.to}55)` }}>
-      <span>{t.emoji}</span> {t.short}
+    <span className={cx('chip text-paper', className)} style={{ background: t.from }}>
+      <Icon size={11} /> {t.short}
     </span>
   )
 }
@@ -99,11 +93,7 @@ export function Spinner({ className }: { className?: string }) {
 export function PageLoader() {
   return (
     <div className="grid min-h-[50vh] place-items-center">
-      <motion.div
-        className="h-12 w-12 rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-400"
-        animate={{ rotate: [0, 90, 180, 270, 360], borderRadius: ['20%', '50%', '20%', '50%', '20%'] }}
-        transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-      />
+      <Loader2 className="animate-spin text-violet-300" size={28} aria-label="Loading" />
     </div>
   )
 }
@@ -118,12 +108,12 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50 grid place-items-end bg-black/60 backdrop-blur-sm sm:place-items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={onClose}>
+        <motion.div className="fixed inset-0 z-50 grid place-items-end bg-black/55 sm:place-items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={onClose}>
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className={cx('card max-h-[92vh] w-full overflow-y-auto rounded-b-none p-6 shadow-2xl sm:rounded-2xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
+            className={cx('card max-h-[92vh] w-full overflow-y-auto rounded-b-none p-6 sm:rounded-2xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
             initial={{ y: 40, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 30, opacity: 0 }}
@@ -131,7 +121,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between gap-4">
-              <h2 className="text-lg font-bold">{title}</h2>
+              <h2 className="text-lg font-semibold">{title}</h2>
               <button className="rounded-lg p-1.5 text-ink-300 hover:bg-white/10" onClick={onClose} aria-label="Close"><X size={18} /></button>
             </div>
             {children}
@@ -142,26 +132,28 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   )
 }
 
+const EMPTY_ICON: Record<string, typeof X> = { '🧭': Compass, '👥': Users, '🔍': Search, '📊': BarChart3, '🎓': GraduationCap, '📍': MapPin, '⚠️': AlertTriangle, '✅': CheckCircle2, '📜': ScrollText, '⏸️': PauseCircle, '🙈': EyeOff, '🔧': Wrench }
+
 export function Empty({ icon, title, text, children }: { icon: ReactNode; title: string; text?: string; children?: ReactNode }) {
+  const Mapped = typeof icon === 'string' ? EMPTY_ICON[icon] : undefined
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
-      <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/5 text-3xl">{icon}</div>
-      <h3 className="font-bold">{title}</h3>
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card ajrak flex flex-col items-center gap-3 overflow-hidden px-6 py-12 text-center">
+      <div className="grid h-14 w-14 place-items-center rounded-2xl border border-white/[0.12] bg-ink-800 text-violet-200">{Mapped ? <Mapped size={24} /> : icon}</div>
+      <h3 className="text-lg font-semibold">{title}</h3>
       {text && <p className="max-w-sm text-sm text-ink-300">{text}</p>}
       {children}
     </motion.div>
   )
 }
 
-export function StatCard({ label, value, icon, suffix, accent = '#8b5cf6', delay = 0 }: { label: string; value: number; icon: ReactNode; suffix?: string; accent?: string; delay?: number }) {
+export function StatCard({ label, value, icon, suffix, accent = 'var(--color-violet-300)', delay = 0 }: { label: string; value: number; icon: ReactNode; suffix?: string; accent?: string; delay?: number }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }}
       className="card relative overflow-hidden p-4"
     >
-      <div className="absolute -top-8 -right-8 h-24 w-24 rounded-full opacity-20 blur-2xl" style={{ background: accent }} />
-      <div className="flex items-center gap-2 text-xs font-semibold text-ink-300 uppercase"><span style={{ color: accent }}>{icon}</span>{label}</div>
-      <div className="mt-2 text-2xl font-extrabold"><AnimatedNumber value={value} suffix={suffix} /></div>
+      <div className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-wide text-ink-300 uppercase"><span style={{ color: accent }}>{icon}</span>{label}</div>
+      <div className="mt-2 font-display text-3xl font-semibold tabular-nums"><AnimatedNumber value={value} suffix={suffix} /></div>
     </motion.div>
   )
 }
@@ -185,9 +177,9 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: () => v
       aria-checked={on}
       aria-label={label}
       onClick={(e) => { e.preventDefault(); onChange() }}
-      className={cx('relative h-6 w-11 shrink-0 rounded-full transition', on ? 'bg-violet-500' : 'bg-white/10')}
+      className={cx('relative h-6 w-11 shrink-0 rounded-full transition', on ? 'bg-primary' : 'bg-white/15')}
     >
-      <motion.span layout transition={{ type: 'spring', stiffness: 600, damping: 35 }} className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow', on ? 'right-0.5' : 'left-0.5')} />
+      <motion.span layout transition={{ type: 'spring', stiffness: 600, damping: 35 }} className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-paper', on ? 'right-0.5' : 'left-0.5')} />
     </button>
   )
 }

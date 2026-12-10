@@ -13,14 +13,14 @@ export interface TrackMeta {
 
 /** Lightweight metadata, always in the main bundle. Full tracks are code-split. */
 export const TRACKS: TrackMeta[] = [
-  { id: 'web', title: 'Web Development', short: 'Web Dev', tagline: 'HTML → React → Node → DB → Ship', from: '#6366f1', to: '#22d3ee', emoji: '💻' },
-  { id: 'marketing', title: 'Digital Marketing', short: 'Marketing', tagline: 'Strategy, ads, SEO + GEO, funnels', from: '#f97316', to: '#facc15', emoji: '📈' },
-  { id: 'design', title: 'Graphic Designing', short: 'Design', tagline: 'Taste, brand systems, AI art direction', from: '#ec4899', to: '#a855f7', emoji: '🎨' },
-  { id: 'ai-engineer', title: 'AI Engineer', short: 'AI Eng', tagline: 'Python, LLMs, RAG, agents, evals', from: '#10b981', to: '#3b82f6', emoji: '🧠' },
-  { id: 'automation', title: 'AI Automation', short: 'Automation', tagline: 'n8n, Make, Zapier + code', from: '#8b5cf6', to: '#06b6d4', emoji: '⚙️' },
-  { id: 'app', title: 'App Development', short: 'Apps', tagline: 'Flutter / React Native → Play Store', from: '#0ea5e9', to: '#14b8a6', emoji: '📱' },
-  { id: 'branding', title: 'Social Media & Personal Branding', short: 'Social', tagline: 'Content, community, ghostwriting', from: '#f43f5e', to: '#fb923c', emoji: '✨' },
-  { id: 'content', title: 'Content Creation', short: 'Content', tagline: 'Story, video, UGC, editing', from: '#eab308', to: '#ef4444', emoji: '🎬' },
+  { id: 'web', title: 'Web Development', short: 'Web Dev', tagline: 'HTML → React → Node → DB → Ship', from: '#3A5BA0', to: '#2E4983', emoji: '💻' },
+  { id: 'marketing', title: 'Digital Marketing', short: 'Marketing', tagline: 'Strategy, ads, SEO + GEO, funnels', from: '#A65A2C', to: '#8A4A23', emoji: '📈' },
+  { id: 'design', title: 'Graphic Designing', short: 'Design', tagline: 'Taste, brand systems, AI art direction', from: '#9A4763', to: '#7E3951', emoji: '🎨' },
+  { id: 'ai-engineer', title: 'AI Engineer', short: 'AI Eng', tagline: 'Python, LLMs, RAG, agents, evals', from: '#2F6E5A', to: '#255849', emoji: '🧠' },
+  { id: 'automation', title: 'AI Automation', short: 'Automation', tagline: 'n8n, Make, Zapier + code', from: '#57528F', to: '#464275', emoji: '⚙️' },
+  { id: 'app', title: 'App Development', short: 'Apps', tagline: 'Flutter / React Native → Play Store', from: '#2A6878', to: '#215461', emoji: '📱' },
+  { id: 'branding', title: 'Social Media & Personal Branding', short: 'Social', tagline: 'Content, community, ghostwriting', from: '#A63E33', to: '#87322A', emoji: '✨' },
+  { id: 'content', title: 'Content Creation', short: 'Content', tagline: 'Story, video, UGC, editing', from: '#85691E', to: '#6C5518', emoji: '🎬' },
 ]
 
 export const TRACK_BY_ID = Object.fromEntries(TRACKS.map((t) => [t.id, t])) as Record<TrackId, TrackMeta>

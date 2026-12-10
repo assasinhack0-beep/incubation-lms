@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Camera, FileBarChart, KeyRound, MapPinned, Pencil } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Camera, FileBarChart, KeyRound, Lock, MapPin, MapPinned, Pencil } from 'lucide-react'
 import { PlacementModal } from '../../components/placement/PlacementModal'
 import { useAppConfig, useAttendance, useOverview, useProfile } from '../../lib/queries'
 import { addDays, attendanceStats, pctText, pkDay, schedFor } from '../../lib/attendance'
@@ -65,7 +65,7 @@ export default function AdminStudent() {
         <Link to={`/admin/students/${id}`} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-300 hover:text-white">
           <ArrowLeft size={16} /> {profile.full_name}
         </Link>
-        {!l.unlocked && <div className="card mb-4 border-amber-400/20 bg-amber-400/5 p-3 text-sm text-amber-200">🔒 This level is still locked for the student.</div>}
+        {!l.unlocked && <div className="card mb-4 border-amber-400/20 bg-amber-400/5 p-3 text-sm text-amber-200"><Lock size={14} className="mr-1 inline" /> This level is still locked for the student.</div>}
         <LevelHeader l={l} meta={s.meta} />
         <TaskList l={l} rows={s.rows} mode={{ kind: 'admin', studentId: profile.id }} meta={s.meta} />
         <div className="mt-8 flex justify-between">
@@ -90,7 +90,6 @@ export default function AdminStudent() {
         </div>
       )}
       <div className="card relative overflow-hidden p-5 sm:p-6">
-        <div className="absolute -top-20 -right-10 h-60 w-60 rounded-full opacity-25 blur-3xl" style={{ background: s.meta.from }} />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
           {can('students.edit') ? (
             <button type="button" className="relative shrink-0 self-start rounded-full" onClick={() => setPhoto(true)} aria-label="Change photo" title="Change photo">
@@ -106,11 +105,11 @@ export default function AdminStudent() {
               {isLate(profile.id) && <LateBadge />}
               {profile.batch && <span className="chip bg-white/5 text-ink-300 capitalize">{profile.batch} batch</span>}
               {!profile.is_active && <span className="chip bg-rose-500/15 text-rose-300">⏸ Inactive</span>}
-              <span className="chip bg-white/5 text-ink-300">{rank.emoji} {rank.name}</span>
+              <span className="chip bg-white/5 text-ink-300">{rank.name}</span>
               <span className="chip bg-white/5 text-ink-300">Last seen {timeAgo(profile.last_seen_at)}</span>
               {att30 && (
                 <button onClick={() => setTab('attendance')} className={cx('chip', att30.pct != null && att30.pct < 0.75 ? 'bg-rose-500/15 text-rose-300' : 'bg-emerald-500/15 text-emerald-300')} title="Attendance, last 30 days">
-                  📍 {pctText(att30.pct)} attendance (30d)
+                  <MapPin size={11} /> {pctText(att30.pct)} attendance (30d)
                 </button>
               )}
             </div>

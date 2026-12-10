@@ -59,7 +59,7 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
                     {rec?.note && <span className="italic">· “{rec.note}”</span>}
                   </div>
                 </div>
-                <span className={cx('chip px-3 py-1 text-xs text-white', CELL_STYLE[kind].bg)}>{CELL_STYLE[kind].label || '—'}</span>
+                <span className={cx('chip px-3 py-1 text-xs', CELL_STYLE[kind].bg, CELL_STYLE[kind].text ?? 'text-ink-100')}>{CELL_STYLE[kind].label || '—'}</span>
                 <button className="btn-ghost py-1.5" onClick={() => onEdit(s)} aria-label={`Change attendance for ${s.full_name}`}><Pencil size={14} /> Change</button>
               </motion.div>
             )

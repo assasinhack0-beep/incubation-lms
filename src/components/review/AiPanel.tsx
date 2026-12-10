@@ -45,7 +45,7 @@ export function AiPanel({ ai, studentId, taskId, canAsk, busy, onUse }: {
       )}
       {why && <p className="mt-1 text-xs text-ink-400">{ai.reasoning}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
-        <button className={cx('btn py-1.5 text-sm', approve ? 'bg-emerald-500/90 text-white hover:bg-emerald-500' : 'btn-danger')} disabled={busy}
+        <button className={cx('btn py-1.5 text-sm', approve ? 'bg-emerald-500 text-paper hover:bg-emerald-600' : 'btn-danger')} disabled={busy}
           onClick={() => onUse(approve ? 'approved' : 'changes_requested', ai.feedback ?? '')}>
           {approve ? <ShieldCheck size={14} /> : <XCircle size={14} />} {approve ? 'Approve' : 'Request changes'} with this feedback
         </button>

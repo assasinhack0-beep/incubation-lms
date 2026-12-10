@@ -24,7 +24,7 @@ export function useMarkFlow(c: AppConfig | undefined, colors: [string, string]) 
       setPhase('sending')
       const res = await mark.mutateAsync(fix)
       burst([...colors, '#ffffff'], { x: (rect.left + rect.width / 2) / innerWidth, y: (rect.top + rect.height / 2) / innerHeight })
-      toast.success(`Attendance marked ✅ (${res.distance_m} m from ${c.att_place || 'the center'})`)
+      toast.success(`Attendance marked (${res.distance_m} m from ${c.att_place || 'the center'})`)
     } catch (e2) {
       setErr(errorMessage(e2))
     } finally {

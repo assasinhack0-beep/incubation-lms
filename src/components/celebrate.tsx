@@ -84,38 +84,30 @@ export function CelebrationHost() {
       {c && (
         <motion.div
           key={c.id}
-          className="fixed inset-0 z-[60] grid place-items-center bg-black/70 p-6 backdrop-blur-md"
+          className="fixed inset-0 z-[60] grid place-items-center bg-black/60 p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={close}
         >
           <motion.div
-            className="card relative w-full max-w-sm overflow-hidden p-8 text-center"
-            initial={{ scale: 0.6, rotate: -6, opacity: 0 }}
-            animate={{ scale: 1, rotate: 0, opacity: 1 }}
-            exit={{ scale: 0.9, opacity: 0 }}
-            transition={{ type: 'spring', damping: 14, stiffness: 200 }}
+            className="card ajrak relative w-full max-w-sm overflow-hidden p-8 text-center"
+            initial={{ scale: 0.94, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.97, opacity: 0 }}
+            transition={{ type: 'spring', damping: 24, stiffness: 260 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div
-              className="absolute inset-0 -z-10 opacity-40"
-              style={{
-                background: `radial-gradient(circle at 50% 0%, ${c.colors[0]}, transparent 70%)`,
-              }}
-            />
             <motion.div
-              className="mx-auto mb-4 grid h-20 w-20 place-items-center rounded-3xl text-white shadow-xl"
-              style={{
-                background: `linear-gradient(135deg, ${c.colors[0]}, ${c.colors[1] ?? c.colors[0]})`,
-              }}
-              animate={{ y: [0, -8, 0], rotate: [0, -4, 4, 0] }}
-              transition={{ duration: 1.6, repeat: Infinity }}
+              className="mx-auto mb-4 grid h-20 w-20 place-items-center rounded-2xl bg-primary text-on-primary"
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', damping: 12, stiffness: 220, delay: 0.1 }}
             >
               <Trophy size={40} />
             </motion.div>
-            <div className="text-xs font-bold tracking-[0.2em] text-ink-300 uppercase">Level complete</div>
-            <h2 className="mt-1 text-2xl font-extrabold">{c.title}</h2>
+            <div className="font-mono text-xs tracking-[0.2em] text-ink-300 uppercase">Level complete</div>
+            <h2 className="mt-1 text-3xl font-semibold">{c.title}</h2>
             <p className="mt-2 text-sm text-ink-300">{c.subtitle}</p>
             {c.next && (
               <motion.div

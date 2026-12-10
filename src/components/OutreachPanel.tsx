@@ -48,7 +48,7 @@ export function OutreachPanel({ studentId, editable }: { studentId: string; edit
           toast.success('Outreach saved')
           if (wasUnder && total >= 100) {
             burst(['#f472b6', '#22d3ee', '#fbbf24'])
-            toast.success('🔥 100 touches done today!')
+            toast.success('100 touches done today!')
           }
         },
         onError: (e) => toast.error(errorMessage(e)),

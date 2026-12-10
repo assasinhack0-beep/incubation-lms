@@ -18,7 +18,7 @@ export function ReviewControls({ row, studentId, taskId, meta }: { row: Progress
       { studentId, trackId: meta.id, taskId, status, feedback: fb },
       {
         onSuccess: () => {
-          toast.success(status === 'approved' ? 'Approved ✅' : 'Sent back with feedback')
+          toast.success(status === 'approved' ? 'Approved' : 'Sent back with feedback')
           setFb('')
           setAskChanges(false)
         },
@@ -34,7 +34,7 @@ export function ReviewControls({ row, studentId, taskId, meta }: { row: Progress
               )}
               <div className="flex flex-wrap gap-2">
                 {row.status !== 'approved' && (
-                  <button className="btn bg-emerald-500/90 text-white hover:bg-emerald-500" onClick={() => doReview('approved')} disabled={review.isPending}>
+                  <button className="btn bg-emerald-500 text-paper hover:bg-emerald-600" onClick={() => doReview('approved')} disabled={review.isPending}>
                     <ShieldCheck size={15} /> Approve
                   </button>
                 )}

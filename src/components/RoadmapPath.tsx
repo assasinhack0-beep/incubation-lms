@@ -34,11 +34,11 @@ export function RoadmapPath({ state, meta, rows, hrefFor, viewAll }: { state: Tr
         <span>{state.completedLevels} of {state.levels.length} levels done · {state.done}/{state.total} tasks</span>
         <span className="font-semibold text-ink-300">{Math.round(state.pct * 100)}% of the roadmap</span>
       </div>
-      <ol className="relative flex flex-col before:absolute before:top-4 before:bottom-4 before:left-[29px] before:w-[2px] before:rounded-full before:bg-white/[0.07]">
+      <ol className="relative flex flex-col before:absolute before:top-4 before:bottom-4 before:left-[29px] before:w-px before:bg-white/20">
         {fold && (
           <li className="relative">
             <button onClick={() => setShowDone(true)} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm hover:bg-white/[0.04]" data-testid="show-done">
-              <span className="relative z-10 grid h-9 w-9 place-items-center rounded-xl text-xs font-extrabold text-white" style={{ background: `linear-gradient(135deg, ${meta.from}, ${meta.to})` }}>✓{done.length - 1}</span>
+              <span className="relative z-10 grid h-9 w-9 place-items-center rounded-lg font-mono text-xs font-semibold text-paper" style={{ background: meta.from }}>+{done.length - 1}</span>
               <span className="flex-1 font-semibold text-ink-200">{done.length - 1} more levels completed</span>
               <ChevronDown size={16} className="text-ink-400" />
             </button>

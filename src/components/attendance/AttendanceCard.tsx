@@ -36,7 +36,6 @@ export function AttendanceCard({ studentId, joined, from = '#10b981', to = '#22d
 
   return (
     <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="card relative mt-5 overflow-hidden p-4 sm:p-5">
-      <div className="absolute -top-16 -left-10 h-40 w-40 rounded-full opacity-20 blur-3xl" style={{ background: from }} />
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
         <ProgressRing pct={stats?.pct ?? 0} size={72} stroke={7} from={from} to={to}>
           <div className="text-sm font-extrabold">{pctText(stats?.pct)}</div>

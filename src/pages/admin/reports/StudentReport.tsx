@@ -50,7 +50,7 @@ export default function StudentReport() {
           </div>
           <div className="print-muted text-xs text-ink-400">Joined {pkDay(new Date(profile.created_at))} · Report for {r.label} · Made {pkDay()}</div>
         </div>
-        {st && <div className="text-right"><div className="text-2xl">{rankFor(st.pct).emoji}</div><div className="text-xs font-bold">{rankFor(st.pct).name}</div></div>}
+        {st && <div className="text-right"><div className="text-xs font-bold tracking-wide uppercase">Rank</div><div className="font-display text-xl font-semibold">{rankFor(st.pct).name}</div></div>}
       </div>
 
       {rep.error?.message === REPORTS_MISSING ? <MissingSql /> : rep.error ? (

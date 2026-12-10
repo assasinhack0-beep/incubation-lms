@@ -103,7 +103,7 @@ export default function AdminOverview() {
             <StatCard label="Present today" value={presentToday} suffix={` / ${active.length}`} icon={<MapPin size={14} />} accent="#14b8a6" delay={0.25} />
           </Link>
         ) : can('settings') && (
-          <Link to="/admin/settings" className="card grid place-items-center p-4 text-center text-xs font-semibold text-ink-300 hover:text-white">📍 Set up attendance →</Link>
+          <Link to="/admin/settings" className="card grid place-items-center p-4 text-center text-xs font-semibold text-ink-300 hover:text-white">Set up attendance →</Link>
         )}
       </div>
 
@@ -128,7 +128,7 @@ export default function AdminOverview() {
           {batchFilter}
           <select className="input w-auto" value={track} onChange={(e) => setTrack(e.target.value as TrackId | 'all')} aria-label="Field">
             <option value="all">All fields</option>
-            {TRACKS.map((t) => <option key={t.id} value={t.id}>{t.emoji} {t.title}</option>)}
+            {TRACKS.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
           </select>
           <select className="input w-auto" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort">
             <option value="attention">Needs attention</option>
@@ -160,8 +160,7 @@ function StudentCard({ s, st, cur, lastActive, inactiveDays, att, i }: { s: Over
   const late = useIsLateComer()(s.id)
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.4) }} whileHover={{ y: -3 }}>
-      <Link to={`/admin/students/${s.id}`} className={cx('card relative block overflow-hidden p-4 transition hover:border-white/15', !s.is_active && 'opacity-50')}>
-        {meta && <div className="absolute -top-12 -right-12 h-32 w-32 rounded-full opacity-20 blur-2xl" style={{ background: meta.from }} />}
+      <Link to={`/admin/students/${s.id}`} className={cx('card relative block overflow-hidden p-4 transition hover:border-white/15', !s.is_active && 'border-dashed')}>
         <div className="relative flex items-start gap-3">
           <Avatar name={s.full_name} size={44} from={meta?.from} to={meta?.to} id={s.id} v={s.avatar_version} />
           <div className="min-w-0 flex-1">
@@ -178,7 +177,7 @@ function StudentCard({ s, st, cur, lastActive, inactiveDays, att, i }: { s: Over
           </div>
           <div className="text-right">
             <div className="text-xl font-extrabold tabular-nums">{Math.round((st?.pct ?? 0) * 100)}%</div>
-            <div className="text-[11px] text-ink-400">{rank.emoji} {rank.name}</div>
+            <div className="text-[11px] text-ink-400">{rank.name}</div>
           </div>
         </div>
         <ProgressBar pct={st?.pct ?? 0} from={meta?.from} to={meta?.to} className="relative mt-4" height={6} />
@@ -191,8 +190,8 @@ function StudentCard({ s, st, cur, lastActive, inactiveDays, att, i }: { s: Over
             {timeAgo(lastActive)}
           </span>
           <span className="text-ink-400">
-            {att && <span className={cx(att.pct != null && att.pct < 0.75 && 'text-rose-300')} title="Attendance, last 30 days">📍 {pctText(att.pct)} · </span>}
-            ⭐ {st?.xp ?? 0} XP{s.touches_7d > 0 && <> · 📣 {s.touches_7d}/wk</>}
+            {att && <span className={cx(att.pct != null && att.pct < 0.75 && 'text-rose-300')} title="Attendance, last 30 days">Att {pctText(att.pct)} · </span>}
+            {st?.xp ?? 0} XP{s.touches_7d > 0 && <> · {s.touches_7d} outreach/wk</>}
           </span>
         </div>
       </Link>

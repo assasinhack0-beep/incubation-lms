@@ -20,7 +20,7 @@ export function LeavePanel({ names }: { names: Map<string, string> }) {
   return (
     <section className="card mb-5 p-4 sm:p-5">
       <div className="mb-2 flex items-center gap-2 font-bold">
-        🗓️ Leave requests {pending.length > 0 && <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-xs text-amber-200">{pending.length} waiting</span>}
+        Leave requests {pending.length > 0 && <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-xs text-amber-200">{pending.length} waiting</span>}
         {done.length > 0 && <button className="ml-auto text-xs font-semibold text-ink-400 hover:text-white" onClick={() => setShowDone((v) => !v)}>{showDone ? 'Hide decided' : `Decided (${done.length})`}</button>}
       </div>
       {!pending.length && <p className="text-sm text-ink-400">Nothing waiting.</p>}
@@ -58,7 +58,7 @@ function PendingRow({ r, name }: { r: LeaveRequest; name: string }) {
       <p className="mt-1 text-sm whitespace-pre-wrap text-ink-300">{r.reason}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input className="input min-w-40 flex-1 py-2" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="Note to the student (needed to reject)" aria-label="Note" />
-        <button className="btn bg-emerald-500/90 py-2 text-white hover:bg-emerald-500" onClick={() => go(true)} disabled={decide.isPending}>{decide.isPending ? <Spinner /> : <Check size={15} />} Approve</button>
+        <button className="btn bg-emerald-500 py-2 text-paper hover:bg-emerald-600" onClick={() => go(true)} disabled={decide.isPending}>{decide.isPending ? <Spinner /> : <Check size={15} />} Approve</button>
         <button className="btn-danger py-2" onClick={() => go(false)} disabled={decide.isPending}><X size={15} /> Reject</button>
       </div>
     </motion.div>

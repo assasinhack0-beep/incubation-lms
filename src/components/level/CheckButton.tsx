@@ -19,11 +19,11 @@ export function CheckButton({ task, row, meta, done, student, onToggle, xpPop, c
             className={cx(
               'grid h-8 w-8 place-items-center rounded-xl border-2 transition',
               (!student || task.proof !== 'check') && 'cursor-default', // status icon, not a control
-              done ? 'border-transparent text-white' : 'border-white/15 text-transparent',
+              done ? 'border-transparent text-paper' : 'border-white/15 text-transparent',
               student && task.proof === 'check' && !done && 'hover:border-violet-400/70 hover:bg-violet-500/10',
               task.proof !== 'check' && !done && 'border-dashed',
             )}
-            style={done ? { background: `linear-gradient(135deg, ${meta.from}, ${meta.to})` } : undefined}
+            style={done ? { background: meta.from } : undefined}
           >
             <AnimatePresence>
               {done && (

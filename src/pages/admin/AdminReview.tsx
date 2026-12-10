@@ -106,7 +106,7 @@ function QueueItem({ r, info, ai, aiOn }: { r: QueueRow; info?: { task: Task; le
         )}
       </AnimatePresence>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button className="btn bg-emerald-500/90 text-white hover:bg-emerald-500" onClick={() => go('approved')} disabled={review.isPending}>{review.isPending ? <Spinner /> : <ShieldCheck size={15} />} Approve</button>
+        <button className="btn bg-emerald-500 text-paper hover:bg-emerald-600" onClick={() => go('approved')} disabled={review.isPending}>{review.isPending ? <Spinner /> : <ShieldCheck size={15} />} Approve</button>
         <button className="btn-danger" onClick={() => go('changes_requested')} disabled={review.isPending}><XCircle size={15} /> Request changes</button>
         {!showFb && <button className="btn-ghost" onClick={() => setShowFb(true)}>Add feedback</button>}
       </div>

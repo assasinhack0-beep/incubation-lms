@@ -22,10 +22,10 @@ export default function AdminRoadmaps() {
           <button
             key={x.id}
             onClick={() => { setId(x.id); setOpen(null) }}
-            className={cx('flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition', id === x.id ? 'border-transparent text-white' : 'border-white/10 text-ink-300 hover:bg-white/5')}
-            style={id === x.id ? { background: `linear-gradient(135deg, ${x.from}88, ${x.to}66)` } : undefined}
+            className={cx('flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition', id === x.id ? 'border-transparent text-paper' : 'border-white/10 text-ink-300 hover:bg-white/5')}
+            style={id === x.id ? { background: x.from, color: '#F7F3EC' } : undefined}
           >
-            {x.emoji} {x.short}
+            {x.short}
           </button>
         ))}
       </div>
@@ -33,7 +33,7 @@ export default function AdminRoadmaps() {
       {!t.data ? <PageLoader /> : (
         <motion.div key={id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
           <div className="card p-5">
-            <h2 className="text-xl font-extrabold">{meta.emoji} {t.data.title}</h2>
+            <h2 className="text-xl font-extrabold">{t.data.title}</h2>
             <p className="mt-1 text-sm text-ink-300">
               {t.data.levels.length} levels · {t.data.levels.reduce((a, l) => a + l.tasks.length, 0)} tasks · {t.data.levels.reduce((a, l) => a + l.tasks.reduce((b, x) => b + x.xp, 0), 0)} XP
             </p>
@@ -52,7 +52,7 @@ export default function AdminRoadmaps() {
               return (
                 <div key={l.id} className="card overflow-hidden">
                   <button className="flex w-full items-center gap-3 p-4 text-left" onClick={() => setOpen(isOpen ? null : l.id)} aria-expanded={isOpen}>
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-extrabold text-white" style={{ background: `linear-gradient(135deg, ${meta.from}, ${meta.to})` }}>{l.number}</span>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg font-mono text-sm font-semibold text-paper" style={{ background: meta.from }}>{l.number}</span>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2"><span className="font-bold">{l.title}</span><KindChip kind={l.kind} /></span>
                       <span className="block truncate text-xs text-ink-400">{l.duration} · {l.tasks.length} tasks · {l.goal}</span>

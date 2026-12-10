@@ -95,8 +95,7 @@ export function LocationGate({ children }: { children: ReactNode }) {
         <Brand />
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card mt-8 p-6 sm:p-8" role="region" aria-labelledby="loc-title">
           <div className="relative mx-auto grid h-20 w-20 place-items-center">
-            <motion.span className="absolute inset-0 rounded-full bg-emerald-400/20" animate={{ scale: [1, 1.5], opacity: [0.6, 0] }} transition={{ duration: 1.8, repeat: Infinity }} />
-            <motion.span className="relative grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 text-white shadow-lg shadow-emerald-500/30" animate={{ y: [0, -4, 0] }} transition={{ duration: 2, repeat: Infinity }}>
+                        <motion.span className="relative grid h-16 w-16 place-items-center rounded-full bg-emerald-500 text-paper">
               <MapPin size={30} />
             </motion.span>
           </div>

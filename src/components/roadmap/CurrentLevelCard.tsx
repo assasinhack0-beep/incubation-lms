@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, MapPin } from 'lucide-react'
 import type { Task, TrackMeta } from '../../content'
 import type { LevelState } from '../../lib/progress'
 import type { ProgressRow } from '../../lib/types'
@@ -12,21 +12,19 @@ import { StripLegend, TaskStrip } from './TaskStrip'
 export function CurrentLevelCard({ l, meta, href, rows, next, who = 'You are here' }: { l: LevelState; meta: TrackMeta; href: string; rows: Map<string, Pick<ProgressRow, 'status'>>; next?: Task; who?: string }) {
   return (
     <motion.li initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative py-2" data-testid="current-level">
-      <div className="card relative overflow-hidden border-violet-400/40 p-4 shadow-[0_0_0_1px_rgba(139,92,246,0.25),0_20px_50px_-20px_rgba(139,92,246,0.5)] sm:p-5">
-        <div className="shimmer pointer-events-none absolute inset-0" />
+      <div className="card relative overflow-hidden border-2 border-violet-400/50 p-4 sm:p-5">
         <div className="flex items-start gap-4">
           <div className="relative z-10 shrink-0">
-            <motion.span className="absolute inset-0 rounded-full" style={{ background: meta.from }} animate={{ scale: [1, 1.25, 1], opacity: [0.35, 0, 0.35] }} transition={{ duration: 2.2, repeat: Infinity }} />
             <ProgressRing pct={l.pct} size={64} stroke={6} from={meta.from} to={meta.to}>
-              <div className="text-sm font-extrabold">{Math.round(l.pct * 100)}%</div>
+              <div className="font-display text-base font-semibold">{Math.round(l.pct * 100)}%</div>
             </ProgressRing>
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="chip bg-violet-500/25 text-violet-100">▶ {who}</span>
+              <span className="chip bg-primary text-on-primary"><MapPin size={11} /> {who}</span>
               <KindChip kind={l.level.kind} />
             </div>
-            <h3 className="mt-1.5 text-lg leading-snug font-extrabold">
+            <h3 className="mt-1.5 text-xl leading-snug font-semibold">
               <span className="text-ink-300">Level {l.level.number}:</span> {l.level.title}
             </h3>
             <p className="mt-1 line-clamp-2 text-sm text-ink-300">{l.level.goal}</p>

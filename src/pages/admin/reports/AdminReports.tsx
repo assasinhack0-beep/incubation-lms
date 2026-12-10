@@ -38,7 +38,7 @@ export default function AdminReports() {
         {node}
         <select className="input w-auto" value={field} onChange={(e) => setField(e.target.value as TrackId | 'all')} aria-label="Field">
           <option value="all">All fields</option>
-          {TRACKS.map((t) => <option key={t.id} value={t.id}>{t.emoji} {t.title}</option>)}
+          {TRACKS.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
         </select>
       </ReportBar>
       {sum.error?.message === REPORTS_MISSING ? <MissingSql /> : sum.error ? (

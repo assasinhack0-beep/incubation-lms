@@ -120,12 +120,12 @@ export const LATE_BADGE_AT = 4
 
 export const pctText = (p: number | null | undefined) => (p == null ? '–' : `${Math.round(p * 100)}%`)
 
-export const CELL_STYLE: Record<CellKind, { bg: string; label: string; short: string }> = {
-  present: { bg: 'bg-emerald-500/80', label: 'Present', short: 'P' },
-  late: { bg: 'bg-orange-400/80', label: 'Late', short: 'LT' },
-  absent: { bg: 'bg-rose-500/80', label: 'Absent', short: 'A' },
+export const CELL_STYLE: Record<CellKind, { bg: string; label: string; short: string; text?: string }> = {
+  present: { bg: 'bg-emerald-500', label: 'Present', short: 'P', text: 'text-paper' },
+  late: { bg: 'bg-amber-500', label: 'Late', short: 'LT', text: 'text-paper' },
+  absent: { bg: 'bg-rose-500', label: 'Absent', short: 'A', text: 'text-paper' },
   missed: { bg: 'bg-rose-500/35', label: 'Not marked', short: 'A' },
-  leave: { bg: 'bg-sky-500/70', label: 'Leave', short: 'L' },
+  leave: { bg: 'bg-sky-500', label: 'Leave', short: 'L', text: 'text-paper' },
   open: { bg: 'bg-amber-400/40', label: 'Not marked yet', short: '·' },
   off: { bg: 'bg-white/[0.03]', label: 'No class', short: '' },
   future: { bg: 'bg-white/[0.02]', label: '', short: '' },

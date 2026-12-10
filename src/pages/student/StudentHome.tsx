@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronDown, Clock, Flame, ListChecks, Sparkles, Star } from 'lucide-react'
+import { Award, ChevronDown, Clock, Flame, ListChecks, Sparkles, Star } from 'lucide-react'
 import { useMe } from '../../auth/AuthProvider'
 import { useStudentTrack, useLevelCelebrations } from '../../lib/useStudentTrack'
 import { useOutreach } from '../../lib/queries'
@@ -13,6 +13,8 @@ import { AttendanceCard } from '../../components/attendance'
 import { AnnouncementsFeed } from '../../components/AnnouncementsFeed'
 import { LateComers } from '../../components/LateComers'
 import { pkDay } from '../../lib/attendance'
+import { TRACK_ICON } from '../../components/trackIcon'
+import type { TrackId } from '../../content'
 
 export default function StudentHome() {
   const me = useMe()
@@ -35,6 +37,7 @@ export default function StudentHome() {
   const rank = rankFor(state.pct)
   const st = streak(days)
   const firstName = me.full_name.split(' ')[0]
+  const TrackIcon = TRACK_ICON[track.id as TrackId]
 
   return (
     <div>
@@ -42,29 +45,28 @@ export default function StudentHome() {
       <motion.section
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl border border-white/[0.08] p-6 sm:p-8"
-        style={{ background: `linear-gradient(135deg, ${meta.from}33, ${meta.to}1a 60%, transparent), #10101c` }}
+        className="card relative overflow-hidden border-l-4 p-6 sm:p-8"
+        style={{ borderLeftColor: meta.from }}
       >
-        <motion.div className="absolute -top-20 -right-20 h-72 w-72 rounded-full opacity-30 blur-3xl" style={{ background: meta.to }} animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 8, repeat: Infinity }} />
         <div className="relative flex flex-col gap-8 md:flex-row md:items-center">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-sm font-semibold text-ink-200">
-              <span className="text-xl">{meta.emoji}</span> {meta.title}
+            <div className="flex items-center gap-2 font-mono text-xs tracking-wide text-ink-300 uppercase">
+              <TrackIcon size={14} style={{ color: meta.from }} /> {meta.title}
             </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Hey {firstName} 👋</h1>
+            <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">Salaam, {firstName}</h1>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <span className="chip bg-white/10 px-3 py-1 text-sm text-white">{rank.emoji} {rank.name}</span>
+              <span className="chip bg-violet-500/12 px-2.5 py-1 text-sm text-violet-200"><Award size={14} /> {rank.name}</span>
               {st > 0 && (
-                <motion.span className="chip bg-orange-500/20 px-3 py-1 text-sm text-orange-200" animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.8, repeat: Infinity }}>
+                <span className="chip bg-rose-500/12 px-2.5 py-1 text-sm text-rose-300">
                   <Flame size={14} /> {st}-day streak
-                </motion.span>
+                </span>
               )}
             </div>
             {rank.next && (
               <div className="mt-4 max-w-md">
                 <div className="mb-1.5 flex justify-between text-xs text-ink-300">
-                  <span>Next rank: {rank.next.emoji} {rank.next.name}</span>
-                  <span>{Math.round(rank.toNext * 100)}%</span>
+                  <span>Next rank: {rank.next.name}</span>
+                  <span className="font-mono">{Math.round(rank.toNext * 100)}%</span>
                 </div>
                 <ProgressBar pct={rank.toNext} from={meta.from} to={meta.to} />
               </div>
@@ -72,14 +74,14 @@ export default function StudentHome() {
           </div>
           <div className="absolute top-0 right-0 md:hidden">
             <ProgressRing pct={state.pct} size={76} stroke={7} from={meta.from} to={meta.to}>
-              <div className="text-base font-extrabold">{Math.round(state.pct * 100)}%</div>
+              <div className="font-display text-lg font-semibold">{Math.round(state.pct * 100)}%</div>
             </ProgressRing>
           </div>
           <div className="hidden justify-center md:flex">
             <ProgressRing pct={state.pct} size={168} stroke={14} from={meta.from} to={meta.to}>
               <div>
-                <div className="text-4xl font-extrabold"><AnimatedNumber value={Math.round(state.pct * 100)} suffix="%" /></div>
-                <div className="text-xs font-semibold text-ink-300">roadmap done</div>
+                <div className="font-display text-5xl font-semibold"><AnimatedNumber value={Math.round(state.pct * 100)} suffix="%" /></div>
+                <div className="font-mono text-[11px] text-ink-300 uppercase">roadmap done</div>
               </div>
             </ProgressRing>
           </div>
@@ -90,10 +92,10 @@ export default function StudentHome() {
 
       {/* Stats */}
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="XP" value={state.xp} icon={<Star size={14} />} accent="#fbbf24" delay={0.05} />
+        <StatCard label="XP" value={state.xp} icon={<Star size={14} />} accent="var(--color-amber-300)" delay={0.05} />
         <StatCard label="Levels done" value={state.completedLevels} suffix={` / ${state.levels.length}`} icon={<ListChecks size={14} />} accent={meta.from} delay={0.1} />
-        <StatCard label="Day streak" value={st} icon={<Flame size={14} />} accent="#f97316" delay={0.15} />
-        <StatCard label="In review" value={state.pending} icon={<Clock size={14} />} accent="#22d3ee" delay={0.2} />
+        <StatCard label="Day streak" value={st} icon={<Flame size={14} />} accent="var(--color-rose-300)" delay={0.15} />
+        <StatCard label="In review" value={state.pending} icon={<Clock size={14} />} accent="var(--color-cyan-300)" delay={0.2} />
       </div>
 
       <AttendanceCard studentId={me.id} joined={pkDay(new Date(me.created_at))} from={meta.from} to={meta.to} />

@@ -105,6 +105,19 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   session_replication_role=replica → Vercel env → auth dashboard → "Use this project". Rehearsed locally with
   `supabase db reset`: counts equal, old passwords work, rls/watch/place/e2e suites pass on the restored data.
   Photos are not moved (avatar_version reset).
+- [ ] 12. Theme redesign "Ajrak" + Light/Dark/System (with item 8 restyled). Indigo primary, madder accent, ivory/
+  charcoal light, warm near-black dark; Fraunces / Geist / Geist Mono self-hosted; Ajrak pattern only in sidebar header,
+  empty states, celebration, login panel; no gradients/glow/emoji-icons; toggle in sidebar/header + Settings → Appearance;
+  no-flash inline script (sha256 in CSP, checked by `scripts/check-csp.mjs` on every build); print stays light.
+- [ ] 13. Dynamic browser titles: `Page - First name | Incubation LMS` on every route; login `Sign in | Incubation LMS`;
+  staff get `(N) ` prefix for pending reviews. One `useTitle` hook, no extra requests.
+- [ ] 14. Speed: Lighthouse mobile Performance ≥ 95 (login, student home, level), LCP < 2 s, CLS < 0.05, INP < 200 ms;
+  route splitting + prefetch, lazy heavy bits, preconnect Supabase, subset WOFF2 + preload above-the-fold fonts,
+  sized skeletons, SW shell, parallel first queries; report JS sizes before/after; keep egress budget.
+- [ ] 15. Helpful errors: friendly mapped messages (window closed, rate limit, permission…), route error boundaries
+  (Try again / Go home), offline banner + auto-retry + queued safe actions, read-only retries with backoff, expired
+  session → login → back to same page, inline validation, friendly 404, keep input on failure, rate-limited
+  `client_errors` table (user id + route + message) shown to super admin in Audit log; E2E for the bad paths.
 
 ### Notes per item
 - 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);

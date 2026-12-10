@@ -42,13 +42,13 @@ export function PlacementModal({ student, track, state, rows, open, onClose }: P
       </select>
 
       <ul className="mt-4 space-y-1.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-sm" data-testid="placement-preview">
-        {p.complete.length > 0 && <li>✅ <b>{p.complete.length}</b> task{p.complete.length === 1 ? '' : 's'} marked complete</li>}
-        {p.takeBack.length > 0 && <li>↩️ <b>{p.takeBack.length}</b> placement mark{p.takeBack.length === 1 ? '' : 's'} taken back</li>}
-        {p.backToReview.length > 0 && <li>📝 <b>{p.backToReview.length}</b> earlier submission{p.backToReview.length === 1 ? '' : 's'} go back to review</li>}
-        {p.reset.length > 0 && <li className="text-rose-200">🗑 <b>{p.reset.length}</b> of {first}’s own task{p.reset.length === 1 ? '' : 's'} cleared</li>}
+        {p.complete.length > 0 && <li>✓ <b>{p.complete.length}</b> task{p.complete.length === 1 ? '' : 's'} marked complete</li>}
+        {p.takeBack.length > 0 && <li>↺ <b>{p.takeBack.length}</b> placement mark{p.takeBack.length === 1 ? '' : 's'} taken back</li>}
+        {p.backToReview.length > 0 && <li>→ <b>{p.backToReview.length}</b> earlier submission{p.backToReview.length === 1 ? '' : 's'} go back to review</li>}
+        {p.reset.length > 0 && <li className="text-rose-200">× <b>{p.reset.length}</b> of {first}’s own task{p.reset.length === 1 ? '' : 's'} cleared</li>}
         {nothing && <li className="text-ink-400">Nothing changes at this level.</li>}
         {!nothing && <li className={cx('font-bold', p.xpDelta >= 0 ? 'text-emerald-300' : 'text-rose-300')}>XP {p.xpDelta >= 0 ? '+' : ''}{p.xpDelta} → {state.xp + p.xpDelta} XP</li>}
-        {skip.size > 0 && <li className="text-amber-200">⚠ Level {level} stays locked until {skip.size === 1 ? 'the task left open is' : `the ${skip.size} tasks left open are`} done.</li>}
+        {skip.size > 0 && <li className="text-amber-200">! Level {level} stays locked until {skip.size === 1 ? 'the task left open is' : `the ${skip.size} tasks left open are`} done.</li>}
       </ul>
 
       {ownAbove && (

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Bot, Eye, RefreshCw } from 'lucide-react'
+import { Bot, Eye, Lightbulb, RefreshCw } from 'lucide-react'
 import { useMyWatch, useWatchRefresh } from '../../lib/queries'
 import { errorMessage } from '../../lib/supabase'
 import { timeAgo } from '../../lib/progress'
@@ -57,7 +57,7 @@ export function WatchCard() {
                       <div className="mt-1 flex flex-wrap gap-1">
                         {it.reasons.map((r) => <span key={r.code} className={cx('chip', TONE[r.code])}>{r.text}</span>)}
                       </div>
-                      {it.note && <p className="mt-1 text-xs text-ink-300">💡 {it.note}</p>}
+                      {it.note && <p className="mt-1 flex gap-1 text-xs text-ink-300"><Lightbulb size={12} className="mt-0.5 shrink-0 text-amber-300" /> {it.note}</p>}
                     </div>
                   </Link>
                 </li>

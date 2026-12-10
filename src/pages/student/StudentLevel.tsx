@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useScrollToTask } from '../../lib/useScrollToTask'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Lock } from 'lucide-react'
 import { useMe } from '../../auth/AuthProvider'
 import { useStudentTrack, useLevelCelebrations } from '../../lib/useStudentTrack'
 import { LevelHeader, TaskList } from '../../components/level'
@@ -34,7 +34,7 @@ export default function StudentLevel() {
         {next && (next.unlocked ? (
           <Link to={`/app/level/${next.level.slug}`} className="btn-primary">Level {next.level.number}: {next.level.title} <ArrowRight size={16} /></Link>
         ) : (
-          <span className="btn-ghost cursor-not-allowed opacity-60">🔒 {l.total - l.done} {l.total - l.done === 1 ? 'task' : 'tasks'} left to unlock Level {next.level.number}</span>
+          <span className="btn-ghost cursor-not-allowed opacity-70"><Lock size={15} /> {l.total - l.done} {l.total - l.done === 1 ? 'task' : 'tasks'} left to unlock Level {next.level.number}</span>
         ))}
       </div>
     </div>

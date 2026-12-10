@@ -59,8 +59,8 @@ export function MonthCalendar({ studentId, batch, joined, studentName, editable 
               className={cx(
                 'relative grid aspect-square place-items-center rounded-lg text-xs font-semibold',
                 CELL_STYLE[k].bg,
-                k === 'future' || k === 'before' || k === 'off' ? 'text-ink-500' : 'text-white',
-                d === today && 'ring-2 ring-white/60',
+                k === 'future' || k === 'before' || k === 'off' ? 'text-ink-400' : CELL_STYLE[k].text ?? 'text-ink-100',
+                d === today && 'ring-2 ring-white/70',
                 canEdit && 'cursor-pointer hover:ring-2 hover:ring-violet-400',
                 !editable && 'cursor-default', // read-only calendar, not a disabled control
               )}

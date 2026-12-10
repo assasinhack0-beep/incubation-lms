@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from 'react'
 import { toast } from 'sonner'
-import { ExternalLink, Link2, PenLine, Undo2 } from 'lucide-react'
+import { ExternalLink, Link2, MapPin, PenLine, Undo2 } from 'lucide-react'
 import type { Task, TrackMeta } from '../../content'
 import type { ProgressRow } from '../../lib/types'
 import { useSaveTask } from '../../lib/queries'
@@ -85,7 +85,7 @@ export function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: T
           )}
 
           {row?.source === 'placement' && (
-            <p className="mt-3 text-xs text-sky-200/80">📍 Marked complete when your trainer set your level.</p>
+            <p className="mt-3 flex items-center gap-1 text-xs text-sky-300"><MapPin size={12} /> Marked complete when your trainer set your level.</p>
           )}
 
           {row?.feedback && (

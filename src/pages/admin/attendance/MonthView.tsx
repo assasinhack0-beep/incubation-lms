@@ -65,7 +65,7 @@ export function MonthView({ month, setMonth, today, students, byStudent, cfg, on
                           disabled={d > today}
                           onClick={() => onEdit(s, d)}
                           title={`${s.full_name}, ${dayLabel(d)}: ${CELL_STYLE[k].label || '—'}${rec?.note ? ` — ${rec.note}` : ''}`}
-                          className={cx('grid h-6 w-6 place-items-center rounded-md text-[10px] font-bold text-white/90 hover:ring-2 hover:ring-violet-400 disabled:hover:ring-0', CELL_STYLE[k].bg)}
+                          className={cx('grid h-6 w-6 place-items-center rounded-md font-mono text-[10px] font-bold hover:ring-2 hover:ring-violet-400 disabled:hover:ring-0', CELL_STYLE[k].bg, CELL_STYLE[k].text ?? 'text-ink-100')}
                         >
                           {rec?.source === 'manual' ? '✎' : ''}
                         </button>

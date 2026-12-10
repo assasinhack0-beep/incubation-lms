@@ -32,8 +32,8 @@ export function LevelsTable({ st, placed }: { st: TrackState; placed: Set<string
             <td className="py-1.5 pr-2 text-right tabular-nums">{l.done} / {l.total}</td>
             <td className="py-1.5 pr-2 text-right tabular-nums">{l.xp}</td>
             <td className="py-1.5 whitespace-nowrap">
-              {l.complete ? '✅ Complete' : l.current ? '▶ Current' : l.unlocked ? 'Open' : '🔒 Locked'}
-              {l.tasks.some((t) => placed.has(t.id)) && ` · 📍 ${l.tasks.filter((t) => placed.has(t.id)).length} placed`}
+              {l.complete ? '✓ Complete' : l.current ? '▶ Current' : l.unlocked ? 'Open' : 'Locked'}
+              {l.tasks.some((t) => placed.has(t.id)) && ` · ${l.tasks.filter((t) => placed.has(t.id)).length} placed`}
               {l.pending > 0 && ` · ${l.pending} in review`}{l.changes > 0 && ` · ${l.changes} to fix`}
             </td>
           </tr>
@@ -55,7 +55,7 @@ export function AttendanceBlock({ rep }: { rep: StudentReport }) {
       {rep.att_days.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-1.5 text-xs">
           {rep.att_days.map((d) => (
-            <li key={d.day} className={cx('rounded-md px-2 py-1 text-white', CELL_STYLE[d.status].bg)} title={d.note ?? undefined}>
+            <li key={d.day} className={cx('rounded-md px-2 py-1', CELL_STYLE[d.status].bg, CELL_STYLE[d.status].text ?? 'text-ink-100')} title={d.note ?? undefined}>
               {dayLabel(d.day)} · {CELL_STYLE[d.status].label}{d.source === 'manual' ? ' (trainer)' : ''}
             </li>
           ))}
@@ -140,8 +140,8 @@ export function PlacementNote({ rep }: { rep: StudentReport }) {
   if (!p) return null
   return (
     <div className="card mb-4 border-sky-400/20 bg-sky-400/5 p-3 text-sm text-sky-100" data-testid="placement-note">
-      📍 Placed at <b>Level {p.level_no}</b>{p.level_title && ` (${p.level_title})`} by {p.by ?? 'a trainer'} on {date(p.at)} {new Date(p.at).getFullYear()}.
-      <span className="print-muted text-sky-200/70"> Tasks marked by placement were not earned in the app.{rep.placements!.length > 1 && ` ${rep.placements!.length - 1} earlier change${rep.placements!.length > 2 ? 's' : ''}.`}</span>
+      Placed at <b>Level {p.level_no}</b>{p.level_title && ` (${p.level_title})`} by {p.by ?? 'a trainer'} on {date(p.at)} {new Date(p.at).getFullYear()}.
+      <span className="print-muted text-sky-200"> Tasks marked by placement were not earned in the app.{rep.placements!.length > 1 && ` ${rep.placements!.length - 1} earlier change${rep.placements!.length > 2 ? 's' : ''}.`}</span>
     </div>
   )
 }

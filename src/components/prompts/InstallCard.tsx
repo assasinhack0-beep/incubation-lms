@@ -18,7 +18,7 @@ export function InstallCard() {
         {isIOS() ? (
           <button className="btn-primary" onClick={() => setIosHelp(true)}><SquarePlus size={16} /> How to install on iPhone</button>
         ) : canInstall ? (
-          <button className="btn-primary" onClick={() => promptInstall().then((ok) => ok && toast.success('Installed 🎉'))}><Download size={16} /> Install the app</button>
+          <button className="btn-primary" onClick={() => promptInstall().then((ok) => ok && toast.success('Installed'))}><Download size={16} /> Install the app</button>
         ) : (
           <p className="text-sm text-ink-300">Use your browser menu (⋮) → <b>Install app</b> or <b>Add to Home screen</b>.</p>
         )}
