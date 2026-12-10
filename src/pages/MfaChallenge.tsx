@@ -4,9 +4,11 @@ import { useAuth } from '../auth/AuthProvider'
 import { supabase, errorMessage } from '../lib/supabase'
 import { Brand } from '../components/Layout'
 import { Spinner } from '../components/ui'
+import { useTitle } from '../lib/useTitle'
 
 /** Second step of the login for people who turned on two-step login (authenticator app). */
 export function MfaChallenge() {
+  useTitle('Two-step check')
   const { signOut, refreshMfa } = useAuth()
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)

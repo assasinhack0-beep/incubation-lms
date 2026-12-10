@@ -5,6 +5,7 @@ import { useMe } from '../../auth/AuthProvider'
 import { useStudentTrack, useLevelCelebrations } from '../../lib/useStudentTrack'
 import { LevelHeader, TaskList } from '../../components/level'
 import { PageLoader } from '../../components/ui'
+import { levelTitle, useTitle } from '../../lib/useTitle'
 
 export default function StudentLevel() {
   const { slug } = useParams()
@@ -12,6 +13,8 @@ export default function StudentLevel() {
   const s = useStudentTrack(me.id, me.track_id)
   useLevelCelebrations(me.id, s)
   useScrollToTask(!s.loading)
+  const lv = s.state?.levels.find((x) => x.level.slug === slug)?.level
+  useTitle(lv ? levelTitle(lv) : null)
 
   if (s.loading || !s.state || !s.meta) return <PageLoader />
   const idx = s.state.levels.findIndex((l) => l.level.slug === slug)

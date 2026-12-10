@@ -14,8 +14,10 @@ import { MonthView } from './MonthView'
 import { groupByStudent } from './shared'
 import { LeavePanel } from './LeavePanel'
 import { useBatchFilter } from '../../../components/BatchFilter'
+import { useTitle } from '../../../lib/useTitle'
 
 export default function AdminAttendance() {
+  useTitle('Attendance')
   const cfg = useAppConfig()
   const overview = useOverview()
   const today = cfg.data?.today ?? pkDay()

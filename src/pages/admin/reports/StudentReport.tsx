@@ -11,6 +11,7 @@ import type { Profile, StudentReport as Rep } from '../../../lib/types'
 import { Avatar, Empty, PageLoader } from '../../../components/ui'
 import { Kpi, MissingSql, ReportBar, useReportMonth } from '../../../components/reports/ReportBar'
 import { AiNotes, AttendanceBlock, LevelsTable, OutreachGrid, PlacementNote, ReviewsList, Section } from './StudentSections'
+import { useTitle } from '../../../lib/useTitle'
 
 /** One student's report for a month: profile, progress by level, attendance, reviews, outreach, AI notes. */
 export default function StudentReport() {
@@ -24,6 +25,7 @@ export default function StudentReport() {
   const rep = useStudentReport(id, r.from, r.to)
   const titles = useMemo(() => new Map(s.track?.levels.flatMap((l) => l.tasks.map((t) => [t.id, t.title] as const)) ?? []), [s.track])
   const title = (tid: string) => titles.get(tid) ?? tid
+  useTitle(profile ? `Report: ${profile.full_name}` : null)
   const placed = useMemo(() => new Set([...s.rows.values()].filter((x) => x.source === 'placement').map((x) => x.task_id)), [s.rows])
 
   if (!profile && (overview.isLoading || direct.isLoading)) return <PageLoader />

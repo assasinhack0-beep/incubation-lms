@@ -3,6 +3,7 @@ import { useAuditLog } from '../../lib/queries'
 import type { AuditRow } from '../../lib/types'
 import { PageHeader } from '../../components/Layout'
 import { Empty, PageLoader, Spinner } from '../../components/ui'
+import { useTitle } from '../../lib/useTitle'
 
 const ACTION: Record<string, string> = {
   'user.create': 'added', 'user.update': 'edited', 'user.permissions': 'changed permissions of',
@@ -20,6 +21,7 @@ function detailText(r: AuditRow) {
 }
 
 export default function AdminAudit() {
+  useTitle('Audit log')
   const q = useAuditLog()
   if (q.isLoading) return <PageLoader />
   const rows = q.data ?? []

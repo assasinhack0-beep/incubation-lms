@@ -11,9 +11,11 @@ import { Empty, PageLoader } from '../../../components/ui'
 import { Kpi, MissingSql, ReportBar, useReportMonth } from '../../../components/reports/ReportBar'
 import { buildLines, summaryCsv, totals } from './summaryLines'
 import { SummaryTable } from './SummaryTable'
+import { useTitle } from '../../../lib/useTitle'
 
 /** All students the trainer looks after, for one month: progress, attendance, reviews, outreach, AI. */
 export default function AdminReports() {
+  useTitle('Reports')
   const r = useReportMonth()
   const overview = useOverview()
   const sum = useReportSummary(r.from, r.to)

@@ -109,7 +109,7 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   charcoal light, warm near-black dark; Fraunces / Geist / Geist Mono self-hosted; Ajrak pattern only in sidebar header,
   empty states, celebration, login panel; no gradients/glow/emoji-icons; toggle in sidebar/header + Settings → Appearance;
   no-flash inline script (sha256 in CSP, checked by `scripts/check-csp.mjs` on every build); print stays light.
-- [ ] 13. Dynamic browser titles: `Page - First name | Incubation LMS` on every route; login `Sign in | Incubation LMS`;
+- [x] 13. (test e2e/titles.mjs) Dynamic browser titles: `src/lib/useTitle.ts`; `Page - First name | Incubation LMS` on every route; login `Sign in | Incubation LMS`;
   staff get `(N) ` prefix for pending reviews. One `useTitle` hook, no extra requests.
 - [ ] 14. Speed: Lighthouse mobile Performance ≥ 95 (login, student home, level), LCP < 2 s, CLS < 0.05, INP < 200 ms;
   route splitting + prefetch, lazy heavy bits, preconnect Supabase, subset WOFF2 + preload above-the-fold fonts,

@@ -11,8 +11,10 @@ import { AddUserModal } from './AddUserModal'
 import { EditUserModal } from './EditUserModal'
 import { ResetPasswordModal } from './ResetPasswordModal'
 import { DeleteUserModal } from './DeleteUserModal'
+import { useTitle } from '../../../lib/useTitle'
 
 export default function AdminUsers() {
+  useTitle('People')
   const q = useOverview()
   const { can, isSuper } = useCan()
   const [params, setParams] = useSearchParams()

@@ -6,8 +6,10 @@ import { useStudentTrack } from '../../lib/useStudentTrack'
 import { OutreachPanel } from '../../components/OutreachPanel'
 import { PageHeader } from '../../components/Layout'
 import { PageLoader, ProgressBar } from '../../components/ui'
+import { useTitle } from '../../lib/useTitle'
 
 export default function StudentOutreach() {
+  useTitle('Outreach')
   const me = useMe()
   const s = useStudentTrack(me.id, me.track_id)
   if (s.loading || !s.state || !s.meta) return <PageLoader />

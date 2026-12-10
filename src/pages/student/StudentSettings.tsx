@@ -12,10 +12,12 @@ import { AvatarEditor } from '../../components/AvatarEditor'
 import { TwoStepCard } from '../../components/TwoStepCard'
 import { InstallCard, NotificationSettings } from '../../components/prompts'
 import { AppearanceCard } from '../../components/ThemeControls'
+import { useTitle } from '../../lib/useTitle'
 
 const AdminSetup = lazy(() => import('../admin/setup/AdminSetup'))
 
 export default function SettingsPage() {
+  useTitle('Settings')
   const me = useMe()
   const qc = useQueryClient()
   const [name, setName] = useState(me.full_name)

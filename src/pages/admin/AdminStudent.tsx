@@ -19,6 +19,7 @@ import { useIsLateComer } from '../../lib/queries'
 import { AvatarEditor } from '../../components/AvatarEditor'
 import { ResetPasswordModal } from './users/ResetPasswordModal'
 import type { Profile } from '../../lib/types'
+import { levelTitle, useTitle } from '../../lib/useTitle'
 
 export default function AdminStudent() {
   const { id, slug } = useParams()
@@ -37,6 +38,8 @@ export default function AdminStudent() {
   const [reset, setReset] = useState(false)
   const [photo, setPhoto] = useState(false)
   const [place, setPlace] = useState(false)
+  const lv = slug ? s.state?.levels.find((x) => x.level.slug === slug)?.level : undefined
+  useTitle(profile ? (lv ? `${profile.full_name} · ${levelTitle(lv)}` : profile.full_name) : null)
 
   if (!profile && (overview.isLoading || direct.isLoading)) return <PageLoader />
   if (!profile) return <Empty icon="🔍" title="Student not found" />

@@ -14,8 +14,10 @@ import { useCan } from '../../lib/perms'
 import { PageHeader } from '../../components/Layout'
 import { Avatar, Empty, PageLoader, Spinner, TrackBadge, cx } from '../../components/ui'
 import { useBatchFilter } from '../../components/BatchFilter'
+import { useTitle } from '../../lib/useTitle'
 
 export default function AdminReview() {
+  useTitle('Review queue')
   const q = useReviewQueue()
   const rows = useMemo(() => q.data ?? [], [q.data])
   const { tracks, loading } = useTracks(rows.map((r) => r.profiles?.track_id))

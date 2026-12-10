@@ -7,8 +7,10 @@ import { PageHeader } from '../../components/Layout'
 import { KindChip } from '../../components/RoadmapPath'
 import { PageLoader, cx } from '../../components/ui'
 import { AiModePicker } from '../../components/review/AiModePicker'
+import { useTitle } from '../../lib/useTitle'
 
 export default function AdminRoadmaps() {
+  useTitle('Roadmaps')
   const [id, setId] = useState<TrackId>('web')
   const t = useTrack(id)
   const meta = TRACKS.find((x) => x.id === id)!

@@ -7,8 +7,10 @@ import { Brand } from '../components/Layout'
 import { Spinner } from '../components/ui'
 import { TRACK_ICON } from '../components/trackIcon'
 import { ThemeToggle } from '../components/ThemeControls'
+import { useTitle } from '../lib/useTitle'
 
 export default function Login() {
+  useTitle('Sign in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)

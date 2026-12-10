@@ -16,10 +16,12 @@ import { LeaveAlert } from './attendance/LeaveAlert'
 import { LateBadge } from '../../components/LateBadge'
 import { useBatchFilter } from '../../components/BatchFilter'
 import { WatchCard } from '../../components/watch/WatchCard'
+import { useTitle } from '../../lib/useTitle'
 
 type Sort = 'attention' | 'progress' | 'name' | 'activity'
 
 export default function AdminOverview() {
+  useTitle('Dashboard')
   const { can } = useCan()
   const q = useOverview()
   const students = useMemo(() => (q.data ?? []).filter((r) => r.role === 'student'), [q.data])

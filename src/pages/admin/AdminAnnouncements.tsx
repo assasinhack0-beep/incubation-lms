@@ -10,6 +10,7 @@ import { PageHeader } from '../../components/Layout'
 import { Empty, Modal, PageLoader, Spinner } from '../../components/ui'
 import { errorMessage } from '../../lib/supabase'
 import { batchLabel, useCan } from '../../lib/perms'
+import { useTitle } from '../../lib/useTitle'
 
 export function audienceText(a: Pick<Announcement, 'audience' | 'audience_value'>) {
   if (a.audience === 'all') return 'All students'
@@ -19,6 +20,7 @@ export function audienceText(a: Pick<Announcement, 'audience' | 'audience_value'
 }
 
 export default function AdminAnnouncements() {
+  useTitle('Announcements')
   const list = useAnnouncements()
   const overview = useOverview()
   const create = useCreateAnnouncement()
