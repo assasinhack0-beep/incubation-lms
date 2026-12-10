@@ -35,7 +35,7 @@ export default function StudentHome() {
     return set
   }, [s.rows, outreach.data])
 
-  if (!me.track_id) return <Empty icon="🧭" title="No field assigned yet" text="Your trainer will assign your field soon. Check back later." />
+  if (!me.track_id) return <Empty icon="compass" title="No field assigned yet" text="Your trainer will assign your field soon. Check back later." />
   if (s.loading || !s.state || !s.meta || !s.track) return <PageLoader />
 
   const { state, meta, track } = s

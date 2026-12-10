@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { ChevronDown, MapPinned } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, MapPinned, RotateCcw, X } from 'lucide-react'
 import type { Track } from '../../content'
 import type { TrackState } from '../../lib/progress'
 import type { Profile, ProgressRow } from '../../lib/types'
@@ -13,6 +13,7 @@ import { PlacementTasks } from './PlacementTasks'
 interface Props { student: Profile; track: Track; state: TrackState; rows: Map<string, ProgressRow>; open: boolean; onClose: () => void }
 
 /** "Set current level": move a student who started before the app to any level, with a preview of what changes. */
+const ic = 'mr-1 inline align-[-2px]'
 export function PlacementModal({ student, track, state, rows, open, onClose }: Props) {
   const current = state.levels[state.currentIndex].level.number
   const [level, setLevel] = useState(current)
@@ -42,10 +43,10 @@ export function PlacementModal({ student, track, state, rows, open, onClose }: P
       </select>
 
       <ul className="mt-4 space-y-1.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-sm" data-testid="placement-preview">
-        {p.complete.length > 0 && <li>✓ <b>{p.complete.length}</b> task{p.complete.length === 1 ? '' : 's'} marked complete</li>}
-        {p.takeBack.length > 0 && <li>↺ <b>{p.takeBack.length}</b> placement mark{p.takeBack.length === 1 ? '' : 's'} taken back</li>}
-        {p.backToReview.length > 0 && <li>→ <b>{p.backToReview.length}</b> earlier submission{p.backToReview.length === 1 ? '' : 's'} go back to review</li>}
-        {p.reset.length > 0 && <li className="text-rose-200">× <b>{p.reset.length}</b> of {first}’s own task{p.reset.length === 1 ? '' : 's'} cleared</li>}
+        {p.complete.length > 0 && <li><Check size={14} className={cx(ic, 'text-emerald-300')} /> <b>{p.complete.length}</b> task{p.complete.length === 1 ? '' : 's'} marked complete</li>}
+        {p.takeBack.length > 0 && <li><RotateCcw size={14} className={cx(ic, 'text-amber-300')} /> <b>{p.takeBack.length}</b> placement mark{p.takeBack.length === 1 ? '' : 's'} taken back</li>}
+        {p.backToReview.length > 0 && <li><ArrowRight size={14} className={cx(ic, 'text-sky-300')} /> <b>{p.backToReview.length}</b> earlier submission{p.backToReview.length === 1 ? '' : 's'} go back to review</li>}
+        {p.reset.length > 0 && <li className="text-rose-200"><X size={14} className={ic} /> <b>{p.reset.length}</b> of {first}’s own task{p.reset.length === 1 ? '' : 's'} cleared</li>}
         {nothing && <li className="text-ink-400">Nothing changes at this level.</li>}
         {!nothing && <li className={cx('font-bold', p.xpDelta >= 0 ? 'text-emerald-300' : 'text-rose-300')}>XP {p.xpDelta >= 0 ? '+' : ''}{p.xpDelta} → {state.xp + p.xpDelta} XP</li>}
         {skip.size > 0 && <li className="text-amber-200">! Level {level} stays locked until {skip.size === 1 ? 'the task left open is' : `the ${skip.size} tasks left open are`} done.</li>}

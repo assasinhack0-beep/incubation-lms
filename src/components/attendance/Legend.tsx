@@ -1,5 +1,6 @@
 import { CELL_STYLE } from '../../lib/attendance'
 import { cx } from '../ui'
+import { PenLine } from 'lucide-react'
 
 export function Legend() {
   return (
@@ -7,7 +8,7 @@ export function Legend() {
       {(['present', 'late', 'absent', 'missed', 'leave', 'open'] as const).map((k) => (
         <span key={k} className="flex items-center gap-1.5"><span className={cx('h-2.5 w-2.5 rounded-sm', CELL_STYLE[k].bg)} />{CELL_STYLE[k].label}</span>
       ))}
-      <span>✎ changed by trainer</span>
+      <span className="inline-flex items-center gap-1"><PenLine size={11} /> changed by trainer</span>
     </div>
   )
 }

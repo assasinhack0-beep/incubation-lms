@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { m } from 'motion/react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, PenLine } from 'lucide-react'
 import { useAppConfig, useAttendance } from '../../lib/queries'
 import type { Batch } from '../../lib/types'
 import { CELL_STYLE, schedFor, attendanceStats, cellKind, dayLabel, daysBetween, isoDow, monthEnd, monthLabel, monthStart, pctText, pkDay, shiftMonth } from '../../lib/attendance'
@@ -66,7 +66,7 @@ export function MonthCalendar({ studentId, batch, joined, studentName, editable 
               )}
             >
               {Number(d.slice(8))}
-              {rec?.source === 'manual' && <span className="absolute top-0.5 right-1 text-[8px] opacity-80">✎</span>}
+              {rec?.source === 'manual' && <span className="absolute top-0.5 right-1 opacity-80"><PenLine size={8} /></span>}
             </m.button>
           )
         })}

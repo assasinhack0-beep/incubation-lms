@@ -38,7 +38,7 @@ export default function App() {
   if (configMissing) {
     return (
       <div className="grid min-h-full place-items-center p-6">
-        <Empty icon="🔧" title="Supabase is not configured" text="Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see README) and redeploy." />
+        <Empty icon="setup" title="Supabase is not configured" text="Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see README) and redeploy." />
       </div>
     )
   }
@@ -52,7 +52,7 @@ export default function App() {
   if (profileError || !profile) {
     return (
       <div className="grid min-h-full place-items-center p-6">
-        <Empty icon="🙈" title="Account not set up" text="This login has no profile. Ask your trainer to add you from the admin panel.">
+        <Empty icon="hidden" title="Account not set up" text="This login has no profile. Ask your trainer to add you from the admin panel.">
           <button className="btn-ghost" onClick={signOut}>Sign out</button>
         </Empty>
       </div>
@@ -61,7 +61,7 @@ export default function App() {
   if (!profile.is_active) {
     return (
       <div className="grid min-h-full place-items-center p-6">
-        <Empty icon="⏸️" title="Account paused" text="Your account is inactive. Please contact your trainer.">
+        <Empty icon="paused" title="Account paused" text="Your account is inactive. Please contact your trainer.">
           <button className="btn-ghost" onClick={signOut}>Sign out</button>
         </Empty>
       </div>

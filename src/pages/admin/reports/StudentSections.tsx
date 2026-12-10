@@ -32,7 +32,7 @@ export function LevelsTable({ st, placed }: { st: TrackState; placed: Set<string
             <td className="py-1.5 pr-2 text-right tabular-nums">{l.done} / {l.total}</td>
             <td className="py-1.5 pr-2 text-right tabular-nums">{l.xp}</td>
             <td className="py-1.5 whitespace-nowrap">
-              {l.complete ? '✓ Complete' : l.current ? '▶ Current' : l.unlocked ? 'Open' : 'Locked'}
+              {l.complete ? 'Complete' : l.current ? 'Current' : l.unlocked ? 'Open' : 'Locked'}
               {l.tasks.some((t) => placed.has(t.id)) && ` · ${l.tasks.filter((t) => placed.has(t.id)).length} placed`}
               {l.pending > 0 && ` · ${l.pending} in review`}{l.changes > 0 && ` · ${l.changes} to fix`}
             </td>
@@ -84,14 +84,14 @@ export function ReviewsList({ rep, title }: { rep: StudentReport; title: (id: st
   return (
     <>
       {plain.length > 0 && (
-        <p className="text-sm"><b>✓ {plain.length} approved</b> <span className={muted}>without notes: {plain.map((r) => title(r.task_id)).join(' · ')}</span></p>
+        <p className="text-sm"><b>{plain.length} approved</b> <span className={muted}>without notes: {plain.map((r) => title(r.task_id)).join(' · ')}</span></p>
       )}
       <ul className="mt-1 divide-y divide-white/[0.05] text-sm">
         {noted.map((r) => (
           <li key={r.task_id} className="py-2">
             <div className="flex flex-wrap justify-between gap-2">
               <b>{title(r.task_id)}</b>
-              <span className={muted}>{r.status === 'approved' ? '✓ Approved' : r.status === 'changes_requested' ? '↺ Changes requested' : r.status} · {r.by ?? 'Trainer'} · {date(r.reviewed_at)}</span>
+              <span className={muted}>{r.status === 'approved' ? 'Approved' : r.status === 'changes_requested' ? 'Changes requested' : r.status} · {r.by ?? 'Trainer'} · {date(r.reviewed_at)}</span>
             </div>
             {r.feedback && <p className="print-muted mt-0.5 text-ink-300">{r.feedback}</p>}
           </li>
@@ -122,13 +122,13 @@ export function AiNotes({ rep, title }: { rep: StudentReport; title: (id: string
           <div className="flex flex-wrap justify-between gap-2">
             <b>{title(a.task_id)}</b>
             <span className={muted}>
-              {a.decision === 'approve' ? '✓ Approve' : '↺ Changes'}{a.confidence != null && ` · ${Math.round(a.confidence * 100)}% sure`}
+              {a.decision === 'approve' ? 'Approve' : 'Changes'}{a.confidence != null && ` · ${Math.round(a.confidence * 100)}% sure`}
               {a.applied ? ` · ${APPLIED[a.applied]}` : ' · suggestion'} · {date(a.at)}
             </span>
           </div>
           {a.feedback && <p className="print-muted mt-0.5 text-ink-300">{a.feedback}</p>}
           {a.reasoning && <p className={cx(muted, 'mt-0.5 text-xs')}>Why: {a.reasoning}</p>}
-          {a.flags.length > 0 && <p className="mt-0.5 text-xs text-amber-300">⚑ {a.flags.join(', ')}</p>}
+          {a.flags.length > 0 && <p className="mt-0.5 text-xs text-amber-300">Flags: {a.flags.join(', ')}</p>}
         </li>
       ))}
     </ul>

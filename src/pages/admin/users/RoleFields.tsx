@@ -2,6 +2,7 @@ import { TRACKS, type TrackId } from '../../../content'
 import type { Batch, Role } from '../../../lib/types'
 import { cx } from '../../../components/ui'
 import { BATCHES, batchLabel } from '../../../lib/perms'
+import { Check } from 'lucide-react'
 
 const ROLE_LABEL: Record<Role, string> = { student: 'Student', admin: 'Trainer (admin)', super_admin: 'Super admin' }
 
@@ -62,7 +63,7 @@ export function RoleFields({ role, setRole, roles, track, setTrack, batch, setBa
           <div className="grid grid-cols-2 gap-2">
             {BATCHES.map((b) => (
               <button key={b} type="button" role="checkbox" aria-checked={batches.includes(b)} onClick={() => toggle(b)} className={pill(batches.includes(b))}>
-                {batches.includes(b) ? '✓ ' : ''}{batchLabel(b)} batch
+                {batches.includes(b) && <Check size={13} className="-ml-0.5 inline" />} {batchLabel(b)} batch
               </button>
             ))}
           </div>

@@ -187,6 +187,10 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    late-after and leave time per class day, an optional date range and a reason. Marking, late, both reminders
    (moved to their arrival time) and auto-absent then use it; outside the dates the batch timing applies again.
    A **Custom timing** badge shows on the student page, the attendance list and reports. Every change is audited.
+22. **Plain text, no emoji:** run
+   [`supabase/migrations/20261224000000_plain_text.sql`](supabase/migrations/20261224000000_plain_text.sql).
+   Push notification titles and the Student watch summary come without emoji. Without it the app still hides
+   them on screen, but phone notifications keep the old emoji.
 
 ### 2. Frontend (Vercel)
 Live: **https://incubation-lms.vercel.app** (auto-deploys `main`).

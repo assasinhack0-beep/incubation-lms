@@ -77,12 +77,12 @@ export function computeTrack(track: Track, byTask: Map<string, Pick<ProgressRow,
 }
 
 export const RANKS = [
-  { min: 0, name: 'Rookie', emoji: '🌱' },
-  { min: 0.1, name: 'Explorer', emoji: '🧭' },
-  { min: 0.3, name: 'Builder', emoji: '🛠️' },
-  { min: 0.55, name: 'Pro', emoji: '⚡' },
-  { min: 0.8, name: 'Job-Ready', emoji: '🎯' },
-  { min: 1, name: 'Legend', emoji: '🏆' },
+  { min: 0, name: 'Rookie' },
+  { min: 0.1, name: 'Explorer' },
+  { min: 0.3, name: 'Builder' },
+  { min: 0.55, name: 'Pro' },
+  { min: 0.8, name: 'Job-Ready' },
+  { min: 1, name: 'Legend' },
 ]
 
 export function rankFor(pct: number) {

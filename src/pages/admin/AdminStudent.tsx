@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Camera, Clock, FileBarChart, KeyRound, Lock, MapPin, MapPinned, Pencil } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Camera, Clock, FileBarChart, KeyRound, Lock, MapPin, MapPinned, PauseCircle, Pencil } from 'lucide-react'
 import { PlacementModal } from '../../components/placement/PlacementModal'
 import { useAppConfig, useAttendance, useOverview, useProfile } from '../../lib/queries'
 import { addDays, attendanceStats, pctText, pkDay, schedFor } from '../../lib/attendance'
@@ -50,12 +50,12 @@ export default function AdminStudent() {
   useTitle(profile ? (lv ? `${profile.full_name} · ${levelTitle(lv)}` : profile.full_name) : null)
 
   if (!profile && (overview.isLoading || direct.isLoading)) return <PageLoader />
-  if (!profile) return <Empty icon="🔍" title="Student not found" />
+  if (!profile) return <Empty icon="search" title="Student not found" />
   if (!profile.track_id) {
     return (
       <div>
         <Back />
-        <Empty icon="🧭" title={`${profile.full_name} has no field assigned`}>
+        <Empty icon="compass" title={`${profile.full_name} has no field assigned`}>
           {can('students.edit') && <button className="btn-primary" onClick={() => setEdit(true)}><Pencil size={16} /> Assign field</button>}
         </Empty>
         <EditUserModal user={edit ? profile : null} onClose={() => setEdit(false)} />
@@ -97,7 +97,7 @@ export default function AdminStudent() {
       <Back />
       {!profile.is_active && (
         <div className="card mb-4 flex flex-wrap items-center gap-3 border-rose-400/30 bg-rose-500/[0.07] p-3 text-sm text-rose-100">
-          <span className="flex-1">⏸ This account is paused. {profile.full_name.split(' ')[0]} can log in but sees an "Account paused" screen and cannot save progress.</span>
+          <span className="flex flex-1 items-center gap-2"><PauseCircle size={15} className="shrink-0" />This account is paused. {profile.full_name.split(' ')[0]} can log in but sees an "Account paused" screen and cannot save progress.</span>
           {can('students.edit') && <button className="btn-ghost py-1.5" onClick={() => setEdit(true)}>Reactivate</button>}
         </div>
       )}
@@ -117,7 +117,7 @@ export default function AdminStudent() {
               {isLate(profile.id) && <LateBadge />}
               {timingOf(profile.id) && <TimingBadge t={timingOf(profile.id)!} today={today} full />}
               {profile.batch && <span className="chip bg-white/5 text-ink-300 capitalize">{profile.batch} batch</span>}
-              {!profile.is_active && <span className="chip bg-rose-500/15 text-rose-300">⏸ Inactive</span>}
+              {!profile.is_active && <span className="chip bg-rose-500/15 text-rose-300"><PauseCircle size={12} /> Inactive</span>}
               <span className="chip bg-white/5 text-ink-300">{rank.name}</span>
               <span className="chip bg-white/5 text-ink-300">Last seen {timeAgo(profile.last_seen_at)}</span>
               {att30 && (

@@ -7,15 +7,15 @@
  *   "reload once" fix in main.tsx takes over.
  * - Supabase and every other origin: not touched.
  */
-const SHELL = 'shell-v1'
+const SHELL = 'shell-v2'
 const ASSETS = 'assets-v1'
-const STATIC = 'static-v1'
+const STATIC = 'static-v2'
 const MAX_ASSETS = 150
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL)
-      .then((c) => c.addAll(['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/badge-96.png']))
+      .then((c) => c.addAll(['/', '/manifest.webmanifest', '/favicon.svg?v=2', '/icons/icon-192.png?v=2', '/icons/badge-96.png?v=2']))
       .then(() => self.skipWaiting()),
   )
 })
@@ -102,8 +102,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || '',
-      icon: '/icons/icon-192.png',
-      badge: '/icons/badge-96.png',
+      icon: '/icons/icon-192.png?v=2',
+      badge: '/icons/badge-96.png?v=2',
       tag: data.tag || undefined,
       renotify: !!data.tag,
       data: { url: data.url || '/' },

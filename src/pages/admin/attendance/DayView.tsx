@@ -44,7 +44,7 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
       {loading ? (
         <div className="mt-5 grid gap-2">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-16" />)}</div>
       ) : students.length === 0 ? (
-        <div className="mt-5"><Empty icon="🎓" title="No active students in this batch" /></div>
+        <div className="mt-5"><Empty icon="students" title="No active students in this batch" /></div>
       ) : (
         <div className="mt-5 flex flex-col gap-2">
           {list.map(({ s, rec, kind }, i) => {

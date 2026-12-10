@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from 'react'
 import { toast } from 'sonner'
-import { ExternalLink, Link2, MapPin, PenLine, Undo2 } from 'lucide-react'
+import { Bot, ExternalLink, Link2, MapPin, PenLine, Undo2 } from 'lucide-react'
 import type { Task, TrackMeta } from '../../content'
 import type { ProgressRow } from '../../lib/types'
 import { useSaveTask } from '../../lib/queries'
@@ -13,6 +13,7 @@ import { CheckButton } from './CheckButton'
 import { ProofForm } from './ProofForm'
 import { ReviewControls } from './ReviewControls'
 import { isUrl, type Mode } from './types'
+import { isAiFeedback, plain } from '../../lib/plain'
 
 export function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: Task; levelId: string; row?: ProgressRow; mode: Mode; meta: TrackMeta; onChange?: () => void }) {
   const save = useSaveTask(mode.studentId)
@@ -93,8 +94,8 @@ export function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: T
 
           {row?.feedback && (
             <div className={cx('mt-3 rounded-xl border p-3 text-sm', row.status === 'changes_requested' ? 'border-rose-400/30 bg-rose-500/10 text-rose-100' : 'border-emerald-400/20 bg-emerald-400/5 text-emerald-100')}>
-              <div className="mb-1 text-[11px] font-bold tracking-wide uppercase opacity-80">{row.feedback.startsWith('🤖') ? '🤖 AI reviewer feedback' : 'Trainer feedback'}</div>
-              {row.feedback.replace(/^🤖\s*/, '')}
+              <div className="mb-1 text-[11px] font-bold tracking-wide uppercase opacity-80">{isAiFeedback(row.feedback) ? <span className="inline-flex items-center gap-1"><Bot size={12} /> AI reviewer feedback</span> : 'Trainer feedback'}</div>
+              {plain(row.feedback)}
             </div>
           )}
 

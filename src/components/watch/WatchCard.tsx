@@ -6,6 +6,7 @@ import { errorMessage } from '../../lib/supabase'
 import { timeAgo } from '../../lib/progress'
 import type { WatchReason } from '../../lib/types'
 import { Avatar, Spinner, cx } from '../ui'
+import { plain } from '../../lib/plain'
 
 const TONE: Record<WatchReason['code'], string> = {
   absent: 'bg-rose-500/15 text-rose-300',
@@ -42,7 +43,7 @@ export function WatchCard() {
         <p className="mt-3 text-sm text-ink-300">No report yet. The first one comes tonight, or tap “Check now”.</p>
       ) : (
         <>
-          {w.summary && <p data-testid="watch-summary" className="mt-3 text-sm text-ink-200">{w.summary}</p>}
+          {w.summary && <p data-testid="watch-summary" className="mt-3 text-sm text-ink-200">{plain(w.summary)}</p>}
           {w.items.length > 0 && (
             <ul className="mt-3 flex flex-col divide-y divide-white/[0.05]">
               {w.items.slice(0, 8).map((it) => (
@@ -55,7 +56,7 @@ export function WatchCard() {
                         {it.batch && <span className="text-[11px] text-ink-400 capitalize">{it.batch}</span>}
                       </div>
                       <div className="mt-1 flex flex-wrap gap-1">
-                        {it.reasons.map((r) => <span key={r.code} className={cx('chip', TONE[r.code])}>{r.text}</span>)}
+                        {it.reasons.map((r) => <span key={r.code} className={cx('chip', TONE[r.code])}>{plain(r.text)}</span>)}
                       </div>
                       {it.note && <p className="mt-1 flex gap-1 text-xs text-ink-300"><Lightbulb size={12} className="mt-0.5 shrink-0 text-amber-300" /> {it.note}</p>}
                     </div>

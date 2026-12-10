@@ -140,7 +140,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
 export function Brand({ small, onDark }: { small?: boolean; onDark?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <img src="/favicon.svg" alt="" className={small ? 'h-7 w-7' : 'h-9 w-9'} />
+      <img src="/favicon.svg?v=2" alt="" className={small ? 'h-7 w-7' : 'h-9 w-9'} />
       <div className="leading-tight">
         <div className={cx('font-display font-semibold tracking-tight', small ? 'text-base' : 'text-lg')}>Incubation LMS</div>
         {!small && <div className={cx('font-mono text-[11px]', onDark ? 'text-[#B9C1DC]' : 'text-ink-400')}>Roadmaps that land jobs</div>}

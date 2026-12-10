@@ -13,7 +13,7 @@ const GUIDES: Record<Guide, { label: string; steps: ReactNode[] }> = {
   'chrome-android': {
     label: 'Chrome on Android',
     steps: [
-      <>Tap the icon to the <b>left of the web address</b> (⚙ / 🔒).</>,
+      <>Tap the icon to the <b>left of the web address</b> (a lock or a settings icon).</>,
       <>Tap <b>Permissions</b> → <b>Location</b> → <b>Allow</b>.</>,
       <>Not listed? Android <b>Settings → Apps → Chrome → Permissions → Location → Allow</b>.</>,
       <>Make sure the phone’s <b>Location</b> is on (swipe down from the top).</>,
@@ -50,7 +50,7 @@ const GUIDES: Record<Guide, { label: string; steps: ReactNode[] }> = {
   desktop: {
     label: 'Chrome / Edge on a computer',
     steps: [
-      <>Click the icon to the <b>left of the web address</b> (⚙ / 🔒).</>,
+      <>Click the icon to the <b>left of the web address</b> (a lock or a settings icon).</>,
       <>Switch <b>Location</b> on (or <b>Site settings → Location → Allow</b>).</>,
       <>If it is still blocked, check your computer’s settings: Windows <b>Settings → Privacy & security → Location</b>; Mac <b>System Settings → Privacy & Security → Location Services → Chrome</b>.</>,
       <>Reload the page.</>,

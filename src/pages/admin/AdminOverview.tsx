@@ -75,7 +75,7 @@ export default function AdminOverview() {
   }, [enriched, batch, track, term, sort])
 
   if (q.isLoading || loading) return <PageLoader />
-  if (q.error) return <Empty icon="⚠️" title="Could not load the dashboard" text={errorMessage(q.error)} />
+  if (q.error) return <Empty icon="warning" title="Could not load the dashboard" text={errorMessage(q.error)} />
 
   const active = enriched.filter((e) => e.s.is_active)
   const pending = students.reduce((a, s) => a + s.pending_count, 0)
@@ -143,7 +143,7 @@ export default function AdminOverview() {
 
       {filtered.length === 0 ? (
         <div className="mt-6">
-          <Empty icon="🎓" title={students.length ? 'No students match these filters' : 'No students yet'} text={students.length ? undefined : 'Add your first student and assign their field.'}>
+          <Empty icon="students" title={students.length ? 'No students match these filters' : 'No students yet'} text={students.length ? undefined : 'Add your first student and assign their field.'}>
             {!students.length && can('students.create') && <Link to="/admin/users?new=1" className="btn-primary"><UserPlus size={16} /> Add student</Link>}
           </Empty>
         </div>

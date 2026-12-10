@@ -8,6 +8,7 @@ import { PageHeader } from '../../components/Layout'
 import { Empty, PageLoader, Spinner } from '../../components/ui'
 import { useTitle } from '../../lib/useTitle'
 import { throwIfFailed } from '../../lib/errors'
+import { plain } from '../../lib/plain'
 
 const ACTION: Record<string, string> = {
   'user.create': 'added', 'user.update': 'edited', 'user.permissions': 'changed permissions of',
@@ -35,13 +36,13 @@ export default function AdminAudit() {
       <PageHeader title="Audit log" subtitle="Who changed what (kept a year), and errors people ran into (kept 30 days). Only the super admin can see this.">
         <Segment value={tab} onChange={setTab} options={[['changes', 'Changes'], ['errors', 'App errors']]} />
       </PageHeader>
-      {tab === 'errors' ? <ClientErrors /> : q.isLoading ? <PageLoader /> : rows.length === 0 ? <Empty icon="📜" title="Nothing logged yet" text="Changes to people, permissions, attendance, announcements and settings show up here." /> : (
+      {tab === 'errors' ? <ClientErrors /> : q.isLoading ? <PageLoader /> : rows.length === 0 ? <Empty icon={<ScrollText size={24} />} title="Nothing logged yet" text="Changes to people, permissions, attendance, announcements and settings show up here." /> : (
         <div className="card divide-y divide-white/[0.05]">
           {rows.map((r) => (
             <div key={r.id} className="flex gap-3 p-3 sm:p-4">
               <ScrollText size={16} className="mt-0.5 shrink-0 text-ink-400" />
               <div className="min-w-0 flex-1 text-sm">
-                <div><b>{r.actor_name ?? 'System'}</b> {ACTION[r.action] ?? r.action} {r.target_name && <b>{r.target_name}</b>}</div>
+                <div><b>{plain(r.actor_name) || 'System'}</b> {ACTION[r.action] ?? r.action} {r.target_name && <b>{r.target_name}</b>}</div>
                 {detailText(r) && <div className="mt-0.5 truncate text-xs text-ink-400" title={detailText(r)}>{detailText(r)}</div>}
               </div>
               <time className="shrink-0 text-xs text-ink-400" dateTime={r.at}>{new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</time>

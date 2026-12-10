@@ -34,7 +34,7 @@ export default function StudentReport() {
   const placed = useMemo(() => new Set([...s.rows.values()].filter((x) => x.source === 'placement').map((x) => x.task_id)), [s.rows])
 
   if (!profile && (overview.isLoading || direct.isLoading)) return <PageLoader />
-  if (!profile) return <Empty icon="🔍" title="Student not found" />
+  if (!profile) return <Empty icon="search" title="Student not found" />
   if (s.loading || rep.isLoading) return <PageLoader />
   const st = s.state
   const file = `report-${profile.full_name.replace(/[^\p{L}\p{N}]+/gu, '-')}-${r.month.slice(0, 7)}`

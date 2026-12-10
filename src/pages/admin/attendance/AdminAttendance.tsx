@@ -37,13 +37,13 @@ export default function AdminAttendance() {
   const names = useMemo(() => new Map((overview.data ?? []).map((r) => [r.id, r.full_name])), [overview.data])
 
   if (cfg.isLoading || overview.isLoading) return <PageLoader />
-  if (overview.error) return <Empty icon="⚠️" title="Could not load" text={errorMessage(overview.error)} />
+  if (overview.error) return <Empty icon="warning" title="Could not load" text={errorMessage(overview.error)} />
   const c = cfg.data
   if (!c?.att_configured) {
     return (
       <div>
         <PageHeader title="Attendance" />
-        <Empty icon="📍" title="Set the attendance location first" text="Go to the center, open Settings → Attendance location, and tap “Use my current location”.">
+        <Empty icon="location" title="Set the attendance location first" text="Go to the center, open Settings → Attendance location, and tap “Use my current location”.">
           <Link to="/admin/settings" className="btn-primary"><Settings size={16} /> Open Settings</Link>
         </Empty>
       </div>

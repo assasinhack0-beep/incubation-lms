@@ -39,7 +39,7 @@ export default function AdminUsers() {
       <PageHeader title="Students & trainers" subtitle={`${users.length - staff} students · ${staff} trainers`}>
         {canAdd && <button className="btn-primary" onClick={() => setAdding(true)}><UserPlus size={16} /> {isSuper ? 'Add person' : 'Add student'}</button>}
       </PageHeader>
-      {users.length === 0 ? <Empty icon="👥" title="No users yet" /> : <UsersTable users={users} onEdit={setEdit} onReset={setReset} onDelete={setDel} />}
+      {users.length === 0 ? <Empty icon="users" title="No users yet" /> : <UsersTable users={users} onEdit={setEdit} onReset={setReset} onDelete={setDel} />}
       <AddUserModal open={adding} onClose={() => setAdding(false)} />
       <EditUserModal user={edit} onClose={() => setEdit(null)} />
       <ResetPasswordModal user={reset} onClose={() => setReset(null)} />

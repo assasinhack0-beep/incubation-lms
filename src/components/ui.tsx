@@ -134,7 +134,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   )
 }
 
-const EMPTY_ICON: Record<string, typeof X> = { '🧭': Compass, '👥': Users, '🔍': Search, '📊': BarChart3, '🎓': GraduationCap, '📍': MapPin, '⚠️': AlertTriangle, '✅': CheckCircle2, '📜': ScrollText, '⏸️': PauseCircle, '🙈': EyeOff, '🔧': Wrench }
+const EMPTY_ICON: Record<string, typeof X> = { compass: Compass, users: Users, search: Search, chart: BarChart3, students: GraduationCap, location: MapPin, warning: AlertTriangle, done: CheckCircle2, log: ScrollText, paused: PauseCircle, hidden: EyeOff, setup: Wrench }
 
 export function Empty({ icon, title, text, children }: { icon: ReactNode; title: string; text?: string; children?: ReactNode }) {
   const Mapped = typeof icon === 'string' ? EMPTY_ICON[icon] : undefined

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, GraduationCap, PenLine } from 'lucide-react'
 import { downloadCsv } from '../../../lib/csv'
 import { CELL_STYLE, schedFor, attendanceStats, cellKind, dayLabel, daysBetween, monthEnd, monthLabel, monthStart, pctText, shiftMonth } from '../../../lib/attendance'
 import type { AttendanceRow, OverviewRow } from '../../../lib/types'
@@ -38,7 +38,7 @@ export function MonthView({ month, setMonth, today, students, byStudent, cfg, on
         <button className="btn-ghost ml-auto" onClick={exportCsv} disabled={!rows.length}><Download size={16} /> Export CSV</button>
       </div>
       {rows.length === 0 ? (
-        <Empty icon="🎓" title="No active students in this batch" />
+        <Empty icon={<GraduationCap size={24} />} title="No active students in this batch" />
       ) : (
         <div className="card overflow-x-auto p-3">
           <table className="w-full border-separate border-spacing-[3px] text-xs">
@@ -67,7 +67,7 @@ export function MonthView({ month, setMonth, today, students, byStudent, cfg, on
                           title={`${s.full_name}, ${dayLabel(d)}: ${CELL_STYLE[k].label || '—'}${rec?.note ? ` — ${rec.note}` : ''}`}
                           className={cx('grid h-6 w-6 place-items-center rounded-md font-mono text-[10px] font-bold hover:ring-2 hover:ring-violet-400 disabled:hover:ring-0', CELL_STYLE[k].bg, CELL_STYLE[k].text ?? 'text-ink-100')}
                         >
-                          {rec?.source === 'manual' ? '✎' : ''}
+                          {rec?.source === 'manual' ? <PenLine size={9} className="inline" aria-label="changed by trainer" /> : ''}
                         </button>
                       </td>
                     )

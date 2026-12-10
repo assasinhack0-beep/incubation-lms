@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, m } from 'motion/react'
 import { toast } from 'sonner'
-import { Link2, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
+import { CheckCircle2, Link2, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
 import { useAiEnabled, useAiReviews, useCatalogSync, useReview, useReviewQueue } from '../../lib/queries'
 import { useTracks } from '../../lib/useTracks'
 import { errorMessage } from '../../lib/supabase'
@@ -16,6 +16,7 @@ import { Avatar, Empty, PageLoader, Spinner, TrackBadge, cx } from '../../compon
 import { useBatchFilter } from '../../components/BatchFilter'
 import { useTitle } from '../../lib/useTitle'
 import { throwIfFailed } from '../../lib/errors'
+import { plain } from '../../lib/plain'
 
 export default function AdminReview() {
   useTitle('Review queue')
@@ -47,7 +48,7 @@ export default function AdminReview() {
         </div>
       </PageHeader>
       {shown.length === 0 ? (
-        <Empty icon="✅" title="All caught up!" text="No submissions waiting for review." />
+        <Empty icon={<CheckCircle2 size={24} />} title="All caught up!" text="No submissions waiting for review." />
       ) : (
         <div className="flex flex-col gap-3">
           <AnimatePresence initial={false}>
@@ -101,7 +102,7 @@ function QueueItem({ r, info, ai, aiOn }: { r: QueueRow; info?: { task: Task; le
           <a href={r.proof!.trim()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 truncate text-sm font-semibold text-cyan-300 hover:underline"><Link2 size={14} className="shrink-0" /><span className="truncate">{r.proof}</span></a>
         ) : <p className="text-sm whitespace-pre-wrap text-ink-200">{r.proof}</p>}
       </div>
-      {r.feedback && <p className="mt-2 text-xs text-ink-400">Previous feedback: {r.feedback}</p>}
+      {r.feedback && <p className="mt-2 text-xs text-ink-400">Previous feedback: {plain(r.feedback)}</p>}
       <AiPanel ai={ai} studentId={r.student_id} taskId={r.task_id} busy={review.isPending} onUse={(st, f) => go(st, f)}
         canAsk={aiOn && can('review') && (info?.task.proof === 'link' || info?.task.proof === 'text')} />
       <AnimatePresence>

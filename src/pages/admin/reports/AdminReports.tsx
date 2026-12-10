@@ -49,7 +49,7 @@ export default function AdminReports() {
       {sum.error?.message === REPORTS_MISSING ? <MissingSql /> : sum.error ? (
         <div className="card p-4 text-sm text-rose-300">Could not load the report. {errorMessage(sum.error)}</div>
       ) : lines.length === 0 ? (
-        <Empty icon="📊" title="No students match these filters" />
+        <Empty icon="chart" title="No students match these filters" />
       ) : (
         <>
           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
