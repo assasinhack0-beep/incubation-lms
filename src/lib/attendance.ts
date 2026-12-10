@@ -1,3 +1,4 @@
+import { HumanError } from './errors'
 import type { AppConfig, AttendanceRow, AttendanceStatus, Batch } from './types'
 
 /** Attendance days follow Pakistan time, like the server. */
@@ -143,7 +144,7 @@ export interface Fix { lat: number; lng: number; accuracy: number }
 export function getBestPosition(goodEnough: number, ms = 15000): Promise<Fix> {
   return new Promise((resolve, reject) => {
     if (!window.isSecureContext || !('geolocation' in navigator)) {
-      reject(new Error('This browser cannot share your location. Open the app in Chrome or Safari.'))
+      reject(new HumanError('This browser cannot share your location. Open the app in Chrome or Safari.'))
       return
     }
     let best: Fix | null = null
@@ -161,10 +162,10 @@ export function getBestPosition(goodEnough: number, ms = 15000): Promise<Fix> {
         if (!best || fix.accuracy < best.accuracy) best = fix
         if (fix.accuracy <= goodEnough) finish(() => resolve(fix))
       },
-      (err) => finish(() => reject(new Error(geoMessage(err)))),
+      (err) => finish(() => reject(new HumanError(geoMessage(err)))),
       { enableHighAccuracy: true, maximumAge: 0, timeout: ms },
     )
-    const timer = setTimeout(() => finish(() => (best ? resolve(best) : reject(new Error(geoMessage({ code: 3 } as GeolocationPositionError))))), ms)
+    const timer = setTimeout(() => finish(() => (best ? resolve(best) : reject(new HumanError(geoMessage({ code: 3 } as GeolocationPositionError))))), ms)
   })
 }
 

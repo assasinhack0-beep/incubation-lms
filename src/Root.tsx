@@ -4,6 +4,8 @@ import { LazyMotion, MotionConfig } from 'motion/react'
 import { Toaster } from 'sonner'
 import { AuthProvider } from './auth/AuthProvider'
 import App from './App'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { OfflineBanner } from './components/OfflineBanner'
 
 // The animation engine is a separate chunk, fetched after the first render.
 const motionFeatures = () => import('./lib/motionFeatures').then((r) => r.default)
@@ -19,11 +21,12 @@ export function Root({ client, Router }: { client: QueryClient; Router: (p: { ch
           <AuthProvider>
             <LazyMotion features={motionFeatures} strict>
               <MotionConfig reducedMotion="user">
-                <App />
+                <ErrorBoundary><App /></ErrorBoundary>
               </MotionConfig>
             </LazyMotion>
           </AuthProvider>
         </Router>
+        <OfflineBanner />
         <Toaster theme="dark" position="top-center" richColors />
       </QueryClientProvider>
     </StrictMode>

@@ -1,6 +1,7 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { QueryClient } from '@tanstack/react-query'
+import { MutationCache, onlineManager, QueryCache, QueryClient } from '@tanstack/react-query'
+import { explain, LoadFailed, onAppError } from './lib/errors'
 import { Root } from './Root'
 import './fonts.css'
 import './index.css'
@@ -16,6 +17,9 @@ initPwa()
 // After a redeploy, an open tab may ask for code files that no longer exist.
 // Reload once to pick up the new version instead of showing a broken page.
 window.addEventListener('vite:preloadError', (e) => {
+  // Offline, a missing file is just the connection (e.g. the confetti after a tick): reloading would
+  // lose queued changes and show an offline page. The caller copes with the failed import.
+  if (!navigator.onLine || !onlineManager.isOnline()) { e.preventDefault(); return }
   const last = Number(sessionStorage.getItem('reloaded-for-update') ?? 0)
   if (Date.now() - last < 10_000) return // avoid reload loops
   e.preventDefault()
@@ -24,19 +28,41 @@ window.addEventListener('vite:preloadError', (e) => {
 })
 
 const queryClient = new QueryClient({
+  // Item 15: one place that sees every failed read and write.
+  queryCache: new QueryCache({ onError: (e) => onAppError(e, 'request') }),
+  mutationCache: new MutationCache({ onError: (e) => onAppError(e, 'request') }),
   defaultOptions: {
     queries: {
       // Egress-friendly defaults: data is refreshed by mutations (cache patches),
       // explicit "Refresh" buttons, or after staleTime — never on every tab focus.
       refetchOnWindowFocus: false,
+      // Back online: only queries that failed or are stale refetch (see OfflineBanner).
       refetchOnReconnect: false,
-      retry: 1,
+      // Reads retry with backoff (1 s, 2 s, 4 s), and only for errors a retry can fix
+      // (connection, busy server). Never for "no access", "not found" or bad input.
+      retry: (n, e) => n < 3 && explain(e).retryable,
+      retryDelay: (n) => Math.min(1000 * 2 ** n, 8000),
       staleTime: 60_000,
       // Keep unused data around so moving between pages doesn't refetch it.
       gcTime: 30 * 60_000,
     },
+    // Writes are never retried automatically (a retried write could happen twice). They fail fast
+    // when offline with a clear message; the few that are safe to queue opt in (see useSaveTask).
+    mutations: { retry: 0, networkMode: 'always' },
   },
 })
+
+// Crashes outside React (event handlers, timers, promises nobody awaited) are reported too.
+window.addEventListener('error', (e) => { if (e.error) onAppError(e.error, 'crash') })
+window.addEventListener('unhandledrejection', (e) => onAppError(e.reason, 'crash'))
+
+// A page that could not load its data is shown by the nearest ErrorBoundary; that is expected, not a bug,
+// so React need not print it. Real crashes are still printed (and reported by the boundary).
+const rootOptions = {
+  onCaughtError: (e: unknown, info: { componentStack?: string }) => {
+    if (!(e instanceof LoadFailed)) console.error(e, info.componentStack)
+  },
+}
 
 function start() {
   // Signed in: start the page's code (and the student's roadmap content) now, in parallel with
@@ -56,12 +82,12 @@ const tree = <Root client={queryClient} Router={BrowserRouter} />
 // it in place. Everyone else gets a fresh render (over the saved snapshot, if there is one).
 if (el.hasAttribute('data-prerendered') && !document.documentElement.hasAttribute('data-auth')) {
   el.removeAttribute('data-prerendered')
-  hydrateRoot(el, tree)
+  hydrateRoot(el, tree, rootOptions)
 } else {
   if (el.hasAttribute('data-prerendered')) el.textContent = ''
   el.style.visibility = ''
   el.removeAttribute('data-prerendered')
-  createRoot(el).render(tree)
+  createRoot(el, rootOptions).render(tree)
 }
 }
 

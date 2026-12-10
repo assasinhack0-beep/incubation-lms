@@ -17,7 +17,8 @@ export function useStudentTrack(studentId: string | undefined, trackId: TrackId 
     rows,
     state,
     loading: track.isLoading || progress.isLoading,
-    error: track.error ?? progress.error,
+    /** Only when there is nothing to show (a failed background refresh keeps the cached data). */
+    error: (track.data ? null : track.error) ?? (progress.data ? null : progress.error),
   }
 }
 

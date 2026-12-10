@@ -5,20 +5,20 @@ import { useAdminAction } from '../../../lib/queries'
 import { errorMessage } from '../../../lib/supabase'
 import type { Profile } from '../../../lib/types'
 import { Modal, Spinner } from '../../../components/ui'
+import { Err, Form, FormError } from '../../../components/Form'
 import { genPassword } from './password'
 
 export function ResetPasswordModal({ user, onClose }: { user: Profile | null; onClose: () => void }) {
   const act = useAdminAction()
   const [pw, setPw] = useState(genPassword)
   const [done, setDone] = useState(false)
-  useEffect(() => { if (user) { setPw(genPassword()); setDone(false) } }, [user])
+  useEffect(() => { if (user) { setPw(genPassword()); setDone(false); act.reset() } }, [user])
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!user) return
     act.mutate({ fn: 'admin_set_password', args: { p_user_id: user.id, p_password: pw } }, {
       onSuccess: () => { setDone(true); toast.success('Password reset') },
-      onError: (err) => toast.error(errorMessage(err)),
     })
   }
 
@@ -34,14 +34,16 @@ export function ResetPasswordModal({ user, onClose }: { user: Profile | null; on
           </div>
         </div>
       ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <Form onSubmit={submit} className="flex flex-col gap-4">
           <p className="text-sm text-ink-300">Set a new password for <b className="text-ink-100">{user?.full_name}</b> ({user?.email}).</p>
           <div className="flex gap-2">
-            <input className="input font-mono" minLength={8} required value={pw} onChange={(e) => setPw(e.target.value)} aria-label="New password" />
+            <input id="rp-pw" className="input font-mono" minLength={8} required value={pw} onChange={(e) => setPw(e.target.value)} aria-label="New password" />
             <button type="button" className="btn-ghost" onClick={() => setPw(genPassword())} title="Generate"><Shuffle size={16} /></button>
           </div>
+          <Err for="rp-pw" />
+          <FormError text={act.error ? errorMessage(act.error) : ''} />
           <button className="btn-primary" disabled={act.isPending}>{act.isPending ? <Spinner /> : <KeyRound size={16} />} Reset password</button>
-        </form>
+        </Form>
       )}
     </Modal>
   )

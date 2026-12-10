@@ -83,3 +83,23 @@ export function useAuditLog(enabled = true) {
   const data = useMemo(() => (q.data ? flat(q.data) : undefined), [q.data])
   return { ...q, data }
 }
+
+export interface ClientErrorRow { id: number; at: string; last_at: string; user_name: string | null; route: string; message: string; kind: string; hits: number }
+
+/** Super admin: unexpected errors people ran into (item 15). Loaded only when that tab is opened. */
+export function useClientErrors(enabled: boolean) {
+  const q = useInfiniteQuery({
+    queryKey: ['admin', 'client-errors'],
+    enabled,
+    staleTime: 60_000,
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await supabase.rpc('list_client_errors', { p_before: pageParam })
+      if (error) throw error
+      return data as ClientErrorRow[]
+    },
+    getNextPageParam: (last) => (last.length === 50 ? last[last.length - 1].last_at : null),
+  })
+  const data = useMemo(() => (q.data ? flat(q.data) : undefined), [q.data])
+  return { ...q, data }
+}

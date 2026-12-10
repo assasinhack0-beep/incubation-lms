@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { errorMessage } from '../../../lib/errors'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { TRACK_BY_ID } from '../../../content'
@@ -56,7 +57,7 @@ export default function StudentReport() {
       </div>
 
       {rep.error?.message === REPORTS_MISSING ? <MissingSql /> : rep.error ? (
-        <div className="card p-4 text-sm text-rose-300">Could not load the report: {rep.error.message}</div>
+        <div className="card p-4 text-sm text-rose-300">Could not load the report. {errorMessage(rep.error)}</div>
       ) : rep.data && (
         <>
           <PlacementNote rep={rep.data} />

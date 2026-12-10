@@ -16,12 +16,14 @@ import { pkDay } from '../../lib/attendance'
 import { TRACK_ICON } from '../../components/trackIcon'
 import type { TrackId } from '../../content'
 import { useTitle } from '../../lib/useTitle'
+import { throwIfFailed } from '../../lib/errors'
 import { Later } from '../../components/Later'
 
 export default function StudentHome() {
   useTitle('Roadmap')
   const me = useMe()
   const s = useStudentTrack(me.id, me.track_id)
+  throwIfFailed(s.error)
   const outreach = useOutreach(me.id)
   useLevelCelebrations(me.id, s)
   const [whyOpen, setWhyOpen] = useState(false)

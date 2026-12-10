@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { supabase } from './supabase'
+import { HumanError } from './errors'
 
 /* ------------------------------------------------------------------ install */
 
@@ -95,9 +96,9 @@ async function save(sub: PushSubscription) {
 
 /** Ask permission (must run from a tap), subscribe this device and save it. */
 export async function enablePush(vapidKey: string) {
-  if (!pushSupported()) throw new Error(isIOS() ? 'On iPhone, first add the app to your Home Screen, then open it from there.' : 'This browser does not support notifications.')
+  if (!pushSupported()) throw new HumanError(isIOS() ? 'On iPhone, first add the app to your Home Screen, then open it from there.' : 'This browser does not support notifications.')
   const perm = await Notification.requestPermission()
-  if (perm !== 'granted') throw new Error(perm === 'denied' ? 'Notifications are blocked. Allow them in your browser settings for this site.' : 'Notifications were not allowed.')
+  if (perm !== 'granted') throw new HumanError(perm === 'denied' ? 'Notifications are blocked. Allow them in your browser settings for this site.' : 'Notifications were not allowed.')
   const reg = await registration()
   await navigator.serviceWorker.ready
   let sub = await reg.pushManager.getSubscription()

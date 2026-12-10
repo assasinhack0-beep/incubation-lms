@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { errorMessage } from '../../../lib/errors'
 import { TRACKS, TRACK_BY_ID, type TrackId } from '../../../content'
 import { REPORTS_MISSING, useOverview, useReportSummary } from '../../../lib/queries'
 import { useTracks } from '../../../lib/useTracks'
@@ -44,7 +45,7 @@ export default function AdminReports() {
         </select>
       </ReportBar>
       {sum.error?.message === REPORTS_MISSING ? <MissingSql /> : sum.error ? (
-        <div className="card p-4 text-sm text-rose-300">Could not load the report: {sum.error.message}</div>
+        <div className="card p-4 text-sm text-rose-300">Could not load the report. {errorMessage(sum.error)}</div>
       ) : lines.length === 0 ? (
         <Empty icon="📊" title="No students match these filters" />
       ) : (

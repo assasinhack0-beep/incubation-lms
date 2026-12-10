@@ -176,6 +176,11 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    [`supabase/migrations/20261221000000_region_ready.sql`](supabase/migrations/20261221000000_region_ready.sql).
    Nothing project-specific is hard-coded any more. On a new project, Settings shows **"Use this project"** once to
    connect pushes, reminders and AI. Moving region: [`docs/MIGRATE_REGION.md`](docs/MIGRATE_REGION.md).
+20. **App errors log:** run
+   [`supabase/migrations/20261222000000_client_errors.sql`](supabase/migrations/20261222000000_client_errors.sql).
+   When something unexpected breaks for someone, the app notes the page and the error (no names, emails or form
+   contents), at most 20 per person per 10 minutes, kept 30 days. The super admin reads them under
+   **Audit log → App errors**. Without this SQL the app works the same, it just keeps nothing.
 
 ### 2. Frontend (Vercel)
 Live: **https://incubation-lms.vercel.app** (auto-deploys `main`).

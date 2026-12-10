@@ -22,6 +22,9 @@ What the code and migrations already enforce, and the few switches that live in 
   scope); the tables have no client access. Groq receives anonymised signals (S1, S2, … with numbers), never names,
   emails or ids; first names are put back inside the database. "Check now" is rate-limited (6 an hour).
 - **Audit log** of every trainer action, readable by the super admin only.
+- **App errors** (`client_errors`): only through `log_client_error` (signed-in, never raises, repeats folded, 20 per
+  person per 10 min and 300 per hour overall, emails/long numbers scrubbed, 30-day retention) and
+  `list_client_errors` (super admin only). Stores user id + page (ids replaced by `:id`) + message, nothing else.
 - **AI review:** the Groq key lives only in Edge Function secrets. Student answers are sent as quoted data;
   instructions inside them are ignored and flagged, the model must answer in strict JSON, and anything unsure
   (low confidence, a site it cannot open, a possible injection) goes to a trainer instead of being decided.

@@ -19,7 +19,7 @@ type Confetti = typeof import('canvas-confetti')
 let lib: Promise<Confetti> | null = null
 const withConfetti = (fn: (c: Confetti) => void) => {
   lib ??= import('canvas-confetti').then((m) => (m as unknown as { default: Confetti }).default ?? (m as unknown as Confetti))
-  lib.then(fn).catch(() => {})
+  lib.then(fn).catch(() => { lib = null }) // offline: no confetti this time, try again next time
 }
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches

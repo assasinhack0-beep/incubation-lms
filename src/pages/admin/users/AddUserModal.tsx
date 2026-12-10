@@ -7,6 +7,7 @@ import { useCan, type Perm } from '../../../lib/perms'
 import type { TrackId } from '../../../content'
 import type { Batch, Role } from '../../../lib/types'
 import { Modal, Spinner } from '../../../components/ui'
+import { Err, Form, FormError } from '../../../components/Form'
 import { RoleFields } from './RoleFields'
 import { PermissionPicker } from './PermissionPicker'
 import { genPassword } from './password'
@@ -25,7 +26,7 @@ export function AddUserModal({ open, onClose }: { open: boolean; onClose: () => 
   const [created, setCreated] = useState<{ email: string; pw: string; name: string } | null>(null)
 
   const reset = () => { setName(''); setEmail(''); setPw(genPassword()); setTrack(''); setCreated(null) }
-  const close = () => { reset(); onClose() }
+  const close = () => { reset(); act.reset(); onClose() }
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -38,7 +39,6 @@ export function AddUserModal({ open, onClose }: { open: boolean; onClose: () => 
     }
     act.mutate({ fn: 'admin_create_user', args }, {
       onSuccess: () => { setCreated({ email: email.trim().toLowerCase(), pw, name }); toast.success(`${name} added`) },
-      onError: (err) => toast.error(errorMessage(err)),
     })
   }
 
@@ -57,10 +57,10 @@ export function AddUserModal({ open, onClose }: { open: boolean; onClose: () => 
           </div>
         </div>
       ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <Form onSubmit={submit} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <div><label className="label" htmlFor="n">Full name</label><input id="n" className="input" required value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></div>
-            <div><label className="label" htmlFor="e">Email</label><input id="e" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+            <div><label className="label" htmlFor="n">Full name</label><input id="n" className="input" required value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /><Err for="n" /></div>
+            <div><label className="label" htmlFor="e">Email</label><input id="e" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /><Err for="e" /></div>
           </div>
           <div>
             <label className="label" htmlFor="p">Starting password</label>
@@ -68,11 +68,13 @@ export function AddUserModal({ open, onClose }: { open: boolean; onClose: () => 
               <input id="p" className="input font-mono" required minLength={8} value={pw} onChange={(e) => setPw(e.target.value)} />
               <button type="button" className="btn-ghost" onClick={() => setPw(genPassword())} title="Generate"><Shuffle size={16} /></button>
             </div>
+            <Err for="p" />
           </div>
           <RoleFields role={role} setRole={setRole} roles={isSuper ? ['student', 'admin', 'super_admin'] : ['student']} track={track} setTrack={setTrack} batch={batch} setBatch={setBatch} batchOptions={myBatches} batches={batches} setBatches={setBatches} />
           {role === 'admin' && <PermissionPicker value={perms} onChange={setPerms} />}
+          <FormError text={act.error ? errorMessage(act.error) : ''} />
           <button className="btn-primary mt-2" disabled={act.isPending}>{act.isPending ? <Spinner /> : <UserPlus size={16} />} Create account</button>
-        </form>
+        </Form>
       )}
     </Modal>
   )

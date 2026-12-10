@@ -12,10 +12,12 @@ import { EditUserModal } from './EditUserModal'
 import { ResetPasswordModal } from './ResetPasswordModal'
 import { DeleteUserModal } from './DeleteUserModal'
 import { useTitle } from '../../../lib/useTitle'
+import { throwIfFailed } from '../../../lib/errors'
 
 export default function AdminUsers() {
   useTitle('People')
   const q = useOverview()
+  throwIfFailed(q.error, !!q.data)
   const { can, isSuper } = useCan()
   const [params, setParams] = useSearchParams()
   const canAdd = isSuper || can('students.create')

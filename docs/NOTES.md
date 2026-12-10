@@ -126,10 +126,19 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   student home 73 → 77–81, level 79 → 85–92; CLS 0.10 → 0 everywhere. Observed (unthrottled trace): first paint
   0.1–0.2 s, LCP 0.1–0.6 s. Home/level stay under 95 in the simulation because Lighthouse charges the ~160 KB of
   app JS (react-dom ≈ 78 KB) to first paint; reaching 95 there needs a smaller UI runtime (e.g. Preact) — not done.
-- [ ] 15. Helpful errors: friendly mapped messages (window closed, rate limit, permission…), route error boundaries
+- [x] 15. (migration `20261222000000_client_errors.sql`, test e2e/errs.mjs) Helpful errors: friendly mapped messages (window closed, rate limit, permission…), route error boundaries
   (Try again / Go home), offline banner + auto-retry + queued safe actions, read-only retries with backoff, expired
   session → login → back to same page, inline validation, friendly 404, keep input on failure, rate-limited
   `client_errors` table (user id + route + message) shown to super admin in Audit log; E2E for the bad paths.
+  Done: `src/lib/errors.ts` (`explain()` → kind + plain message; database `raise exception` texts are shown as written,
+  raw Postgres/JS text never; `HumanError` for client messages), QueryCache/MutationCache handlers (session ended →
+  local sign-out, unexpected → report), reads retry ×3 with 1/2/4 s backoff only when a retry can help, writes never
+  auto-retry except task ticks (idempotent; queued offline and sent when back). postgrest-js' own retries turned off
+  (they multiplied requests inside each Query retry). `lib/online.ts`: a fetch that fails without a response also
+  means offline; ~100-byte health check (5→30 s) until the server answers. `ErrorBoundary` per route + one at the
+  top, `NotFound` (404, also unknown level), `Form`/`Err` inline validation (Login, leave, add/edit person, reset
+  password, task proof), server errors shown under the form with the input kept. Sign-in page says "Your session
+  ended" and stays on the same address, so signing in returns to the page. Initial JS 170.6 → 174.9 KB brotli.
 - [ ] 16. Custom timings per student: personal schedule (per class weekday: arrival, late-after, leave; optional date
   range; reason) set on the student page (perm attendance, batch scope), overriding batch timing for the server
   check, late status, reminders (at the student's arrival time), auto-absent, late comers and reports; outside the

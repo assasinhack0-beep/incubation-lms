@@ -7,11 +7,13 @@ import { OutreachPanel } from '../../components/OutreachPanel'
 import { PageHeader } from '../../components/Layout'
 import { PageLoader, ProgressBar } from '../../components/ui'
 import { useTitle } from '../../lib/useTitle'
+import { throwIfFailed } from '../../lib/errors'
 
 export default function StudentOutreach() {
   useTitle('Outreach')
   const me = useMe()
   const s = useStudentTrack(me.id, me.track_id)
+  throwIfFailed(s.error)
   if (s.loading || !s.state || !s.meta) return <PageLoader />
 
   const lvl = s.state.levels.find((l) => l.level.kind === 'outreach')

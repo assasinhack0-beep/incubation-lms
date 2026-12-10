@@ -182,3 +182,8 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: () => v
     </button>
   )
 }
+
+/** Inline message under a form field; keeps its space only when there is a message. */
+export function FieldError({ id, text }: { id: string; text?: string }) {
+  return <p id={id} className={text ? 'mt-1.5 text-xs font-medium text-rose-300' : 'sr-only'} aria-live="polite">{text}</p>
+}

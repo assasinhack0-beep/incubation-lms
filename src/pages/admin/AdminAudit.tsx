@@ -1,9 +1,13 @@
+import { useState } from 'react'
 import { ScrollText } from 'lucide-react'
+import { Segment } from '../../components/Segment'
+import { ClientErrors } from '../../components/ClientErrors'
 import { useAuditLog } from '../../lib/queries'
 import type { AuditRow } from '../../lib/types'
 import { PageHeader } from '../../components/Layout'
 import { Empty, PageLoader, Spinner } from '../../components/ui'
 import { useTitle } from '../../lib/useTitle'
+import { throwIfFailed } from '../../lib/errors'
 
 const ACTION: Record<string, string> = {
   'user.create': 'added', 'user.update': 'edited', 'user.permissions': 'changed permissions of',
@@ -22,13 +26,16 @@ function detailText(r: AuditRow) {
 
 export default function AdminAudit() {
   useTitle('Audit log')
-  const q = useAuditLog()
-  if (q.isLoading) return <PageLoader />
+  const [tab, setTab] = useState<'changes' | 'errors'>('changes')
+  const q = useAuditLog(tab === 'changes')
+  throwIfFailed(q.error, !!q.data)
   const rows = q.data ?? []
   return (
     <div>
-      <PageHeader title="Audit log" subtitle="Who changed what. Kept for a year; only the super admin can see it." />
-      {rows.length === 0 ? <Empty icon="📜" title="Nothing logged yet" text="Changes to people, permissions, attendance, announcements and settings show up here." /> : (
+      <PageHeader title="Audit log" subtitle="Who changed what (kept a year), and errors people ran into (kept 30 days). Only the super admin can see this.">
+        <Segment value={tab} onChange={setTab} options={[['changes', 'Changes'], ['errors', 'App errors']]} />
+      </PageHeader>
+      {tab === 'errors' ? <ClientErrors /> : q.isLoading ? <PageLoader /> : rows.length === 0 ? <Empty icon="📜" title="Nothing logged yet" text="Changes to people, permissions, attendance, announcements and settings show up here." /> : (
         <div className="card divide-y divide-white/[0.05]">
           {rows.map((r) => (
             <div key={r.id} className="flex gap-3 p-3 sm:p-4">
@@ -42,7 +49,7 @@ export default function AdminAudit() {
           ))}
         </div>
       )}
-      {q.hasNextPage && (
+      {tab === 'changes' && q.hasNextPage && (
         <button className="btn-ghost mx-auto mt-4 flex" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
           {q.isFetchingNextPage && <Spinner />} Load more
         </button>

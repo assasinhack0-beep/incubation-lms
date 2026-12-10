@@ -1,5 +1,6 @@
 import { AuthClient } from '@supabase/auth-js'
 import { PostgrestClient } from '@supabase/postgrest-js'
+import { networkFailed, setHealthProbe } from './online'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -28,10 +29,21 @@ const authFetch: typeof fetch = async (input, init) => {
   const headers = new Headers(init?.headers)
   if (!headers.has('apikey')) headers.set('apikey', apiKey)
   if (!headers.has('Authorization')) headers.set('Authorization', `Bearer ${data.session?.access_token ?? apiKey}`)
-  return fetch(input, { ...init, headers })
+  try {
+    return await fetch(input, { ...init, headers })
+  } catch (e) {
+    if ((e as Error).name !== 'AbortError') networkFailed()
+    throw e
+  }
 }
 
-const rest = new PostgrestClient(new URL('rest/v1', base).href, { fetch: authFetch })
+// While offline, this checks every few seconds whether the server answers again (no data, ~100 bytes).
+setHealthProbe(() => fetch(new URL('auth/v1/health', base).href, { headers: { apikey: apiKey }, cache: 'no-store' }).then((r) => r.ok || r.status < 500, () => false))
+
+// retry: false: postgrest-js would retry reads by itself (up to 3 times, 1-4 s apart) inside every retry
+// of TanStack Query, multiplying requests (egress) and hiding a dropped connection for seconds.
+// Retries are decided in one place instead (main.tsx: reads only, with backoff, when a retry can help).
+const rest = new PostgrestClient(new URL('rest/v1', base).href, { fetch: authFetch, retry: false })
 
 export const supabase = {
   auth,
@@ -46,12 +58,5 @@ export function storage() {
   return storageP
 }
 
-/** Turn Supabase/Postgres errors into short, human messages. */
-export function errorMessage(e: unknown): string {
-  if (!e) return 'Something went wrong.'
-  if (typeof e === 'string') return e
-  const m = (e as { message?: string }).message ?? 'Something went wrong.'
-  if (m.includes('Invalid login credentials')) return 'Wrong email or password.'
-  if (m.includes('Failed to fetch')) return 'Network problem. Check your internet and try again.'
-  return m
-}
+/** Friendly error text; see lib/errors.ts. */
+export { errorMessage } from './errors'

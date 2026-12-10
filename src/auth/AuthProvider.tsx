@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/auth-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -20,6 +21,9 @@ interface AuthCtx {
   signOut: () => Promise<void>
 }
 
+/** sessionStorage flag: the last session ended by itself (shown on the sign-in page). */
+export const SESSION_ENDED = 'session-ended'
+
 const Ctx = createContext<AuthCtx | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -29,6 +33,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(() => sessionUserId() === null)
   const [mfa, setMfa] = useState<'unknown' | 'ok' | 'needed'>('unknown')
   const qc = useQueryClient()
+  const navigate = useNavigate()
+  const manual = useRef(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -39,7 +45,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Token refreshes fire often; only react to identity changes.
       if (event === 'TOKEN_REFRESHED') return
       setSession(s)
-      if (event === 'SIGNED_OUT') { qc.clear(); clearProfile(); clearSnapshots() }
+      if (event === 'SIGNED_OUT') {
+        // Not signed out by the person (token expired or revoked): the sign-in page says so, and stays
+        // on this address so they come back to the same page after signing in.
+        if (!manual.current) sessionStorage.setItem(SESSION_ENDED, '1')
+        manual.current = false
+        qc.clear(); clearProfile(); clearSnapshots()
+      }
+      if (event === 'SIGNED_IN') sessionStorage.removeItem(SESSION_ENDED)
     })
     return () => data.subscription.unsubscribe()
   }, [qc])
@@ -75,7 +88,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOut: async () => {
       toast.dismiss()
       await forgetDevice(uid)
+      manual.current = true
       await supabase.auth.signOut()
+      navigate('/', { replace: true })
     },
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

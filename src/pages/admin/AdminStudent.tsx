@@ -20,6 +20,7 @@ import { AvatarEditor } from '../../components/AvatarEditor'
 import { ResetPasswordModal } from './users/ResetPasswordModal'
 import type { Profile } from '../../lib/types'
 import { levelTitle, useTitle } from '../../lib/useTitle'
+import { throwIfFailed } from '../../lib/errors'
 
 export default function AdminStudent() {
   const { id, slug } = useParams()
@@ -28,6 +29,8 @@ export default function AdminStudent() {
   const direct = useProfile(fromOverview ? undefined : id)
   const profile: Profile | undefined = fromOverview ?? direct.data
   const s = useStudentTrack(id, profile?.track_id)
+  throwIfFailed(direct.error, !!profile)
+  throwIfFailed(s.error)
   const [tab, setTab] = useState<'roadmap' | 'outreach' | 'attendance'>('roadmap')
   const cfg = useAppConfig()
   const today = cfg.data?.today ?? pkDay()

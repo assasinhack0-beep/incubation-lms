@@ -12,6 +12,9 @@ import { MfaChallenge } from './pages/MfaChallenge'
 import { LocationGate } from './components/LocationGate'
 import { isStaff, useCan, type Perm } from './lib/perms'
 import { pages } from './routes'
+import NotFound from './components/NotFound'
+import { ErrorScreen } from './components/ErrorBoundary'
+import { explain } from './lib/errors'
 
 // Route-level code splitting: students never download admin code and vice versa (chunks in routes.ts).
 const StudentHome = lazy(pages.StudentHome)
@@ -42,6 +45,10 @@ export default function App() {
   if (loading) return <PageLoader />
   if (!session) return <Login />
   if (mfaNeeded) return <MfaChallenge />
+  if (profileError && explain(profileError).kind !== 'missing') {
+    // Could not load the account (server busy, no access…): say so, instead of "not set up".
+    return <div className="p-6"><ErrorScreen error={profileError} onRetry={() => location.reload()} /></div>
+  }
   if (profileError || !profile) {
     return (
       <div className="grid min-h-full place-items-center p-6">
@@ -84,8 +91,11 @@ function StudentRoutes() {
         <Route path="/app/level/:slug" element={<StudentLevel />} />
         <Route path="/app/outreach" element={<StudentOutreach />} />
         <Route path="/app/settings" element={<SettingsPage />} />
+        <Route path="*" element={<NotFound home="/app" />} />
       </Route>
-      <Route path="*" element={<Navigate to="/app" replace />} />
+      {/* Home, and links meant for trainers (e.g. after someone else signed in on this device). */}
+      <Route path="/" element={<Navigate to="/app" replace />} />
+      <Route path="/admin/*" element={<Navigate to="/app" replace />} />
     </Routes>
   )
 }
@@ -131,8 +141,10 @@ function AdminRoutes() {
         <Route path="/admin/students/:id" element={<AdminStudent />} />
         <Route path="/admin/students/:id/level/:slug" element={<AdminStudent />} />
         <Route path="/admin/settings" element={<SettingsPage />} />
+        <Route path="*" element={<NotFound home="/admin" />} />
       </Route>
-      <Route path="*" element={<Navigate to="/admin" replace />} />
+      <Route path="/" element={<Navigate to="/admin" replace />} />
+      <Route path="/app/*" element={<Navigate to="/admin" replace />} />
     </Routes>
   )
 }

@@ -9,6 +9,7 @@ import { useCan, type Perm } from '../../../lib/perms'
 import type { TrackId } from '../../../content'
 import type { Batch, Profile, Role } from '../../../lib/types'
 import { Modal, Spinner } from '../../../components/ui'
+import { Err, Form, FormError } from '../../../components/Form'
 import { RoleFields } from './RoleFields'
 import { PermissionPicker } from './PermissionPicker'
 
@@ -24,9 +25,11 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
   const [active, setActive] = useState(true)
   const [perms, setPerms] = useState<Perm[]>([])
   const [batches, setBatches] = useState<Batch[]>([])
+  const [failed, setFailed] = useState('')
 
   useEffect(() => {
     if (!user) return
+    setFailed('')
     setName(user.full_name); setRole(user.role); setTrack(user.track_id ?? ''); setBatch(user.batch ?? ''); setActive(user.is_active)
     setPerms((user.permissions ?? []) as Perm[]); setBatches(user.batches ?? ['boys', 'girls'])
   }, [user])
@@ -37,6 +40,7 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
     if (!user) return
     if (role === 'student' && !track) return toast.error('Pick a field for the student.')
     if (isSuper && role === 'admin' && !batches.length) return toast.error('Pick at least one batch for the trainer.')
+    setFailed('')
     try {
       await act.mutateAsync({ fn: 'admin_update_user', args: { p_user_id: user.id, p_full_name: name, p_role: role, p_track: role === 'student' ? track : null, p_batch: role === 'student' && batch ? batch : null, p_is_active: active } })
       const old = [...(user.permissions ?? [])].sort().join()
@@ -50,14 +54,14 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
       toast.success('Saved')
       onClose()
     } catch (err) {
-      toast.error(errorMessage(err))
+      setFailed(errorMessage(err)) // what was typed stays in the form
     }
   }
 
   return (
     <Modal open={!!user} onClose={onClose} title={`Edit ${user?.full_name ?? ''}`} wide>
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <div><label className="label" htmlFor="en">Full name</label><input id="en" className="input" required value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></div>
+      <Form onSubmit={submit} className="flex flex-col gap-4">
+        <div><label className="label" htmlFor="en">Full name</label><input id="en" className="input" required value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /><Err for="en" /></div>
         <RoleFields role={role} setRole={setRole} roles={isSuper && !self ? ['student', 'admin', 'super_admin'] : [role]} track={track} setTrack={setTrack} batch={batch} setBatch={setBatch} batchOptions={myBatches}
           {...(isSuper ? { batches, setBatches } : {})} />
         {isSuper && role === 'admin' && <PermissionPicker value={perms} onChange={setPerms} />}
@@ -68,8 +72,9 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
           <input type="checkbox" className="h-4 w-4 accent-violet-500" checked={active} onChange={(e) => setActive(e.target.checked)} disabled={self} />
           Active (inactive accounts cannot use the app)
         </label>
+        <FormError text={failed} />
         <button className="btn-primary" disabled={act.isPending}>{act.isPending ? <Spinner /> : <Pencil size={16} />} Save changes</button>
-      </form>
+      </Form>
     </Modal>
   )
 }

@@ -6,11 +6,14 @@ import { useStudentTrack, useLevelCelebrations } from '../../lib/useStudentTrack
 import { LevelHeader, TaskList } from '../../components/level'
 import { PageLoader } from '../../components/ui'
 import { levelTitle, useTitle } from '../../lib/useTitle'
+import { throwIfFailed } from '../../lib/errors'
+import NotFound from '../../components/NotFound'
 
 export default function StudentLevel() {
   const { slug } = useParams()
   const me = useMe()
   const s = useStudentTrack(me.id, me.track_id)
+  throwIfFailed(s.error)
   useLevelCelebrations(me.id, s)
   useScrollToTask(!s.loading)
   const lv = s.state?.levels.find((x) => x.level.slug === slug)?.level
@@ -19,7 +22,8 @@ export default function StudentLevel() {
   if (s.loading || !s.state || !s.meta) return <PageLoader />
   const idx = s.state.levels.findIndex((l) => l.level.slug === slug)
   const l = s.state.levels[idx]
-  if (!l || !l.unlocked) return <Navigate to="/app" replace />
+  if (!l) return <NotFound home="/app" />
+  if (!l.unlocked) return <Navigate to="/app" replace />
   const prev = s.state.levels[idx - 1]
   const next = s.state.levels[idx + 1]
 

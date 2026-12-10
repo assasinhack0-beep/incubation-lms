@@ -15,10 +15,12 @@ import { PageHeader } from '../../components/Layout'
 import { Avatar, Empty, PageLoader, Spinner, TrackBadge, cx } from '../../components/ui'
 import { useBatchFilter } from '../../components/BatchFilter'
 import { useTitle } from '../../lib/useTitle'
+import { throwIfFailed } from '../../lib/errors'
 
 export default function AdminReview() {
   useTitle('Review queue')
   const q = useReviewQueue()
+  throwIfFailed(q.error, !!q.data)
   const rows = useMemo(() => q.data ?? [], [q.data])
   const { tracks, loading } = useTracks(rows.map((r) => r.profiles?.track_id))
   const { batch, node: batchFilter } = useBatchFilter()

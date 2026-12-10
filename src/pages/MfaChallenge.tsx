@@ -5,6 +5,7 @@ import { supabase, errorMessage } from '../lib/supabase'
 import { Brand } from '../components/Layout'
 import { Spinner } from '../components/ui'
 import { useTitle } from '../lib/useTitle'
+import { HumanError } from '../lib/errors'
 
 /** Second step of the login for people who turned on two-step login (authenticator app). */
 export function MfaChallenge() {
@@ -21,7 +22,7 @@ export function MfaChallenge() {
       const { data, error: le } = await supabase.auth.mfa.listFactors()
       if (le) throw le
       const factor = data.totp.find((f) => f.status === 'verified')
-      if (!factor) throw new Error('No authenticator found for this account.')
+      if (!factor) throw new HumanError('No authenticator found for this account.')
       const { error: ve } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.replace(/\s/g, '') })
       if (ve) throw ve
       await refreshMfa()

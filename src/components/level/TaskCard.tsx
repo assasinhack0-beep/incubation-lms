@@ -19,6 +19,7 @@ export function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: T
   const [editing, setEditing] = useState(false)
   const canReview = useCan().can('review')
   const [proof, setProof] = useState(row?.proof ?? '')
+  const [proofErr, setProofErr] = useState('')
   const [xpPop, setXpPop] = useState(0)
 
   const done = row?.status === 'done' || row?.status === 'approved'
@@ -43,8 +44,10 @@ export function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: T
 
   const submit = () => {
     const v = proof.trim()
-    if (!v) return toast.error(task.proof === 'link' ? 'Paste a link first.' : 'Write your answer first.')
-    if (task.proof === 'link' && !isUrl(v)) return toast.error('That does not look like a link. It should start with https://')
+    const problem = !v ? (task.proof === 'link' ? 'Paste a link first.' : 'Write your answer first.')
+      : task.proof === 'link' && !isUrl(v) ? 'That does not look like a link. It should start with https://' : ''
+    setProofErr(problem)
+    if (problem) return
     save.mutate(
       { taskId: task.id, levelId, status: 'submitted', proof: v },
       {
@@ -52,7 +55,7 @@ export function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: T
           setEditing(false)
           toast.success('Submitted! Your trainer will review it.')
         },
-        onError: (err) => toast.error(errorMessage(err)),
+        onError: (err) => setProofErr(errorMessage(err)), // the answer stays in the box
       },
     )
   }
@@ -109,7 +112,7 @@ export function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: T
 
           {showForm && (
             <ProofForm
-              task={task} proof={proof} setProof={setProof} submit={submit} pending={save.isPending}
+              task={task} proof={proof} setProof={(v) => { setProof(v); if (proofErr) setProofErr('') }} submit={submit} pending={save.isPending} error={proofErr}
               label={row?.status === 'changes_requested' ? 'Resubmit' : editing ? 'Update' : 'Submit for review'}
               onCancel={editing ? () => setEditing(false) : undefined}
             />

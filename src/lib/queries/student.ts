@@ -1,5 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
+import { explain } from '../errors'
 import { loadTrack, type TrackId } from '../../content'
 import type { OutreachLog, Profile, ProgressRow, ProgressStatus } from '../types'
 import { dayKey } from '../progress'
@@ -78,6 +79,11 @@ export function useOutreach(studentId: string | undefined, days = 60) {
 export function useSaveTask(studentId: string) {
   const qc = useQueryClient()
   return useMutation({
+    // Safe to queue: saving a tick or proof twice gives the same result. Offline, the tick shows at once
+    // and is sent when the connection is back (OfflineBanner says how many are waiting).
+    networkMode: 'online',
+    // A tick that failed on the way out (connection dropped) waits for the connection and goes again.
+    retry: (n, e) => n < 5 && explain(e).kind === 'offline',
     mutationFn: async (v: { taskId: string; levelId: string; status: ProgressStatus | null; proof?: string }) => {
       if (v.status === null) {
         const { error } = await supabase.from('task_progress').delete().eq('student_id', studentId).eq('task_id', v.taskId)

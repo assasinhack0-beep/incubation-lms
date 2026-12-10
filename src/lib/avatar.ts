@@ -1,4 +1,5 @@
 import { storage, supabase } from './supabase'
+import { HumanError } from './errors'
 
 /**
  * Profile photos. One square image per person in the private "avatars" bucket, named by user id.
@@ -32,19 +33,19 @@ export async function renderAvatar(img: HTMLImageElement, crop: Crop): Promise<B
     if (!blob || blob.type !== 'image/webp') blob = await toBlob(canvas, 'image/jpeg', q)
     if (blob && blob.size <= TARGET_BYTES) break
   }
-  if (!blob) throw new Error('Could not process this image.')
+  if (!blob) throw new HumanError('Could not process this image.')
   return blob
 }
 
 /** Read a picked file into an <img>, after checking type and size. */
 export function loadImage(file: File): Promise<HTMLImageElement> {
-  if (!file.type.startsWith('image/')) return Promise.reject(new Error('Please pick an image file.'))
-  if (file.size > MAX_INPUT_BYTES) return Promise.reject(new Error('That photo is over 2 MB. Please pick a smaller one.'))
+  if (!file.type.startsWith('image/')) return Promise.reject(new HumanError('Please pick an image file.'))
+  if (file.size > MAX_INPUT_BYTES) return Promise.reject(new HumanError('That photo is over 2 MB. Please pick a smaller one.'))
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file)
     const img = new Image()
     img.onload = () => resolve(img)
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read this image.')) }
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new HumanError('Could not read this image.')) }
     img.src = url
   })
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useOutlet } from 'react-router-dom'
+import { ErrorBoundary } from './ErrorBoundary'
 import { m } from 'motion/react'
 import { Lock, LogOut, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
@@ -105,7 +106,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
           <PromptBanner />
           {/* CSS slide only (no fade): content is visible from the first frame, so LCP is not delayed. */}
           <div key={loc.pathname} className="page-in">
-            <FrozenOutlet />
+            <ErrorBoundary><FrozenOutlet /></ErrorBoundary>
           </div>
         </main>
 
