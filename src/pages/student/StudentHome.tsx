@@ -22,7 +22,7 @@ export default function StudentHome() {
 
   const days = useMemo(() => {
     const set = new Set<string>()
-    s.rows.forEach((r) => set.add(dayKey(new Date(r.updated_at))))
+    s.rows.forEach((r) => r.source !== 'placement' && set.add(dayKey(new Date(r.updated_at)))) // placement is not activity
     outreach.data?.forEach((o) => set.add(o.day))
     return set
   }, [s.rows, outreach.data])

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Camera, FileBarChart, KeyRound, Pencil } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Camera, FileBarChart, KeyRound, MapPinned, Pencil } from 'lucide-react'
+import { PlacementModal } from '../../components/placement/PlacementModal'
 import { useAppConfig, useAttendance, useOverview, useProfile } from '../../lib/queries'
 import { addDays, attendanceStats, pctText, pkDay, schedFor } from '../../lib/attendance'
 import { MonthCalendar } from '../../components/attendance'
@@ -35,6 +36,7 @@ export default function AdminStudent() {
   const isLate = useIsLateComer()
   const [reset, setReset] = useState(false)
   const [photo, setPhoto] = useState(false)
+  const [place, setPlace] = useState(false)
 
   if (!profile && (overview.isLoading || direct.isLoading)) return <PageLoader />
   if (!profile) return <Empty icon="🔍" title="Student not found" />
@@ -121,6 +123,7 @@ export default function AdminStudent() {
         <div className="relative mt-5 flex flex-wrap gap-2">
           {can('students.edit') && <button className="btn-ghost" onClick={() => setEdit(true)}><Pencil size={15} /> Edit</button>}
           {can('passwords.reset') && <button className="btn-ghost" onClick={() => setReset(true)}><KeyRound size={15} /> Reset password</button>}
+          {can('progress.adjust') && <button className="btn-ghost" onClick={() => setPlace(true)}><MapPinned size={15} /> Set current level</button>}
           <Link className="btn-ghost" to={`/admin/reports/${profile.id}`}><FileBarChart size={15} /> Report</Link>
         </div>
       </div>
@@ -140,6 +143,7 @@ export default function AdminStudent() {
       )}
       <EditUserModal user={edit ? profile : null} onClose={() => setEdit(false)} />
       <ResetPasswordModal user={reset ? profile : null} onClose={() => setReset(false)} />
+      {place && s.track && <PlacementModal student={profile} track={s.track} state={s.state} rows={s.rows} open onClose={() => setPlace(false)} />}
       <AvatarEditor userId={profile.id} name={profile.full_name} version={profile.avatar_version} open={photo} onClose={() => setPhoto(false)} />
     </div>
   )

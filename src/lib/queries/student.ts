@@ -3,7 +3,7 @@ import { supabase } from '../supabase'
 import { loadTrack, type TrackId } from '../../content'
 import type { OutreachLog, Profile, ProgressRow, ProgressStatus } from '../types'
 import { dayKey } from '../progress'
-import { qk, PROGRESS_COLS, PROFILE_COLS } from './keys'
+import { qk, PROGRESS_COLS, PROGRESS_FULL_COLS, PROFILE_COLS } from './keys'
 
 /** Roadmap content, a profile, and a student's own progress and outreach. */
 export function useTrack(id: TrackId | null | undefined) {
@@ -41,9 +41,11 @@ export function useProgress(studentId: string | undefined) {
     enabled: !!studentId,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('task_progress').select(PROGRESS_COLS).eq('student_id', studentId!)
+      const run = (cols: string) => supabase.from('task_progress').select(cols).eq('student_id', studentId!)
+      let { data, error } = await run(PROGRESS_FULL_COLS)
+      if (error?.code === '42703') ({ data, error } = await run(PROGRESS_COLS)) // placement SQL not run yet
       if (error) throw error
-      return data as ProgressRow[]
+      return data as unknown as ProgressRow[]
     },
   })
 }

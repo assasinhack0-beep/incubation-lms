@@ -69,7 +69,7 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
         15:00 + 15:10; Girls 09:00–15:00, late after 09:20, reminders 09:00 + 09:10; both Mon–Thu, PKT. Stored per batch
         in settings (super admin / admins with settings permission, each only for their own batch), used by the server
         check, reminders, auto-absent, late badge, reports. Location stays shared.
-- [ ] 11. Set a student's current level (placement): admin moves a student to level N from the student page; levels
+- [x] 11. (migration `20261219000000_placement.sql`, tests t/place.mjs + e2e/place.mjs) Set a student's current level (placement): admin moves a student to level N from the student page; levels
         1..N-1 tasks become approved with source 'placement' (no fake review, no AI, one push "moved you to Level N"),
         XP counts. Confirm dialog with task/XP change. Moving back un-completes placement tasks above N, keeps real
         submissions unless "also reset submitted work". Optional per-task tick/untick in earlier levels. DB: new
@@ -143,3 +143,13 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   `schedules` for their batches. Client: `schedFor(cfg, batch)` in lib/attendance.ts for every per-student
   calculation; `schedulesText(cfg)` for headers. app_settings.att_start/end/late_after/days are unused now.
   Tests that change times must update `batch_schedules` and restore with scratchpad/sched_reset.sql.
+- 11: `task_progress.source` ('placement' or null), table `placements` (history, staff in scope + own student
+  read), permission `progress.adjust`. `admin_set_level(student, level, skip[], reset)` works from task_catalog
+  (client syncs it first), sets `app.placement` for the transaction: task_progress_guard lets it through only if
+  has_perm('progress.adjust') + scope again; ai_on_progress skips it. Moving back: placement marks from N up (and
+  on skipped tasks) are deleted, or put back to 'submitted' if they covered real proof; reset deletes own work
+  from N up. One push ('level' type), audit `progress.place`. Placement rows are excluded from streaks (server
+  + StudentHome), admin_overview last_activity, "stuck" and report "tasks done"; reports show the latest
+  placement (summary 📍, student report note, levels "📍 n placed", CSV). Any real review clears `source`.
+  Client preview: src/lib/placement.ts (same rules as SQL), UI components/placement/.
+  Tests: t/place.mjs restores the catalog from scratchpad/catalog.json (t/ai.mjs replaces it with fixtures).

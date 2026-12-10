@@ -10,7 +10,7 @@ import { pkDay } from '../../../lib/attendance'
 import type { Profile, StudentReport as Rep } from '../../../lib/types'
 import { Avatar, Empty, PageLoader } from '../../../components/ui'
 import { Kpi, MissingSql, ReportBar, useReportMonth } from '../../../components/reports/ReportBar'
-import { AiNotes, AttendanceBlock, LevelsTable, OutreachGrid, ReviewsList, Section } from './StudentSections'
+import { AiNotes, AttendanceBlock, LevelsTable, OutreachGrid, PlacementNote, ReviewsList, Section } from './StudentSections'
 
 /** One student's report for a month: profile, progress by level, attendance, reviews, outreach, AI notes. */
 export default function StudentReport() {
@@ -24,6 +24,7 @@ export default function StudentReport() {
   const rep = useStudentReport(id, r.from, r.to)
   const titles = useMemo(() => new Map(s.track?.levels.flatMap((l) => l.tasks.map((t) => [t.id, t.title] as const)) ?? []), [s.track])
   const title = (tid: string) => titles.get(tid) ?? tid
+  const placed = useMemo(() => new Set([...s.rows.values()].filter((x) => x.source === 'placement').map((x) => x.task_id)), [s.rows])
 
   if (!profile && (overview.isLoading || direct.isLoading)) return <PageLoader />
   if (!profile) return <Empty icon="🔍" title="Student not found" />
@@ -56,13 +57,14 @@ export default function StudentReport() {
         <div className="card p-4 text-sm text-rose-300">Could not load the report: {rep.error.message}</div>
       ) : rep.data && (
         <>
+          <PlacementNote rep={rep.data} />
           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Kpi label="Progress" value={st ? `${Math.round(st.pct * 100)}%` : '–'} sub={st && `${st.done} / ${st.total} tasks`} />
             <Kpi label="XP" value={st?.xp ?? '–'} sub={st && `${st.completedLevels} of ${st.levels.length} levels done`} />
             <Kpi label="Attendance" value={worked ? `${Math.round((a!.present / worked) * 100)}%` : '–'} sub={a && `${a.late} late · ${a.leave} leave`} />
             <Kpi label="Outreach" value={rep.data.outreach.replies} sub={`replies · ${rep.data.outreach.clients} clients`} />
           </div>
-          {st && <Section title="Progress by level" right="all-time"><LevelsTable st={st} /></Section>}
+          {st && <Section title="Progress by level" right="all-time"><LevelsTable st={st} placed={placed} /></Section>}
           <Section title="Attendance" right={r.label}><AttendanceBlock rep={rep.data} /></Section>
           <Section title="Reviews" right={r.label}><ReviewsList rep={rep.data} title={title} /></Section>
           <Section title="Outreach" right={r.label}><OutreachGrid o={rep.data.outreach} /></Section>
@@ -77,7 +79,7 @@ function studentCsv(p: Profile, month: string, xp: number, pct: number, rep: Rep
   const a = rep.attendance, o = rep.outreach
   return [
     ['Student', p.full_name], ['Email', p.email], ['Field', p.track_id ? TRACK_BY_ID[p.track_id].title : ''], ['Batch', p.batch ?? ''],
-    ['Month', month], ['Progress %', Math.round(pct * 100)], ['XP', xp],
+    ['Month', month], ['Placed at level', rep.placements?.[0] ? `${rep.placements[0].level_no} by ${rep.placements[0].by ?? 'trainer'} on ${rep.placements[0].at.slice(0, 10)}` : ''], ['Progress %', Math.round(pct * 100)], ['XP', xp],
     ['Present (incl. late)', a.present], ['Late', a.late], ['Absent', a.absent], ['Leave', a.leave],
     ['Outreach days', o.days], ['LinkedIn', o.linkedin], ['DMs', o.dms], ['Emails', o.emails], ['Follow-ups', o.followups],
     ['Proposals', o.proposals], ['Replies', o.replies], ['Calls', o.calls], ['Clients', o.clients],

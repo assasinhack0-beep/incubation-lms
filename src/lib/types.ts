@@ -30,6 +30,8 @@ export interface ProgressRow {
   feedback: string | null
   reviewed_at: string | null
   updated_at: string
+  /** 'placement' when a trainer set the student's level; not earned in the app. */
+  source?: 'placement' | null
 }
 
 export interface OutreachLog {
@@ -205,6 +207,8 @@ export interface ReportSummaryRow {
   outreach_days: number
   ai_approve: number
   ai_changes: number
+  /** Level of the latest placement, if a trainer ever set this student's level. */
+  placed_level?: number | null
 }
 
 export interface StudentReport {
@@ -213,5 +217,6 @@ export interface StudentReport {
   leaves: { day_from: string; day_to: string; reason: string; status: LeaveStatus; note: string | null }[]
   reviews: { task_id: string; status: ProgressStatus; feedback: string | null; reviewed_at: string; by: string | null }[]
   outreach: { days: number; linkedin: number; dms: number; emails: number; followups: number; proposals: number; replies: number; calls: number; clients: number }
+  placements?: { level_no: number; level_title: string | null; from_level: number | null; by: string | null; at: string; added: number; removed: number }[]
   ai: { task_id: string; decision: 'approve' | 'changes'; confidence: number | null; feedback: string | null; reasoning: string | null; flags: string[]; applied: 'auto' | 'trainer' | 'overridden' | null; at: string }[]
 }

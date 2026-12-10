@@ -84,6 +84,10 @@ export function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: T
             </div>
           )}
 
+          {row?.source === 'placement' && (
+            <p className="mt-3 text-xs text-sky-200/80">📍 Marked complete when your trainer set your level.</p>
+          )}
+
           {row?.feedback && (
             <div className={cx('mt-3 rounded-xl border p-3 text-sm', row.status === 'changes_requested' ? 'border-rose-400/30 bg-rose-500/10 text-rose-100' : 'border-emerald-400/20 bg-emerald-400/5 text-emerald-100')}>
               <div className="mb-1 text-[11px] font-bold tracking-wide uppercase opacity-80">{row.feedback.startsWith('🤖') ? '🤖 AI reviewer feedback' : 'Trainer feedback'}</div>

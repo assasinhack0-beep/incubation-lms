@@ -19,7 +19,7 @@ export function Section({ title, children, right }: { title: string; children: R
 const muted = 'print-muted text-sm text-ink-400'
 const date = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Karachi' })
 
-export function LevelsTable({ st }: { st: TrackState }) {
+export function LevelsTable({ st, placed }: { st: TrackState; placed: Set<string> }) {
   return (
     <table className="w-full text-sm">
       <thead className="print-muted text-left text-[11px] text-ink-400 uppercase">
@@ -33,6 +33,7 @@ export function LevelsTable({ st }: { st: TrackState }) {
             <td className="py-1.5 pr-2 text-right tabular-nums">{l.xp}</td>
             <td className="py-1.5 whitespace-nowrap">
               {l.complete ? '✅ Complete' : l.current ? '▶ Current' : l.unlocked ? 'Open' : '🔒 Locked'}
+              {l.tasks.some((t) => placed.has(t.id)) && ` · 📍 ${l.tasks.filter((t) => placed.has(t.id)).length} placed`}
               {l.pending > 0 && ` · ${l.pending} in review`}{l.changes > 0 && ` · ${l.changes} to fix`}
             </td>
           </tr>
@@ -131,5 +132,16 @@ export function AiNotes({ rep, title }: { rep: StudentReport; title: (id: string
         </li>
       ))}
     </ul>
+  )
+}
+
+export function PlacementNote({ rep }: { rep: StudentReport }) {
+  const p = rep.placements?.[0]
+  if (!p) return null
+  return (
+    <div className="card mb-4 border-sky-400/20 bg-sky-400/5 p-3 text-sm text-sky-100" data-testid="placement-note">
+      📍 Placed at <b>Level {p.level_no}</b>{p.level_title && ` (${p.level_title})`} by {p.by ?? 'a trainer'} on {date(p.at)} {new Date(p.at).getFullYear()}.
+      <span className="print-muted text-sky-200/70"> Tasks marked by placement were not earned in the app.{rep.placements!.length > 1 && ` ${rep.placements!.length - 1} earlier change${rep.placements!.length > 2 ? 's' : ''}.`}</span>
+    </div>
   )
 }

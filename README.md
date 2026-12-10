@@ -160,6 +160,11 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    It starts Boys at 3:00–9:00 PM (late after 3:20, reminders 3:00 and 3:10) and Girls at 9:00 AM–3:00 PM (late
    after 9:20, reminders 9:00 and 9:10), Mon–Thu. Change them in **Settings → Class times per batch**; each trainer
    with the settings permission sees only their own batch.
+17. **Set a student's level (placement):** run
+   [`supabase/migrations/20261219000000_placement.sql`](supabase/migrations/20261219000000_placement.sql).
+   On a student's page, **Set current level** moves them to any level; earlier levels count as done (marked as a
+   placement in reports). The super admin can always do it; give trainers the new **Set a student's current level**
+   permission under People.
 
 ### 2. Frontend (Netlify)
 1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.

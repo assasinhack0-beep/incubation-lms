@@ -20,6 +20,7 @@ export const PERMISSIONS = [
   ['attendance', 'Manage attendance (mark, override)'],
   ['announcements', 'Send announcements'],
   ['settings', 'App settings (attendance location, push setup)'],
+  ['progress.adjust', 'Set a student’s current level (placement)'],
 ] as const
 
 export type Perm = (typeof PERMISSIONS)[number][0]

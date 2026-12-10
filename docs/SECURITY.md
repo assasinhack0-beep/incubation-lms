@@ -16,6 +16,8 @@ What the code and migrations already enforce, and the few switches that live in 
 - **Two-step login (TOTP).** Trainers can turn it on in **Settings → Two-step login**. Once on, a session that
   only entered the password has **no trainer rights** in the database (`_aal_ok()`), not just in the app.
 - **Photos:** private bucket, 100 KB max, WebP/JPEG only, people write only their own file.
+- **Placement** (Set current level) needs its own permission, stays inside the trainer's batch, is checked again
+  inside the progress guard, writes no reviewer, sends no AI review and is audited.
 - **Audit log** of every trainer action, readable by the super admin only.
 - **AI review:** the Groq key lives only in Edge Function secrets. Student answers are sent as quoted data;
   instructions inside them are ignored and flagged, the model must answer in strict JSON, and anything unsure

@@ -33,7 +33,7 @@ export function SummaryTable({ lines, m }: { lines: SummaryLine[]; m: string }) 
                 </Link>
               </td>
               <td className="p-2.5"><TrackBadge id={p.track_id} /></td>
-              <td className="p-2.5 whitespace-nowrap">{st ? `${st.levels[st.currentIndex].level.number} / ${st.levels.length}` : '–'}</td>
+              <td className="p-2.5 whitespace-nowrap">{st ? `${st.levels[st.currentIndex].level.number} / ${st.levels.length}` : '–'}{r?.placed_level != null && <span title={`Placed at Level ${r.placed_level} by a trainer`}> 📍</span>}</td>
               <td className="p-2.5 text-right tabular-nums">{st ? `${Math.round(st.pct * 100)}%` : '–'}</td>
               <td className="p-2.5 text-right tabular-nums">{st?.xp ?? '–'}</td>
               <td className="p-2.5 text-right tabular-nums">{r?.tasks_done ?? '–'}</td>
