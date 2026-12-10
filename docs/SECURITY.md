@@ -31,6 +31,12 @@ What the code and migrations already enforce, and the few switches that live in 
 Content-Security-Policy (scripts only from the site, data only to `*.supabase.co`, no framing), HSTS,
 `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` (location for this site
 only; camera, microphone, payment off), `Cross-Origin-Opener-Policy`.
+The only inline scripts are two small ones in `index.html` (theme/no-flash + signed-in hint, and the
+student "last screen" painter); each is allowed by its exact sha256 hash, never `'unsafe-inline'`. The build
+(`scripts/check-csp.mjs`) fails if a hash in vercel.json/netlify.toml no longer matches, so vercel.json must
+deploy together with the code. The sign-in page is prerendered at build time (no user data in it). The
+"last screen" snapshot is stored only in the browser's localStorage, keyed by user id, at most 7 days old,
+and cleared on sign-out.
 
 ## Dashboard switches (Ameen sets these once)
 Supabase dashboard → your project:
