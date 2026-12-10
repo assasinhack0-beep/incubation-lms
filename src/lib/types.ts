@@ -115,6 +115,7 @@ export interface AppSettings {
   vapid_public_key: string | null
   push_subject: string | null
   /** AI review (Groq); missing until the AI migration runs. */
+  push_url?: string | null
   watch_enabled?: boolean
   watch_time?: string
   watch_idle_days?: number

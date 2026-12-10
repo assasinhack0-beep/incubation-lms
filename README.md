@@ -172,6 +172,10 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    **Student watch** card on the dashboard: students who are slipping and why (no activity, absent days in a row, late,
    work sent back, outreach dropping). With AI review on, Groq adds a short summary and a next step per student; it gets
    numbers only, never names. Time and thresholds: **Settings → Student watch**.
+19. **Project address (region-ready):** run
+   [`supabase/migrations/20261221000000_region_ready.sql`](supabase/migrations/20261221000000_region_ready.sql).
+   Nothing project-specific is hard-coded any more. On a new project, Settings shows **"Use this project"** once to
+   connect pushes, reminders and AI. Moving region: [`docs/MIGRATE_REGION.md`](docs/MIGRATE_REGION.md).
 
 ### 2. Frontend (Netlify)
 1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.

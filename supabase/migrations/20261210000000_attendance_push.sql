@@ -39,8 +39,8 @@ create table if not exists public.app_settings (
   att_since        date,             -- first day attendance counts
   vapid_public_key text check (char_length(vapid_public_key) <= 200),
   push_subject     text check (char_length(push_subject) <= 200),
-  -- The push Edge Function's address. Change only if you rename the function.
-  push_url         text not null default 'https://vfjzygwfhyqtwcneifhu.supabase.co/functions/v1/push',
+  -- The push Edge Function's address (other functions are derived from it). Project-specific, so not hard-coded.
+  push_url         text,             -- set from the app: Settings → "Use this project" (see docs/MIGRATE_REGION.md)
   updated_at       timestamptz not null default now(),
   check (att_start is null or att_end is null or att_start < att_end)
 );

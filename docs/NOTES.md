@@ -95,7 +95,15 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   in SQL), AI off/failed 3× → plain summary. Push type `watch` (can be switched off). Hourly "when it matters":
   absent run ≥ threshold or idle ≥ 2× threshold → immediate push to staff in scope, once a week per student+reason
   (`watch_alerts`). Dashboard `WatchCard` via `my_watch()`; "Check now" = `watch_refresh()` (6/h, no push).
-- [ ] 10. Region move prep (Tokyo → Mumbai): nothing project-specific hard-coded; docs/MIGRATE_REGION.md.
+- [x] 10. Region move prep (migration `20261221000000_region_ready.sql`, test t/region.mjs). push_url had a Tokyo
+  default in the init migration → now nullable, no default (init edited too, for fresh projects). `set_project_url`
+  (settings perm, MFA, only https://<20 chars>.supabase.co, audited) + Settings card "Use this project" shown when
+  push_url ≠ VITE_SUPABASE_URL (hidden for local dev URLs). .env.example generic. docs/MIGRATE_REGION.md:
+  migrations → functions/secrets → freeze cron → pg_dump auth.users/identities/mfa_factors + public (minus
+  rate_limits/schedule_log/notification_queue) → truncate app_settings+batch_schedules → psql single transaction with
+  session_replication_role=replica → Netlify env → auth dashboard → "Use this project". Rehearsed locally with
+  `supabase db reset`: counts equal, old passwords work, rls/watch/place/e2e suites pass on the restored data.
+  Photos are not moved (avatar_version reset).
 
 ### Notes per item
 - 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);
