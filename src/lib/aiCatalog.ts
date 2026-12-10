@@ -9,7 +9,7 @@ export async function buildCatalog() {
   const tracks = await Promise.all(TRACKS.map((t) => loadTrack(t.id)))
   const rows = tracks.flatMap((t) => t.levels.flatMap((l) => l.tasks.filter((x) => !x.retired).map((x) => ({
     task_id: x.id, track_id: t.id, level_id: l.id, level_no: l.number, level_slug: l.slug, level_title: l.title,
-    title: x.title, description: x.description, proof: x.proof, hint: x.hint ?? null,
+    title: x.title, description: x.description, proof: x.proof, hint: x.hint ?? null, xp: x.xp,
   }))))
   const bytes = new TextEncoder().encode(JSON.stringify(rows))
   const digest = await crypto.subtle.digest('SHA-256', bytes)

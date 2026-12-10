@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
-import { ClipboardCheck, LayoutDashboard, Map, Megaphone, Settings, Users, BookOpen, MapPin, Bell, ScrollText, FileBarChart } from 'lucide-react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Award, ClipboardCheck, LayoutDashboard, Map, Megaphone, Settings, Users, BookOpen, MapPin, Bell, ScrollText, FileBarChart } from 'lucide-react'
 import { useAuth } from './auth/AuthProvider'
 import { configMissing } from './lib/supabase'
 import { Layout, type NavItem } from './components/Layout'
@@ -31,9 +31,16 @@ const AdminAnnouncements = lazy(pages.AdminAnnouncements)
 const AdminAudit = lazy(pages.AdminAudit)
 const AdminReports = lazy(pages.AdminReports)
 const StudentReport = lazy(pages.StudentReport)
+const StudentCertificate = lazy(pages.StudentCertificate)
+const AdminCertificates = lazy(pages.AdminCertificates)
+const Verify = lazy(pages.Verify)
 
 export default function App() {
   const { session, profile, loading, profileError, signOut, mfaNeeded } = useAuth()
+  const { pathname } = useLocation()
+
+  // Public certificate check: works signed out, for anyone who scans the QR code.
+  if (pathname.startsWith('/verify/')) return <Suspense fallback={<PageLoader />}><Verify /></Suspense>
 
   if (configMissing) {
     return (
@@ -79,9 +86,11 @@ function StudentRoutes() {
   const { profile } = useAuth()
   const s = useStudentTrack(profile!.id, profile!.track_id)
   const outreachUnlocked = !!s.state?.levels.find((l) => l.level.kind === 'outreach')?.unlocked
+  const finished = !!s.state?.levels.length && s.state.levels.every((l) => l.complete)
   const nav: NavItem[] = [
     { to: '/app', label: 'Roadmap', icon: Map, end: true },
     { to: '/app/outreach', label: 'Outreach', icon: Megaphone, locked: !outreachUnlocked },
+    { to: '/app/certificate', label: 'Certificate', short: 'Certificate', icon: Award, locked: !finished },
     { to: '/app/settings', label: 'Settings', icon: Settings },
   ]
   return (
@@ -90,6 +99,7 @@ function StudentRoutes() {
         <Route path="/app" element={<StudentHome />} />
         <Route path="/app/level/:slug" element={<StudentLevel />} />
         <Route path="/app/outreach" element={<StudentOutreach />} />
+        <Route path="/app/certificate" element={<StudentCertificate />} />
         <Route path="/app/settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFound home="/app" />} />
       </Route>
@@ -109,7 +119,7 @@ function AdminRoutes() {
   const leaves = useLeaveRequests('staff', can('attendance'))
   const leavesWaiting = (leaves.data ?? []).filter((r) => r.status === 'pending').length
   const people = isSuper || PEOPLE_PERMS.some(can)
-  const allow = { review: can('review'), attendance: can('attendance'), announcements: can('announcements'), people, audit: isSuper }
+  const allow = { review: can('review'), attendance: can('attendance'), announcements: can('announcements'), people, audit: isSuper, certificates: can('certificates') }
   const nav: NavItem[] = useMemo(
     () =>
       [
@@ -119,11 +129,12 @@ function AdminRoutes() {
         allow.people && { to: '/admin/users', label: 'People', icon: Users },
         allow.announcements && { to: '/admin/announcements', label: 'Announcements', short: 'Announce', icon: Bell },
         { to: '/admin/reports', label: 'Reports', icon: FileBarChart, desktopOnly: true },
+        allow.certificates && { to: '/admin/certificates', label: 'Certificates', icon: Award, desktopOnly: true },
         { to: '/admin/roadmaps', label: 'Roadmaps', icon: BookOpen, desktopOnly: true },
         allow.audit && { to: '/admin/audit', label: 'Audit log', icon: ScrollText, desktopOnly: true },
         { to: '/admin/settings', label: 'Settings', icon: Settings },
       ].filter(Boolean) as NavItem[],
-    [queue.data?.length, leavesWaiting, allow.review, allow.attendance, allow.people, allow.announcements, allow.audit],
+    [queue.data?.length, leavesWaiting, allow.review, allow.attendance, allow.people, allow.announcements, allow.audit, allow.certificates],
   )
   const only = (ok: boolean, el: React.ReactNode) => (ok ? el : <Navigate to="/admin" replace />)
   return (
@@ -137,6 +148,7 @@ function AdminRoutes() {
         <Route path="/admin/announcements" element={only(allow.announcements, <AdminAnnouncements />)} />
         <Route path="/admin/audit" element={only(allow.audit, <AdminAudit />)} />
         <Route path="/admin/reports" element={<AdminReports />} />
+        <Route path="/admin/certificates" element={only(allow.certificates, <AdminCertificates />)} />
         <Route path="/admin/reports/:id" element={<StudentReport />} />
         <Route path="/admin/students/:id" element={<AdminStudent />} />
         <Route path="/admin/students/:id/level/:slug" element={<AdminStudent />} />

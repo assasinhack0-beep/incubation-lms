@@ -21,6 +21,7 @@ export const PERMISSIONS = [
   ['announcements', 'Send announcements'],
   ['settings', 'App settings (attendance location, push setup)'],
   ['progress.adjust', 'Set a student’s current level (placement)'],
+  ['certificates', 'Certificates (issue, re-issue, revoke)'],
 ] as const
 
 export type Perm = (typeof PERMISSIONS)[number][0]

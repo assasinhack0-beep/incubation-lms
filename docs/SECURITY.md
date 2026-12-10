@@ -33,6 +33,15 @@ What the code and migrations already enforce, and the few switches that live in 
   instructions inside them are ignored and flagged, the model must answer in strict JSON, and anything unsure
   (low confidence, a site it cannot open, a possible injection) goes to a trainer instead of being decided.
   Only the service role can claim or finish AI jobs; every AI decision is in the audit log with its reasoning.
+- **Certificates (item 17):** `certificates` is read-only for the student themself and staff in their batch scope;
+  written only by `claim_certificate` (student, own, only when finished and automatic issue is on, never after a
+  revoke), the completion trigger, and `issue_certificate` / `reissue_certificate` / `revoke_certificate`
+  (`certificates` permission + batch scope, completion checked against the synced task list, rate-limited, audited).
+  The public check `verify_certificate` (also signed out) returns only name, field, organisation, dates and
+  Valid / Revoked; IDs are 50-bit random; it is limited to 30 checks a minute per network address (stored as a
+  hash for a day) and 600 a minute overall. Logo and signature images live in the private `cert-assets` bucket
+  (signed-in read, PNG only, 150 KB max, super admin upload, never overwritten); certificate settings are super
+  admin only.
 
 ## Enforced by the host (vercel.json; netlify.toml has the same rules)
 Content-Security-Policy (scripts only from the site, data only to `*.supabase.co`, no framing), HSTS,

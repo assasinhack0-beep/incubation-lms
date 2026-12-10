@@ -191,6 +191,15 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    [`supabase/migrations/20261224000000_plain_text.sql`](supabase/migrations/20261224000000_plain_text.sql).
    Push notification titles and the Student watch summary come without emoji. Without it the app still hides
    them on screen, but phone notifications keep the old emoji.
+23. **Certificates:** run
+   [`supabase/migrations/20261225000000_certificates.sql`](supabase/migrations/20261225000000_certificates.sql).
+   Then, as super admin, **Settings → Certificates**: organisation name, logo, the head signatory and the Boys and
+   Girls trainers (name, title, optional signature image). A student who finishes every level gets a certificate
+   straight away (turn off "Issue automatically" to issue them yourself) and a notification; the **Certificate**
+   page shows a locked preview with progress until then. Trainers need the new **Certificates** permission to see
+   **Certificates** (ready to issue, issued, in progress), issue, re-issue after a name fix, or revoke with a
+   reason. Downloads: PDF (A4, real text) and PNG, plus **Add to LinkedIn**. Anyone can check a certificate at
+   `/verify/<ID>` (the QR code on it opens that page).
 
 ### 2. Frontend (Vercel)
 Live: **https://incubation-lms.vercel.app** (auto-deploys `main`).

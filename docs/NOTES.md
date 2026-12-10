@@ -152,6 +152,21 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   informational; a cheap optional "Leaving now" check-out (one nullable `left_at` on attendance + one RPC + one
   button) is possible later if Ameen wants it.
   Leave time informational (optional "Leaving now" check-out only if cheap and clean).
+- [x] 17. (migration `20261225000000_certificates.sql`, test e2e/cert.mjs) Certificates: student page (locked preview
+  with progress until every level is complete; placement counts), auto-issue on the last tick (setting), staff page
+  (ready / issued / in progress; issue with optional start date, re-issue keeps the ID and refreshes name and
+  signatories, revoke with reason), new `certificates` permission with batch scope, settings card (super admin: org
+  name + line, logo, head signatory and Boys / Girls trainer with title and optional signature image in Storage),
+  public `/verify/<id>` (name, field, dates, Valid / Revoked; rate-limited), push on issue / update / revoke, audit.
+  Done: drawn client-side through one layout (`src/certificate/layout.ts`) into a PDF (pdf-lib + fontkit: vector
+  Ajrak border, real text, embedded subset Fraunces / Geist from @fontsource WOFF) and a canvas PNG (2105 px), A4
+  landscape, ivory with indigo + madder. QR = verify URL (qrcode-generator, drawn as vector). Printed fields are
+  frozen in the row (`stats`, `signers`, `org`); signature / logo files are versioned and never overwritten, so an
+  old certificate keeps its signature. Completion is checked on the server against `task_catalog` (now with `xp`).
+  Lazy: preview/PNG chunk 11 KB gzip; the PDF engine (505 KB gzip) loads only on "PDF". Initial JS 175.2 → 176.4 KB
+  brotli (nav item, `/verify` route). LinkedIn: `linkedin.com/profile/add?startTask=CERTIFICATION_NAME&…` with
+  name, organisation, issue month, certId and certUrl. Names print in Latin letters (accents folded); Urdu script
+  would need an extra font.
 
 ### Notes per item
 - 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);

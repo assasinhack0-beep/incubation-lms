@@ -4,6 +4,7 @@ export const pages = {
   StudentHome: () => import('./pages/student/StudentHome'),
   StudentLevel: () => import('./pages/student/StudentLevel'),
   StudentOutreach: () => import('./pages/student/StudentOutreach'),
+  StudentCertificate: () => import('./pages/student/StudentCertificate'),
   Settings: () => import('./pages/student/StudentSettings'),
   AdminOverview: () => import('./pages/admin/AdminOverview'),
   AdminStudent: () => import('./pages/admin/AdminStudent'),
@@ -15,15 +16,18 @@ export const pages = {
   AdminAudit: () => import('./pages/admin/AdminAudit'),
   AdminReports: () => import('./pages/admin/reports/AdminReports'),
   StudentReport: () => import('./pages/admin/reports/StudentReport'),
+  AdminCertificates: () => import('./pages/admin/certificates/AdminCertificates'),
+  Verify: () => import('./pages/Verify'),
 }
 type Page = keyof typeof pages
 
 const RULES: [RegExp, Page][] = [
-  [/^\/app\/?$/, 'StudentHome'], [/^\/app\/level\//, 'StudentLevel'], [/^\/app\/outreach/, 'StudentOutreach'],
+  [/^\/app\/?$/, 'StudentHome'], [/^\/app\/level\//, 'StudentLevel'], [/^\/app\/outreach/, 'StudentOutreach'], [/^\/app\/certificate/, 'StudentCertificate'],
   [/^\/(app|admin)\/settings/, 'Settings'], [/^\/admin\/?$/, 'AdminOverview'], [/^\/admin\/students\//, 'AdminStudent'],
   [/^\/admin\/review/, 'AdminReview'], [/^\/admin\/users/, 'AdminUsers'], [/^\/admin\/roadmaps/, 'AdminRoadmaps'],
   [/^\/admin\/attendance/, 'AdminAttendance'], [/^\/admin\/announcements/, 'AdminAnnouncements'], [/^\/admin\/audit/, 'AdminAudit'],
   [/^\/admin\/reports\/.+/, 'StudentReport'], [/^\/admin\/reports/, 'AdminReports'],
+  [/^\/admin\/certificates/, 'AdminCertificates'], [/^\/verify\//, 'Verify'],
 ]
 
 const started = new Set<Page>()

@@ -254,3 +254,65 @@ export interface StudentTiming {
   updated_at: string
   days: TimingDay[]
 }
+
+/** Item 17: certificate of completion. Printed fields are frozen at issue (re-issue refreshes them). */
+export interface CertSigner { name: string | null; title: string; sig: number | null; slot?: 'director' | 'boys' | 'girls' }
+export interface Certificate {
+  id: string
+  student_id: string | null
+  full_name: string
+  track_id: string
+  track_title: string
+  started_on: string
+  completed_on: string
+  stats: { levels: number; tasks: number; xp: number; projects: number }
+  signers: { director: CertSigner | null; trainer: CertSigner | null }
+  org: { name: string; line: string | null; logo: number | null }
+  issued_at: string
+  issued_by_name: string | null
+  version: number
+  reissued_at: string | null
+  revoked_at: string | null
+  revoke_reason: string | null
+}
+export interface CertListRow {
+  id: string
+  full_name: string
+  batch: Batch | null
+  track_id: string
+  is_active: boolean
+  avatar_version: number | null
+  total: number
+  done: number
+  levels: number
+  levels_done: number
+  cert_id: string | null
+  issued_at: string | null
+}
+export interface CertSettings {
+  org_name: string
+  org_line: string | null
+  logo_v: number | null
+  director_name: string | null
+  director_title: string
+  director_sig: number | null
+  boys_name: string | null
+  boys_title: string
+  boys_sig: number | null
+  girls_name: string | null
+  girls_title: string
+  girls_sig: number | null
+  auto_issue: boolean
+  updated_at?: string
+}
+export interface CertCheck {
+  status: 'valid' | 'revoked' | 'not_found'
+  id?: string
+  name?: string
+  track?: string
+  org?: string
+  started_on?: string
+  completed_on?: string
+  issued_on?: string
+  revoked_on?: string | null
+}
