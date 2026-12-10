@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { AlarmClock, CalendarDays, ChevronLeft, ChevronRight, MapPin, Pencil } from 'lucide-react'
-import { CELL_STYLE, addDays, cellKind, dayLabel } from '../../../lib/attendance'
+import { CELL_STYLE, addDays, cellKind, dayLabel, isoDow, schedFor } from '../../../lib/attendance'
 import type { OverviewRow } from '../../../lib/types'
 import { TRACK_BY_ID } from '../../../content'
 import { Avatar, Empty, StatCard, TrackBadge, cx } from '../../../components/ui'
@@ -13,7 +13,7 @@ import { LateBadge } from '../../../components/LateBadge'
 export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, loading }: ViewProps & { day: string; setDay: (d: string) => void; onEdit: (s: OverviewRow) => void; loading: boolean }) {
   const list = students.map((s) => {
     const rec = byStudent.get(s.id)?.get(day)
-    return { s, rec, kind: cellKind(day, rec, cfg, joinedDay(s)) }
+    return { s, rec, kind: cellKind(day, rec, schedFor(cfg, s.batch), joinedDay(s)) }
   })
   const count = (k: string[]) => list.filter((x) => k.includes(x.kind)).length
   const present = count(['present', 'late'])
@@ -35,7 +35,7 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
         <StatCard label="Leave" value={count(['leave'])} icon={<CalendarDays size={14} />} accent="#0ea5e9" delay={0.1} />
         <StatCard label="Late" value={count(['late'])} icon={<AlarmClock size={14} />} accent="#fb923c" delay={0.15} />
       </div>
-      {!cfg.att_days.includes(((new Date(`${day}T00:00:00Z`).getUTCDay() || 7))) && <p className="mt-3 text-sm text-ink-400">No class is scheduled on this day.</p>}
+      {!students.some((s) => schedFor(cfg, s.batch).att_days.includes(isoDow(day))) && <p className="mt-3 text-sm text-ink-400">No class is scheduled on this day.</p>}
 
       {loading ? (
         <div className="mt-5 grid gap-2">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-16" />)}</div>

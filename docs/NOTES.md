@@ -65,6 +65,16 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
         (written = auto when confident, link = assist); GitHub README via public API; prompt-injection guard,
         strict JSON, confidence threshold → assist; log decisions to audit; queue for rate limits.
 - [x] 7. Reports (migration `20261217000000_reports.sql`, tests t/report.mjs + e2e/report.mjs): per-student + all-students summary (batch/field/month filters), print / PDF / CSV, batch-scoped.
+- [x] 1b. (migration `20261218000000_batch_schedules.sql`, tests t/sched.mjs + e2e/sched.mjs) CHANGE to item 1 (from Ameen, 2026-12-10): timings PER BATCH. Boys 15:00–21:00, late after 15:20, reminders
+        15:00 + 15:10; Girls 09:00–15:00, late after 09:20, reminders 09:00 + 09:10; both Mon–Thu, PKT. Stored per batch
+        in settings (super admin / admins with settings permission, each only for their own batch), used by the server
+        check, reminders, auto-absent, late badge, reports. Location stays shared.
+- [ ] 11. Set a student's current level (placement): admin moves a student to level N from the student page; levels
+        1..N-1 tasks become approved with source 'placement' (no fake review, no AI, one push "moved you to Level N"),
+        XP counts. Confirm dialog with task/XP change. Moving back un-completes placement tasks above N, keeps real
+        submissions unless "also reset submitted work". Optional per-task tick/untick in earlier levels. DB: new
+        permission 'progress.adjust' (super always), batch scope, audit log, reports show "placed at Level N by X on
+        date". Streaks + attendance unaffected.
 - [ ] 8. Roadmap redesign (student + admin), research LMS patterns; before/after screenshots.
 - [ ] 9. AI student watch: daily Groq summary per admin of slipping students with reasons; push + dashboard card.
 - [ ] 10. Region move prep (Tokyo → Mumbai): nothing project-specific hard-coded; docs/MIGRATE_REGION.md.
@@ -124,3 +134,12 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   UI: /admin/reports (?m=YYYY-MM), /admin/reports/:id, "Report" button on the student page. PDF = Print → Save as
   PDF (print CSS in index.css: `.report` goes black-on-white, `.no-print` and the app chrome hide; summary prints
   landscape). CSV via src/lib/csv.ts (BOM, formula-injection guard), also used by the attendance month export.
+- 1b: table `batch_schedules` (boys/girls rows: att_days, att_start, att_end, att_late_after, remind_1, remind_2).
+  RLS: read for signed-in; update only `has_perm('settings')` and batch in `_my_batches()` (column grants). Audit
+  `settings.schedule`. Used by mark_attendance, run_schedules (reminders `attendance:<batch>` /
+  `attendance2:<batch>` slots in [remind, remind+10 min); auto-absent `close:<batch>`; summary `summary:<batch>`
+  at end+15 min, titled "Boys today: …"), decide_leave, `_att_stats`. Students without a batch: no window, no
+  reminders, no auto-absent. app_config: students get their batch at the top level (+ `schedules`); staff get
+  `schedules` for their batches. Client: `schedFor(cfg, batch)` in lib/attendance.ts for every per-student
+  calculation; `schedulesText(cfg)` for headers. app_settings.att_start/end/late_after/days are unused now.
+  Tests that change times must update `batch_schedules` and restore with scratchpad/sched_reset.sql.

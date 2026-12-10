@@ -8,7 +8,7 @@ const ACTION: Record<string, string> = {
   'user.create': 'added', 'user.update': 'edited', 'user.permissions': 'changed permissions of',
   'user.password_reset': 'reset the password of', 'user.delete': 'deleted',
   'attendance.set': 'set attendance for', 'announcement.send': 'sent an announcement',
-  'announcement.delete': 'deleted an announcement', 'settings.update': 'changed app settings',
+  'announcement.delete': 'deleted an announcement', 'settings.update': 'changed app settings', 'settings.schedule': 'changed class times',
 }
 
 function detailText(r: AuditRow) {

@@ -87,6 +87,17 @@ export interface AppConfig {
   att_since: string | null
   vapid_public_key: string | null
   today: string
+  /** Per-batch times (since the batch-schedules SQL). Students get only their own; trainers the batches they look after. */
+  schedules?: Partial<Record<Batch, BatchSchedule>>
+}
+
+export interface BatchSchedule {
+  att_days: number[]
+  att_start: string | null
+  att_end: string | null
+  att_late_after: string | null
+  remind_1: string | null
+  remind_2: string | null
 }
 
 export interface AppSettings {

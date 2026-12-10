@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { downloadCsv } from '../../../lib/csv'
-import { CELL_STYLE, attendanceStats, cellKind, dayLabel, daysBetween, monthEnd, monthLabel, monthStart, pctText, shiftMonth } from '../../../lib/attendance'
+import { CELL_STYLE, schedFor, attendanceStats, cellKind, dayLabel, daysBetween, monthEnd, monthLabel, monthStart, pctText, shiftMonth } from '../../../lib/attendance'
 import type { AttendanceRow, OverviewRow } from '../../../lib/types'
 import { TRACK_BY_ID } from '../../../content'
 import { Empty, cx } from '../../../components/ui'
@@ -15,14 +15,15 @@ export function MonthView({ month, setMonth, today, students, byStudent, cfg, on
   const rows = students.map((s) => {
     const recs = byStudent.get(s.id) ?? new Map<string, AttendanceRow>()
     const joined = joinedDay(s)
-    return { s, recs, joined, stats: attendanceStats([...recs.values()], month, end, cfg, joined) }
+    const sc = schedFor(cfg, s.batch)
+    return { s, recs, joined, sc, stats: attendanceStats([...recs.values()], month, end, sc, joined) }
   })
 
   const exportCsv = () => {
     const head = ['Name', 'Email', 'Batch', 'Field', ...days.map((d) => d.slice(8)), 'Present (incl. late)', 'Late', 'Absent', 'Leave', 'Attendance %']
-    const lines = rows.map(({ s, recs, joined, stats }) => [
+    const lines = rows.map(({ s, recs, joined, sc, stats }) => [
       s.full_name, s.email, s.batch ?? '', s.track_id ? TRACK_BY_ID[s.track_id].title : '',
-      ...days.map((d) => CELL_STYLE[cellKind(d, recs.get(d), cfg, joined)].short),
+      ...days.map((d) => CELL_STYLE[cellKind(d, recs.get(d), sc, joined)].short),
       stats.present, stats.late, stats.absent, stats.leave, stats.pct == null ? '' : Math.round(stats.pct * 100),
     ])
     downloadCsv(`attendance-${month.slice(0, 7)}.csv`, [head, ...lines])
@@ -49,14 +50,14 @@ export function MonthView({ month, setMonth, today, students, byStudent, cfg, on
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ s, recs, joined, stats }) => (
+              {rows.map(({ s, recs, joined, sc, stats }) => (
                 <tr key={s.id}>
                   <td className="sticky left-0 z-10 max-w-40 truncate bg-ink-800 pr-2 font-semibold">
                     <Link to={`/admin/students/${s.id}`} className="hover:underline">{s.full_name}</Link>
                   </td>
                   {days.map((d) => {
                     const rec = recs.get(d)
-                    const k = cellKind(d, rec, cfg, joined)
+                    const k = cellKind(d, rec, sc, joined)
                     return (
                       <td key={d} className="p-0">
                         <button

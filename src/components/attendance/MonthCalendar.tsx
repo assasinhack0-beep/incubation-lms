@@ -2,20 +2,22 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useAppConfig, useAttendance } from '../../lib/queries'
-import { CELL_STYLE, attendanceStats, cellKind, dayLabel, daysBetween, isoDow, monthEnd, monthLabel, monthStart, pctText, pkDay, shiftMonth } from '../../lib/attendance'
+import type { Batch } from '../../lib/types'
+import { CELL_STYLE, schedFor, attendanceStats, cellKind, dayLabel, daysBetween, isoDow, monthEnd, monthLabel, monthStart, pctText, pkDay, shiftMonth } from '../../lib/attendance'
 import { cx } from '../ui'
 import { Legend } from './Legend'
 import { OverrideModal } from './OverrideModal'
 
 /** One student's month. Trainers can click a day to change it. */
-export function MonthCalendar({ studentId, joined, studentName, editable }: { studentId: string; joined: string; studentName?: string; editable?: boolean }) {
+export function MonthCalendar({ studentId, batch, joined, studentName, editable }: { studentId: string; batch?: Batch | null; joined: string; studentName?: string; editable?: boolean }) {
   const cfg = useAppConfig()
   const today = cfg.data?.today ?? pkDay()
   const [month, setMonth] = useState(monthStart(today))
   const end = monthEnd(month)
   const att = useAttendance(studentId, month, end)
   const [edit, setEdit] = useState<string | null>(null)
-  const c = cfg.data
+  // A student's own config already carries their batch's days; trainers pass the student's batch.
+  const c = cfg.data && (batch !== undefined ? schedFor(cfg.data, batch) : cfg.data)
   if (!c) return null
   if (!c.att_configured) return <p className="text-sm text-ink-400">Attendance is not set up yet (Settings → Attendance location).</p>
 

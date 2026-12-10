@@ -1,4 +1,4 @@
-import type { AppConfig, AttendanceRow, AttendanceStatus } from './types'
+import type { AppConfig, AttendanceRow, AttendanceStatus, Batch } from './types'
 
 /** Attendance days follow Pakistan time, like the server. */
 const TZ = 'Asia/Karachi'
@@ -37,17 +37,43 @@ export const WEEKDAYS = [
 ] as const
 
 export function daysText(days: number[]) {
-  const s = [...days].sort()
-  if (s.join() === '1,2,3,4,5') return 'Mon–Fri'
-  if (s.join() === '1,2,3,4,5,6') return 'Mon–Sat'
+  const s = [...new Set(days)].sort((a, b) => a - b)
   if (s.length === 7) return 'Every day'
-  return s.map((d) => WEEKDAYS[d - 1][1]).join(', ')
+  if (!s.length) return 'No class days'
+  // Consecutive runs of 3+ days read as a range: Mon–Thu, Mon–Fri, Sat–Sun stays "Sat, Sun".
+  const out: string[] = []
+  for (let i = 0; i < s.length; ) {
+    let j = i
+    while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++
+    const name = (d: number) => WEEKDAYS[d - 1][1]
+    if (j - i >= 2) out.push(`${name(s[i])}–${name(s[j])}`)
+    else for (let k = i; k <= j; k++) out.push(name(s[k]))
+    i = j + 1
+  }
+  return out.join(', ')
 }
 
 export function time12(hhmm: string | null | undefined) {
   if (!hhmm) return ''
   const [h, m] = hhmm.split(':').map(Number)
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
+}
+
+/**
+ * The config as it applies to one student: class days and times of their batch.
+ * Before the batch-schedules SQL there are no schedules, so the shared window is used.
+ */
+export function schedFor(cfg: AppConfig, batch: Batch | null | undefined): AppConfig {
+  if (!cfg.schedules) return cfg
+  const b = batch ? cfg.schedules[batch] : undefined
+  return b ? { ...cfg, ...b } : { ...cfg, att_days: [], att_start: null, att_end: null, att_late_after: null }
+}
+
+/** "Boys 3:00 PM–9:00 PM · Girls 9:00 AM–3:00 PM, Mon–Thu" for headers. */
+export function schedulesText(cfg: AppConfig) {
+  if (!cfg.schedules) return `${daysText(cfg.att_days)}${cfg.att_start || cfg.att_end ? ` · ${time12(cfg.att_start) || '…'}–${time12(cfg.att_end) || '…'}` : ''}`
+  return Object.entries(cfg.schedules).map(([b, s]) =>
+    `${b === 'boys' ? 'Boys' : 'Girls'} ${daysText(s!.att_days)}${s!.att_start || s!.att_end ? ` ${time12(s!.att_start) || '…'}–${time12(s!.att_end) || '…'}` : ''}`).join(' · ')
 }
 
 export type CellKind = AttendanceStatus | 'missed' | 'off' | 'future' | 'open' | 'before'

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Camera, FileBarChart, KeyRound, Pencil } from 'lucide-react'
 import { useAppConfig, useAttendance, useOverview, useProfile } from '../../lib/queries'
-import { addDays, attendanceStats, pctText, pkDay } from '../../lib/attendance'
+import { addDays, attendanceStats, pctText, pkDay, schedFor } from '../../lib/attendance'
 import { MonthCalendar } from '../../components/attendance'
 import { useStudentTrack } from '../../lib/useStudentTrack'
 import { rankFor, timeAgo } from '../../lib/progress'
@@ -77,7 +77,7 @@ export default function AdminStudent() {
   const rank = rankFor(s.state.pct)
   const cur = s.state.levels[s.state.currentIndex]
   const joined = pkDay(new Date(profile.created_at))
-  const att30 = cfg.data?.att_configured && att.data ? attendanceStats(att.data, addDays(today, -29), today, cfg.data, joined) : null
+  const att30 = cfg.data?.att_configured && att.data ? attendanceStats(att.data, addDays(today, -29), today, schedFor(cfg.data, profile.batch), joined) : null
   return (
     <div>
       <Back />
@@ -132,7 +132,7 @@ export default function AdminStudent() {
         <RoadmapPath state={s.state} meta={s.meta} viewAll hrefFor={(l) => `/admin/students/${id}/level/${l.level.slug}`} />
       ) : tab === 'attendance' ? (
         <div className="card max-w-md p-4 sm:p-5">
-          <MonthCalendar studentId={profile.id} joined={joined} studentName={profile.full_name} editable={can('attendance')} />
+          <MonthCalendar studentId={profile.id} batch={profile.batch} joined={joined} studentName={profile.full_name} editable={can('attendance')} />
           <p className="mt-3 text-xs text-ink-400">Tap a day to mark present, absent or leave, with a note.</p>
         </div>
       ) : (

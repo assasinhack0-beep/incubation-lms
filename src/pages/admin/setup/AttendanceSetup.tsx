@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { motion } from 'motion/react'
 import { ExternalLink, LocateFixed, MapPin, Save } from 'lucide-react'
-import { useAdminSettings, useSaveSettings } from '../../../lib/queries'
+import { useAdminSettings, useBatchSchedules, useSaveSettings } from '../../../lib/queries'
 import { WEEKDAYS, getBestPosition } from '../../../lib/attendance'
 import { errorMessage } from '../../../lib/supabase'
 import { Spinner, cx } from '../../../components/ui'
@@ -13,6 +13,8 @@ const hhmm = (t: string | null) => (t ? t.slice(0, 5) : '')
 export function AttendanceSetup() {
   const q = useAdminSettings()
   const save = useSaveSettings()
+  // Once the batch-schedules SQL has run, times and days live per batch (BatchScheduleSetup).
+  const legacy = useBatchSchedules().data === null
   const [place, setPlace] = useState('')
   const [lat, setLat] = useState('')
   const [lng, setLng] = useState('')
@@ -56,6 +58,10 @@ export function AttendanceSetup() {
     const la = Number(lat), lo = Number(lng), r = Number(radius)
     if (!lat || !lng || !Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return toast.error('Set the location first (use “Use my current location”).')
     if (!Number.isInteger(r) || r < 20 || r > 2000) return toast.error('Radius must be a whole number between 20 and 2000 metres.')
+    if (!legacy) {
+      return save.mutate({ att_place: place.trim() || null, att_lat: la, att_lng: lo, att_radius_m: r },
+        { onSuccess: () => toast.success('Attendance location saved'), onError: (e) => toast.error(errorMessage(e)) })
+    }
     if (start && end && start >= end) return toast.error('The opening time must be before the closing time.')
     if (late && ((start && late < start) || (end && late > end))) return toast.error('“Late after” must be between the opening and closing time.')
     if (!days.length) return toast.error('Pick at least one class day.')
@@ -91,8 +97,9 @@ export function AttendanceSetup() {
         <div><label className="label" htmlFor="att-lng">Longitude</label><input id="att-lng" className="input" inputMode="decimal" value={lng} onChange={(e) => setLng(e.target.value)} /></div>
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-3">
-        <div><label className="label" htmlFor="att-radius">Radius (m)</label><input id="att-radius" className="input" type="number" min={20} max={2000} value={radius} onChange={(e) => setRadius(e.target.value)} /></div>
+      <div className="mt-4"><label className="label" htmlFor="att-radius">Radius (m)</label><input id="att-radius" className="input sm:w-48" type="number" min={20} max={2000} value={radius} onChange={(e) => setRadius(e.target.value)} /></div>
+      {legacy && <>
+      <div className="mt-4 grid grid-cols-2 gap-3">
         <div><label className="label" htmlFor="att-start">Opens (optional)</label><input id="att-start" className="input" type="time" value={start} onChange={(e) => setStart(e.target.value)} /></div>
         <div><label className="label" htmlFor="att-end">Closes (optional)</label><input id="att-end" className="input" type="time" value={end} onChange={(e) => setEnd(e.target.value)} /></div>
       </div>
@@ -107,6 +114,7 @@ export function AttendanceSetup() {
           </button>
         ))}
       </div>
+      </>}
 
       <button className="btn-primary mt-5" onClick={submit} disabled={save.isPending}>{save.isPending ? <Spinner /> : <Save size={16} />} Save attendance settings</button>
       {q.data?.att_since && <p className="mt-2 text-xs text-ink-400">Attendance counted since {q.data.att_since}.</p>}

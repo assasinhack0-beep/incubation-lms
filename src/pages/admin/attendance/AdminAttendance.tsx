@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { RefreshCw, Settings } from 'lucide-react'
 import { useAppConfig, useAttendance, useOverview } from '../../../lib/queries'
-import { daysText, monthEnd, monthStart, pkDay, time12 } from '../../../lib/attendance'
+import { monthEnd, monthStart, pkDay, schedulesText } from '../../../lib/attendance'
 import type { OverviewRow } from '../../../lib/types'
 import { errorMessage } from '../../../lib/supabase'
 import { PageHeader } from '../../../components/Layout'
@@ -50,7 +50,7 @@ export default function AdminAttendance() {
 
   return (
     <div>
-      <PageHeader title="Attendance" subtitle={`${c.att_place || 'Center'} · ${c.att_radius_m} m radius · ${daysText(c.att_days)}${c.att_start || c.att_end ? ` · ${time12(c.att_start) || '…'}–${time12(c.att_end) || '…'}` : ''}`}>
+      <PageHeader title="Attendance" subtitle={`${c.att_place || 'Center'} · ${c.att_radius_m} m radius · ${schedulesText(c)}`}>
         <button className="btn-ghost" onClick={() => att.refetch()} disabled={att.isFetching}><RefreshCw size={16} className={cx(att.isFetching && 'animate-spin')} /> Refresh</button>
       </PageHeader>
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { Activity, Clock, Flame, GraduationCap, MapPin, RefreshCw, Search, TrendingUp, UserPlus } from 'lucide-react'
 import { useAppConfig, useAttendance, useOverview } from '../../lib/queries'
-import { addDays, attendanceStats, pctText, pkDay, type AttStats } from '../../lib/attendance'
+import { addDays, attendanceStats, pctText, pkDay, schedFor, type AttStats } from '../../lib/attendance'
 import { useTracks } from '../../lib/useTracks'
 import { computeTrack, rankFor, timeAgo } from '../../lib/progress'
 import { TRACKS, TRACK_BY_ID, type TrackId } from '../../content'
@@ -38,7 +38,7 @@ export default function AdminOverview() {
     if (!c?.att_configured || !att.data) return m
     const rows = new Map<string, typeof att.data>()
     for (const r of att.data) rows.set(r.student_id, [...(rows.get(r.student_id) ?? []), r])
-    for (const s of students) m.set(s.id, attendanceStats(rows.get(s.id) ?? [], addDays(today, -29), today, c, pkDay(new Date(s.created_at))))
+    for (const s of students) m.set(s.id, attendanceStats(rows.get(s.id) ?? [], addDays(today, -29), today, schedFor(c, s.batch), pkDay(new Date(s.created_at))))
     return m
   }, [att.data, cfg.data, students, today])
   const presentToday = (att.data ?? []).filter((r) => r.day === today && r.status === 'present').length

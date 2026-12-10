@@ -155,6 +155,11 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    [`supabase/migrations/20261217000000_reports.sql`](supabase/migrations/20261217000000_reports.sql).
    Trainers then get **Reports** (all students, by month, batch and field) and a **Report** button on each
    student. **CSV** downloads a spreadsheet; **Print / PDF** opens the print dialog, where "Save as PDF" saves it.
+16. **Class times per batch:** run
+   [`supabase/migrations/20261218000000_batch_schedules.sql`](supabase/migrations/20261218000000_batch_schedules.sql).
+   It starts Boys at 3:00–9:00 PM (late after 3:20, reminders 3:00 and 3:10) and Girls at 9:00 AM–3:00 PM (late
+   after 9:20, reminders 9:00 and 9:10), Mon–Thu. Change them in **Settings → Class times per batch**; each trainer
+   with the settings permission sees only their own batch.
 
 ### 2. Frontend (Netlify)
 1. In Netlify: **Add new site → Import an existing project → GitHub** → pick this repo.
