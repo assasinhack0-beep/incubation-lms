@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { NavLink, useLocation, useOutlet } from 'react-router-dom'
 import { ErrorBoundary } from './ErrorBoundary'
 import { m } from 'motion/react'
 import { Lock, LogOut, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
-import { Avatar, cx } from './ui'
+import { Avatar, PageLoader, cx } from './ui'
 import { CelebrationHost } from './celebrate'
 import { PromptBanner, usePushSync } from './prompts'
 import { TRACK_BY_ID } from '../content'
@@ -12,6 +12,7 @@ import { roleLabel } from '../lib/perms'
 import { ThemeToggle } from './ThemeControls'
 import { prefetchLikely, prefetchRoute } from '../routes'
 import { useSnapshot } from '../lib/snapshot'
+import { MobileNav } from './MobileNav'
 
 export interface NavItem {
   to: string
@@ -22,8 +23,6 @@ export interface NavItem {
   end?: boolean
   /** Label in the mobile bottom bar. */
   short?: string
-  /** Leave out of the mobile bottom bar (still in the desktop sidebar). */
-  desktopOnly?: boolean
 }
 
 export function Layout({ nav }: { nav: NavItem[] }) {
@@ -40,7 +39,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
       {/* Desktop sidebar */}
       <aside className="print:hidden sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/[0.09] bg-ink-850 p-4 lg:flex">
         <div className="ajrak -mx-4 -mt-4 border-b border-white/[0.09] px-4 pt-5 pb-4"><Brand /></div>
-        <nav className="-mx-1 mt-5 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1">
+        <nav data-testid="sidebar" aria-label="Main" className="-mx-1 mt-5 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1">
           {nav.map((n) => (
             <NavLink
               key={n.to}
@@ -106,31 +105,11 @@ export function Layout({ nav }: { nav: NavItem[] }) {
           <PromptBanner />
           {/* CSS slide only (no fade): content is visible from the first frame, so LCP is not delayed. */}
           <div key={loc.pathname} className="page-in">
-            <ErrorBoundary><FrozenOutlet /></ErrorBoundary>
+            <ErrorBoundary><Suspense fallback={<PageLoader />}><FrozenOutlet /></Suspense></ErrorBoundary>
           </div>
         </main>
 
-        {/* Mobile bottom nav */}
-        <nav className="print:hidden fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-white/[0.09] bg-ink-850 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
-          {nav.filter((n) => !n.desktopOnly).map((n) => (
-            <NavLink
-              key={n.to}
-              to={n.to}
-              onPointerEnter={() => prefetchRoute(n.to)}
-              end={n.end}
-              className={({ isActive }) => cx('relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold', isActive ? 'text-violet-200' : 'text-ink-400')}
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && <m.span layoutId="mnav-active" className="absolute inset-0 rounded-xl bg-violet-500/10" />}
-                  <n.icon size={20} className="relative" />
-                  <span className="relative truncate">{n.short ?? n.label}</span>
-                  {!!n.badge && <span className="absolute top-0 right-[22%] h-2 w-2 rounded-full bg-rose-500" />}
-                </>
-              )}
-            </NavLink>
-          ))}
-        </nav>
+        <MobileNav nav={nav} />
       </div>
       <CelebrationHost />
     </div>

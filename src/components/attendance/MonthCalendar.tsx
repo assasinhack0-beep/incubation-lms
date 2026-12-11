@@ -16,6 +16,7 @@ export function MonthCalendar({ studentId, batch, joined, studentName, editable 
   const end = monthEnd(month)
   const att = useAttendance(studentId, month, end)
   const [edit, setEdit] = useState<string | null>(null)
+  const [info, setInfo] = useState<string | null>(null) // read-only: tapped day's details (no hover on phones)
   // A student's own config already carries their batch's days; trainers pass the student's batch.
   const c = cfg.data && (batch !== undefined ? schedFor(cfg.data, batch) : cfg.data)
   if (!c) return null
@@ -50,8 +51,9 @@ export function MonthCalendar({ studentId, batch, joined, studentName, editable 
             <m.button
               key={d}
               type="button"
-              disabled={!canEdit}
-              onClick={() => setEdit(d)}
+              disabled={editable ? !canEdit : k === 'future' || k === 'before'}
+              onClick={() => (canEdit ? setEdit(d) : setInfo(d))}
+              aria-pressed={!editable ? info === d : undefined}
               initial={{ opacity: 0, scale: 0.6 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: i * 0.008 }}
@@ -71,6 +73,12 @@ export function MonthCalendar({ studentId, batch, joined, studentName, editable 
           )
         })}
       </div>
+      {!editable && info && (() => {
+        const rec = byDay.get(info)
+        return <p className="mt-3 rounded-lg bg-white/[0.04] px-3 py-2 text-sm text-ink-200" data-testid="day-info" aria-live="polite">
+          <b>{dayLabel(info)}</b>: {CELL_STYLE[cellKind(info, rec, c, joined)].label || 'Nothing recorded'}{rec?.note ? ` — ${rec.note}` : ''}{rec?.distance_m != null ? ` (${rec.distance_m} m from the center, ±${rec.accuracy_m} m)` : ''}
+        </p>
+      })()}
       <Legend />
       {editable && (
         <OverrideModal

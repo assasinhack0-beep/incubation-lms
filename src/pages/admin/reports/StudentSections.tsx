@@ -56,7 +56,7 @@ export function AttendanceBlock({ rep }: { rep: StudentReport }) {
         <ul className="mb-2 flex flex-wrap gap-1.5 text-xs">
           {rep.att_days.map((d) => (
             <li key={d.day} className={cx('rounded-md px-2 py-1', CELL_STYLE[d.status].bg, CELL_STYLE[d.status].text ?? 'text-ink-100')} title={d.note ?? undefined}>
-              {dayLabel(d.day)} · {CELL_STYLE[d.status].label}{d.source === 'manual' ? ' (trainer)' : ''}
+              {dayLabel(d.day)} · {CELL_STYLE[d.status].label}{d.source === 'manual' ? ' (trainer)' : ''}{d.note ? ` · ${d.note}` : ''}
             </li>
           ))}
         </ul>

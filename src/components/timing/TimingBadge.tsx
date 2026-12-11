@@ -13,7 +13,7 @@ export function TimingBadge({ t, today, full, className }: { t: StudentTiming; t
       className={cx('chip', ended ? 'bg-white/5 text-ink-400 line-through decoration-1' : 'bg-sky-500/15 text-sky-200', className)}
       title={`Custom timing (approved): ${text}${range ? `, ${range}` : ''}. Reason: ${t.reason}${ended ? '. Ended; the batch timing applies again.' : ''}`}
     >
-      <Clock size={11} /> Custom timing{full && <span className="font-normal">: {text}{range && ` · ${range}`}</span>}
+      <Clock size={11} /> Custom timing{full && <span className="font-normal">: {text}{range && ` · ${range}`} · {t.reason}</span>}
     </span>
   )
 }

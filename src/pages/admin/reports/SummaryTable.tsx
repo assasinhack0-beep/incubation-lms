@@ -13,7 +13,8 @@ export function SummaryTable({ lines, m }: { lines: SummaryLine[]; m: string }) 
   const timingOf = useTimingOf()
   const today = pkDay()
   return (
-    <div className="card overflow-x-auto">
+    <>
+    <div className="card hidden overflow-x-auto md:block print:block">
       <table className="w-full min-w-[900px] text-sm">
         <thead className="print-muted text-left text-[11px] text-ink-400 uppercase">
           <tr className="border-b border-white/[0.06]">
@@ -56,5 +57,35 @@ export function SummaryTable({ lines, m }: { lines: SummaryLine[]; m: string }) 
         </tbody>
       </table>
     </div>
+    {/* Phones: one card per student with every figure labelled (the table header tooltips need hover). */}
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 md:hidden print:hidden" data-testid="report-cards">
+      {lines.map(({ p, st, r, attPct }) => (
+        <li key={p.id} className="card min-w-0 p-3">
+          <Link to={`/admin/reports/${p.id}?m=${m}`} className="flex items-center gap-2.5 font-semibold">
+            <Avatar name={p.full_name} size={32} id={p.id} v={p.avatar_version} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate">{p.full_name}</span>
+              <span className="block text-xs font-normal text-ink-400">{p.batch === 'boys' ? 'Boys' : p.batch === 'girls' ? 'Girls' : 'No batch'}{!p.is_active && ' · paused'}</span>
+            </span>
+            <TrackBadge id={p.track_id} />
+          </Link>
+          {timingOf(p.id) && <TimingBadge t={timingOf(p.id)!} today={today} className="mt-1.5" />}
+          <dl className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+            <Fig k="Level" v={st ? `${st.levels[st.currentIndex].level.number} / ${st.levels.length}${r?.placed_level != null ? ' (placed)' : ''}` : '–'} />
+            <Fig k="Progress · XP" v={st ? `${Math.round(st.pct * 100)}% · ${st.xp}` : '–'} />
+            <Fig k="Tasks done" v={r?.tasks_done ?? '–'} />
+            <Fig k="Reviews" v={r ? `${r.reviews_ok} ok · ${r.reviews_changes} back` : '–'} />
+            <Fig k="Attendance" v={<><b className={cx(attPct != null && attPct < 0.75 && 'text-rose-300')}>{pctText(attPct)}</b>{r && ` · ${r.att_late} late · ${r.att_absent} absent${r.att_leave ? ` · ${r.att_leave} leave` : ''}`}</>} />
+            <Fig k="Outreach (touches · replies · clients)" v={r ? `${r.touches} · ${r.replies} · ${r.clients}` : '–'} />
+            <Fig k="AI decisions" v={r && r.ai_approve + r.ai_changes ? `${r.ai_approve} ok · ${r.ai_changes} back` : '–'} />
+          </dl>
+        </li>
+      ))}
+    </ul>
+    </>
   )
+}
+
+function Fig({ k, v }: { k: string; v: React.ReactNode }) {
+  return <div className="min-w-0"><dt className="text-ink-400">{k}</dt><dd className="font-semibold tabular-nums">{v}</dd></div>
 }

@@ -5,7 +5,7 @@ import { cx } from './ui'
 export function LateBadge({ lates, className }: { lates?: number; className?: string }) {
   return (
     <span className={cx('chip bg-orange-500/15 text-orange-200', className)} title={`Late comer: ${lates ?? '4+'} late days this month`}>
-      <AlarmClock size={11} /> Late comer
+      <AlarmClock size={11} /> Late comer{lates != null && <span className="font-normal"> · {lates} late</span>}
     </span>
   )
 }

@@ -198,6 +198,22 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   (client `auth.setSession`, MFA aal1 -> MfaChallenge as with email). Failures: 400 invalid_credentials, padded to
   >= 800 ms; 429 rate_limited. lookup/result: service_role only.
 
+- [x] 20. (no SQL; test e2e/nav.mjs) Feature parity on phones and in the installed app. One nav list per role
+  (App.tsx) feeds both the sidebar and `components/MobileNav.tsx`: up to 5 items are all tabs; more than 5 = first
+  4 as tabs + "More" (bottom sheet with the rest, same permission filter, count badges; dot on More when an item
+  inside has a count). `desktopOnly` is gone: nothing is sidebar-only any more. Order in the list = tab priority.
+  Layout now has its own Suspense around the page, so a lazy page or modal loading no longer unmounts the shell
+  (nav, open More sheet) via the root Suspense. Phone layouts: People (cards, Edit / Password / Delete as visible
+  buttons, permission names shown instead of a tooltip) and Reports summary (labelled cards; table on md+ and
+  print). Hover-only info made visible: tapping a day in the student's calendar shows its status, note and
+  distance; timing badge (full) shows the reason; late badge shows the count when known; audit details wrap on
+  phones; report day notes inline. People renders one layout by screen size (`lib/useMedia.ts`), not both with one hidden;
+  Reports keeps both (table needed for print), table first in the page. Grid lists use grid-cols-[minmax(0,1fr)] + min-w-0 so long emails cannot widen
+  the page (that made mobile browsers zoom out). e2e/nav.mjs: per role (student, super admin, trainer with most
+  permissions, view-only trainer) reads the sidebar at 1280, then at 375 and 412 px, as a browser tab and as the
+  installed app (display-mode standalone answered true), taps every destination (tab or More), checks it renders
+  (heading + content), no sideways scroll (scrollWidth vs screen width), badges; sub-pages; modals at 360 px.
+
 ### Notes per item
 - 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);
   auto-`absent` rows at closing (slot `close`); `late_comers(month)` RPC (students: own batch; staff: `_staff_can_see`);

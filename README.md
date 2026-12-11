@@ -82,6 +82,9 @@ Students can never approve their own work, read other students' data, or change 
   **Share → Add to Home Screen**, shown step by step in the app).
 - A small service worker caches the app shell. Pages are always fetched fresh when online (so a deploy is picked up
   right away); hashed files are cached forever. Supabase requests are never cached.
+- Same pages and actions on every screen: the phone / installed-app bottom bar is built from the same list as the
+  desktop sidebar. Up to 5 pages show as tabs; with more, the first 4 are tabs and **More** opens the rest (with
+  their counts). Tables that are wide on a computer (People, Reports) become cards on phones.
 
 ### Push notifications
 - Opt-in per device after login, and per type in **Settings → Notifications**.

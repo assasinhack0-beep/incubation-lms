@@ -44,7 +44,7 @@ export default function AdminAudit() {
               <ScrollText size={16} className="mt-0.5 shrink-0 text-ink-400" />
               <div className="min-w-0 flex-1 text-sm">
                 <div><b>{plain(r.actor_name) || 'System'}</b> {ACTION[r.action] ?? r.action} {r.target_name && <b>{r.target_name}</b>}</div>
-                {detailText(r) && <div className="mt-0.5 truncate text-xs text-ink-400" title={detailText(r)}>{detailText(r)}</div>}
+                {detailText(r) && <div className="mt-0.5 text-xs break-words text-ink-400 sm:truncate" title={detailText(r)}>{detailText(r)}</div>}
               </div>
               <time className="shrink-0 text-xs text-ink-400" dateTime={r.at}>{new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</time>
             </div>

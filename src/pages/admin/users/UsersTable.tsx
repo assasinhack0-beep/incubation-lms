@@ -9,6 +9,7 @@ import { Avatar, TrackBadge, cx } from '../../../components/ui'
 import { useUserPolicy } from './policy'
 import { LateBadge } from '../../../components/LateBadge'
 import { useIsLateComer } from '../../../lib/queries'
+import { useMedia } from '../../../lib/useMedia'
 
 type Act = (u: Profile) => void
 
@@ -16,8 +17,10 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
   const { profile: me } = useAuth()
   const policy = useUserPolicy()
   const isLate = useIsLateComer()
+  const wide = useMedia('(min-width: 768px)') // one layout in the page, not two (one hidden)
   return (
-    <div className="card overflow-x-auto">
+    <>
+    {wide ? <div className="card overflow-x-auto">
       <table className="w-full min-w-[760px] text-sm">
         <thead className="text-left text-xs text-ink-400 uppercase">
           <tr className="border-b border-white/[0.06]">
@@ -58,14 +61,51 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
           })}
         </tbody>
       </table>
-    </div>
+    </div> : <>
+    {/* Phones: one card per person, every action as a visible button (no hover, no sideways scroll). */}
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-2" data-testid="people-cards">
+      {users.map((u) => {
+        const may = policy(u, me?.id)
+        return (
+          <li key={u.id} className={cx('card min-w-0 p-3', !u.is_active && 'text-ink-400')} data-testid="person-card">
+            <div className="flex items-start gap-3">
+              <Avatar name={u.full_name} size={38} id={u.id} v={u.avatar_version} />
+              <div className="min-w-0 flex-1">
+                {u.role === 'student' ? <Link to={`/admin/students/${u.id}`} className="font-semibold">{u.full_name}</Link> : <span className="font-semibold">{u.full_name}</span>}
+                <div className="truncate text-xs text-ink-400"><span className="font-mono">{u.username}</span>{u.email && ` · ${u.email}`}</div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+                  <span className={cx('chip', u.role === 'super_admin' ? 'bg-amber-400/15 text-amber-200' : u.role === 'admin' ? 'bg-violet-500/15 text-violet-200' : 'bg-white/5 text-ink-300')}>{roleLabel(u.role)}</span>
+                  {!u.is_active && <span className="chip bg-white/5 text-ink-400">Inactive</span>}
+                  {isLate(u.id) && <LateBadge />}
+                  {u.role === 'student' ? <TrackBadge id={u.track_id} /> : <Access u={u} full />}
+                  <span className="text-ink-400 capitalize">{batchText(u)} · seen {timeAgo(u.last_seen_at)}</span>
+                </div>
+              </div>
+            </div>
+            {(may.edit || may.reset || may.remove) && (
+              <div className="mt-2.5 flex flex-wrap gap-2 border-t border-white/[0.06] pt-2.5">
+                {may.edit && <button className="btn-ghost min-h-10 flex-1 text-sm" onClick={() => onEdit(u)} aria-label="Edit"><Pencil size={15} /> Edit</button>}
+                {may.reset && <button className="btn-ghost min-h-10 flex-1 text-sm" onClick={() => onReset(u)} aria-label="Reset password"><KeyRound size={15} /> Password</button>}
+                {may.remove && <button className="btn-ghost min-h-10 flex-1 text-sm text-rose-300" onClick={() => onDelete(u)} aria-label="Delete"><Trash2 size={15} /> Delete</button>}
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+    </>}
+    </>
   )
 }
 
-function Access({ u }: { u: Profile }) {
+const batchText = (u: Profile) => (u.role === 'admin' ? (u.batches?.length === 1 ? u.batches[0] : 'Both batches') : u.role === 'super_admin' ? 'All batches' : u.batch ? `${u.batch} batch` : 'No batch')
+
+function Access({ u, full }: { u: Profile; full?: boolean }) {
   if (u.role === 'super_admin') return <span className="text-xs text-ink-300">Everything</span>
   const n = u.permissions?.length ?? 0
   const names = PERMISSIONS.filter(([p]) => u.permissions?.includes(p)).map(([, l]) => l.split(' (')[0]).join(', ')
+  // Phones have no hover: show the names instead of a tooltip.
+  if (full) return <span className="text-xs text-ink-300">{n === 0 ? 'View only' : names}</span>
   return <span className="text-xs text-ink-300" title={names}>{n === 0 ? 'View only' : n === PERMISSIONS.length ? 'All permissions' : `${n} of ${PERMISSIONS.length} permissions`}</span>
 }
 
