@@ -5,7 +5,7 @@ import type { Announcement, AuditRow } from '../types'
 
 /** Lists that grow forever are fetched in pages (keyset on created_at / at), newest first. */
 
-const ANN_COLS = 'id,created_by,title,body,audience,audience_value,created_at'
+const ANN_COLS = 'id,created_by,title,body,audience,audience_value,audience_label,created_at'
 const ANN_PAGE = 20
 const AUDIT_PAGE = 50
 export const annKey = ['announcements'] as const

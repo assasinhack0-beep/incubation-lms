@@ -154,9 +154,24 @@ export interface Announcement {
   created_by: string | null
   title: string
   body: string
-  audience: 'all' | 'batch' | 'track'
+  audience: AnnAudience
   audience_value: string | null
+  /** Set by the database when sent, e.g. "Trainers: Girls" or the person's name. */
+  audience_label: string | null
   created_at: string
+}
+
+/** Students: all / batch / track. Trainers (super admin only): staff / staff_batch. Both: everyone. One: person. */
+export type AnnAudience = 'all' | 'batch' | 'track' | 'staff' | 'staff_batch' | 'everyone' | 'person'
+
+/** An announcement in my inbox (my_announcements). */
+export interface InboxAnnouncement {
+  id: string
+  title: string
+  body: string
+  created_at: string
+  sender: string | null
+  is_read: boolean
 }
 
 export interface PushStatus {

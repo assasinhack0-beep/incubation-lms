@@ -16,6 +16,7 @@ import { LeaveAlert } from './attendance/LeaveAlert'
 import { LateBadge } from '../../components/LateBadge'
 import { useBatchFilter } from '../../components/BatchFilter'
 import { WatchCard } from '../../components/watch/WatchCard'
+import { AnnouncementsFeed } from '../../components/AnnouncementsFeed'
 import { useTitle } from '../../lib/useTitle'
 
 type Sort = 'attention' | 'progress' | 'name' | 'activity'
@@ -109,6 +110,7 @@ export default function AdminOverview() {
         )}
       </div>
 
+      <AnnouncementsFeed staff />
       {(can('review') || can('attendance')) && <WatchCard />}
       {pending > 0 && can('review') && (
         <Link to="/admin/review" className="card mt-4 flex items-center gap-3 border-amber-400/30 bg-amber-400/[0.06] p-4 transition hover:bg-amber-400/10">

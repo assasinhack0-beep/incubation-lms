@@ -42,6 +42,12 @@ What the code and migrations already enforce, and the few switches that live in 
   hash for a day) and 600 a minute overall. Logo and signature images live in the private `cert-assets` bucket
   (signed-in read, PNG only, 150 KB max, super admin upload, never overwritten); certificate settings are super
   admin only.
+- **Announcements (item 18):** who may send to which audience is checked in the insert policy
+  (`_ann_can_send`): only the super admin can address trainers, "Everyone" or any person; a trainer with the
+  `announcements` permission reaches students in their batches, one student in scope, or a super admin. Each person
+  reads only announcements addressed to them (plus, for staff, those for their own students); reads are stored per
+  person and only the sender side sees "Read by X of Y" (`announcement_read_counts`, manage rights). Sends are
+  rate-limited (40/h) and sends and deletes are audited.
 
 ## Enforced by the host (vercel.json; netlify.toml has the same rules)
 Content-Security-Policy (scripts only from the site, data only to `*.supabase.co`, no framing), HSTS,

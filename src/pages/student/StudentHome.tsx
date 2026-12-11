@@ -102,7 +102,7 @@ export default function StudentHome() {
       </div>
 
       <AttendanceCard studentId={me.id} joined={pkDay(new Date(me.created_at))} from={meta.from} to={meta.to} />
-      <AnnouncementsFeed userId={me.id} />
+      <AnnouncementsFeed />
       <LateComers meId={me.id} />
 
       {/* Roadmap */}

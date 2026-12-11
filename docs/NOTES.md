@@ -170,6 +170,18 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   name, organisation, issue month, certId and certUrl. Names print in Latin letters (accents folded); Urdu script
   would need an extra font.
 
+- [x] 18. (migration `20261226000000_staff_announcements.sql`, tests t/ann.mjs + e2e/ann.mjs) Announcements to staff
+  and to one person: audiences `staff`, `staff_batch` (boys|girls), `everyone`, `person` (profile id). Rules in the
+  DB (`_ann_can_send` / `_ann_can_manage`, insert + delete policies): super admin anything; a trainer with
+  `announcements` students in scope (as before), one student in scope, or a super admin. Recipients =
+  `_ann_for(...)` (same function for inbox, push and reach); the sender never receives their own. A BEFORE INSERT
+  trigger sets `audience_label` (e.g. "Trainers: Girls", the person's name) and `reach` (snapshot), checks the
+  person exists, rate-limits 40/h. Push type `announcement` (staff open /admin; trainers got the toggle).
+  `announcement_reads` + `my_announcements()` (inbox, 30 days, max 30, read state) + `mark_announcements_read()`
+  (students: on view; trainers: Mark as read / all) + `announcement_read_counts(ids)` (one request per Sent page).
+  Students can no longer read `reach` (column grants). Person picker uses the already-loaded overview (no extra
+  request, initials only). Student home now uses the inbox RPC instead of localStorage "seen".
+
 ### Notes per item
 - 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);
   auto-`absent` rows at closing (slot `close`); `late_comers(month)` RPC (students: own batch; staff: `_staff_can_see`);

@@ -88,8 +88,11 @@ Students can never approve their own work, read other students' data, or change 
 - Students: attendance reminder when the window opens, "streak ends tonight" at 8 PM, task approved / changes
   requested / trainer feedback, level unlocked, announcements.
 - Trainers: new submissions (batched, at most once an hour, 8 AM–10 PM), a daily summary after attendance closes
-  (who is absent, who has had no activity for 3 days). Trainers send **Announcements** to everyone, a batch or a
-  field; they also show on students' home screens.
+  (who is absent, who has had no activity for 3 days), and announcements meant for them.
+- **Announcements:** to all students, a batch or a field, to trainers (all, or those of one batch), to everyone,
+  or to one person (searchable). Trainers write to their own students and to the super admin; only the super admin
+  writes to trainers. Students see them on the home screen, trainers in a dashboard card (unread count, Mark as
+  read); the Sent list shows who it went to and "Read by X of Y".
 - **iPhone:** notifications only work after installing to the Home Screen (iOS 16.4+), then turning them on inside the app.
 - How it works: the database queues notifications (triggers + one `pg_cron` job every 5 minutes) and calls the
   `push` Edge Function, which encrypts and delivers them (Web Push with VAPID, no third-party service). Free-plan
@@ -200,6 +203,11 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    **Certificates** (ready to issue, issued, in progress), issue, re-issue after a name fix, or revoke with a
    reason. Downloads: PDF (A4, real text) and PNG, plus **Add to LinkedIn**. Anyone can check a certificate at
    `/verify/<ID>` (the QR code on it opens that page).
+24. **Announcements to trainers and to one person:** run
+   [`supabase/migrations/20261226000000_staff_announcements.sql`](supabase/migrations/20261226000000_staff_announcements.sql).
+   Adds the new audiences (All trainers, Trainers of Boys / Girls batch, Everyone, A specific person) with the
+   sending rules in the database, the reads table behind "Read by X of Y", and labels for older announcements.
+   Without it the app still loads, but the trainer card and the new audiences do not work.
 
 ### 2. Frontend (Vercel)
 Live: **https://lms.brandwings.online** (Vercel project `incubation-lms`, auto-deploys `main`; the
