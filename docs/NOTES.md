@@ -1,7 +1,9 @@
 # Working notes (for whoever continues this project)
 
 ## Live setup
-- Hosting: Vercel https://incubation-lms.vercel.app (auto-deploys `main`, team Incubation, Hobby). Netlify
+- Hosting: Vercel https://lms.brandwings.online (project incubation-lms, also at incubation-lms.vercel.app;
+  auto-deploys `main`, team Incubation, Hobby). Public links (certificate QR / verify, login details) come from
+  `src/lib/publicUrl.ts`: VITE_PUBLIC_URL, else the open address, else the custom domain on *.vercel.app. Netlify
   (incubation-lms.netlify.app) is frozen on 6528b55 (credits used up); netlify.toml kept in sync with vercel.json.
 - Supabase project ref `vfjzygwfhyqtwcneifhu`. SQL is run by hand in the SQL Editor, one migration file at a time
   (`supabase/migrations/*.sql`, all idempotent). Edge Function `push` deployed from the dashboard with Verify JWT OFF;

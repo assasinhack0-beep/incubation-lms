@@ -11,6 +11,7 @@ import { Err, Form, FormError } from '../../../components/Form'
 import { RoleFields } from './RoleFields'
 import { PermissionPicker } from './PermissionPicker'
 import { genPassword } from './password'
+import { publicOrigin } from '../../../lib/publicUrl'
 
 export function AddUserModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const act = useAdminAction()
@@ -42,7 +43,7 @@ export function AddUserModal({ open, onClose }: { open: boolean; onClose: () => 
     })
   }
 
-  const creds = created ? `Incubation LMS login\nLink: ${window.location.origin}\nEmail: ${created.email}\nPassword: ${created.pw}\n(Please change your password in Settings after first login.)` : ''
+  const creds = created ? `Incubation LMS login\nLink: ${publicOrigin()}\nEmail: ${created.email}\nPassword: ${created.pw}\n(Please change your password in Settings after first login.)` : ''
 
   return (
     <Modal open={open} onClose={close} title={created ? 'Account ready' : 'Add a person'} wide>

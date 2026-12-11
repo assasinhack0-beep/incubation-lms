@@ -66,7 +66,7 @@ Supabase dashboard → your project:
    Then each trainer and the super admin: **Settings → Two-step login → Set up** in the app. Strongly
    recommended for everyone with trainer rights, and for the super admin especially.
 3. **Authentication → Rate Limits:** the defaults are fine (sign-in attempts are limited per IP).
-4. **Authentication → URL Configuration → Site URL:** the app's address, `https://incubation-lms.vercel.app`.
+4. **Authentication → URL Configuration → Site URL:** the app's address, `https://lms.brandwings.online`.
 5. **Database → Extensions → pg_graphql: disable** (the app does not use GraphQL; this removes an API surface).
 6. **Edge Functions → Secrets:** only `VAPID_PRIVATE_KEY` and `GROQ_API_KEY`, pasted by Ameen.
    Never put a service_role / secret key into Vercel or any `VITE_` variable.

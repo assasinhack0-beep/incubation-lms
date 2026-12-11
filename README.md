@@ -202,7 +202,8 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    `/verify/<ID>` (the QR code on it opens that page).
 
 ### 2. Frontend (Vercel)
-Live: **https://incubation-lms.vercel.app** (auto-deploys `main`).
+Live: **https://lms.brandwings.online** (Vercel project `incubation-lms`, auto-deploys `main`; the
+`incubation-lms.vercel.app` project address keeps working).
 1. In Vercel: **Add New → Project → Import** this GitHub repo. Framework preset **Vite**; build command
    `npm run build`; output directory `dist`. `vercel.json` sets these too, plus SPA routing, a real 404 for
    missing `/assets` files, long-term caching of assets and the full security headers (CSP etc.).
@@ -210,8 +211,16 @@ Live: **https://incubation-lms.vercel.app** (auto-deploys `main`).
 3. Project Settings → **Environment Variables** (Production and Preview):
    - `VITE_SUPABASE_URL`: the Supabase Project URL (`https://<project-ref>.supabase.co`)
    - `VITE_SUPABASE_ANON_KEY`: the **anon / publishable** key (never the service_role / secret key)
+   - `VITE_PUBLIC_URL` (optional): the portal's public address for certificate QR codes, verify links and
+     shared login details. Leave it unset: the app uses the address it is open on, and on a `*.vercel.app`
+     address it uses `https://lms.brandwings.online`. Set it only if the domain changes and old links must still
+     print the new one.
 4. Deploy. Vite reads these at build time, so after changing them redeploy (Deployments → ⋯ → Redeploy).
-5. Supabase → Authentication → URL Configuration → **Site URL**: `https://incubation-lms.vercel.app`.
+5. Supabase → Authentication → URL Configuration → **Site URL**: `https://lms.brandwings.online` (add the old
+   `https://incubation-lms.vercel.app` under Redirect URLs while people still use it).
+6. Custom domain: Vercel → Project → Settings → **Domains** → add `lms.brandwings.online` and set the DNS record it
+   shows at the registrar. Once it says Valid, you can make `incubation-lms.vercel.app` redirect to it there.
+   No code change is needed for a new domain.
 
 (`netlify.toml` is kept with the same rules; the old Netlify site is frozen and no longer deployed.)
 

@@ -1,9 +1,10 @@
 import type { Certificate } from './types'
+import { verifyLink } from './publicUrl'
 
 /** Lazy entry for the renderer (pdf-lib, fonts, QR): only fetched when a certificate is shown. */
 export const certRenderer = () => import('../certificate')
 
-export const verifyLink = (id: string) => `${location.origin}/verify/${id}`
+export { verifyLink }
 
 /** LinkedIn "Add licence or certification" form, pre-filled. */
 export function linkedInUrl(c: Certificate) {

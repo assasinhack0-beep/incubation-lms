@@ -1,5 +1,6 @@
 import type { Certificate } from '../lib/types'
 import { loadAsset, type AssetSlot } from '../lib/certAssets'
+import { verifyLink } from '../lib/publicUrl'
 import type { CertData, ImageKey } from './layout'
 import { qrPath } from './qr'
 import { drawToCanvas } from './canvas'
@@ -8,8 +9,6 @@ import { drawToCanvas } from './canvas'
  * Certificate renderer. Loaded on demand (dynamic import) so pdf-lib, the QR encoder and the four
  * certificate fonts never touch the main bundle.
  */
-export const verifyUrl = (id: string) => `${location.origin}/verify/${id}`
-
 interface Prepared { data: CertData; png: Partial<Record<ImageKey, Uint8Array>>; bitmaps: Partial<Record<ImageKey, ImageBitmap>> }
 
 async function prepare(cert: Certificate): Promise<Prepared> {
@@ -33,7 +32,7 @@ async function prepare(cert: Certificate): Promise<Prepared> {
       // A missing image leaves the space empty (the name and title are still printed).
     }
   }))
-  const url = verifyUrl(cert.id)
+  const url = verifyLink(cert.id)
   return { data: { cert, verifyUrl: url, images, qr: qrPath(url) }, png, bitmaps }
 }
 

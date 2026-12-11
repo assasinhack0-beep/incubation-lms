@@ -118,7 +118,7 @@ The security headers already allow any `*.supabase.co` project, so `vercel.json`
 
 ## 8. New project: Auth settings (dashboard)
 Same as the old project; see `docs/SECURITY.md` → "Dashboard switches":
-- Authentication → URL Configuration → **Site URL** = `https://incubation-lms.vercel.app`, plus the same Redirect URLs.
+- Authentication → URL Configuration → **Site URL** = `https://lms.brandwings.online`, plus the same Redirect URLs.
 - Authentication → Sign In / Providers → Email: **public sign-ups off**. Password rules and leaked-password check as
   in SECURITY.md. **MFA (TOTP) on.**
 - Custom SMTP / email templates, if Tokyo had them.
