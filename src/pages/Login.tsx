@@ -9,6 +9,7 @@ import { SESSION_ENDED } from '../auth/AuthProvider'
 import { TRACK_ICON } from '../components/trackIcon'
 import { ThemeToggle } from '../components/ThemeControls'
 import { useTitle } from '../lib/useTitle'
+import { signInWithUsername, USERNAME_RE } from '../lib/login'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -22,7 +23,11 @@ export default function Login() {
   const [ended, setEnded] = useState(false)
   useEffect(() => setEnded(sessionStorage.getItem(SESSION_ENDED) === '1'), [])
   const [touched, setTouched] = useState({ email: false, password: false })
-  const emailProblem = !email.trim() ? 'Enter your email.' : !EMAIL.test(email.trim()) ? 'This does not look like an email address.' : ''
+  const who = email.trim().toLowerCase()
+  const byEmail = who.includes('@')
+  const emailProblem = !who ? 'Enter your email or username.'
+    : byEmail ? (EMAIL.test(who) ? '' : 'This does not look like an email address.')
+    : USERNAME_RE.test(who) ? '' : 'This does not look like a username. Usernames use letters, digits, dot and underscore.'
   const passwordProblem = password ? '' : 'Enter your password.'
 
   const submit = async (e: React.FormEvent) => {
@@ -31,9 +36,18 @@ export default function Login() {
     if (emailProblem || passwordProblem) return
     setBusy(true)
     setError('')
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
-    setBusy(false)
-    if (error) setError(errorMessage(error))
+    try {
+      if (byEmail) {
+        const { error } = await supabase.auth.signInWithPassword({ email: who, password })
+        if (error) throw error
+      } else {
+        await signInWithUsername(who, password)
+      }
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -75,8 +89,8 @@ export default function Login() {
           <h2 className="text-3xl font-semibold">Welcome back</h2>
           <p className="mt-1 text-sm text-ink-300">Sign in with the account your trainer created.</p>
           {ended && <p className="mt-4 rounded-lg border border-white/[0.12] bg-ink-800 px-3 py-2 text-sm text-ink-200" role="status">Your session ended. Sign in again to continue where you left off.</p>}
-          <label className="label mt-6" htmlFor="email">Email</label>
-          <input id="email" type="email" className="input" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
+          <label className="label mt-6" htmlFor="email">Email or username</label>
+          <input id="email" type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)}
             onBlur={() => setTouched((t) => ({ ...t, email: true }))} aria-invalid={touched.email && !!emailProblem} aria-describedby="email-err" />
           <FieldError id="email-err" text={touched.email ? emailProblem : ''} />
           <label className="label mt-4" htmlFor="password">Password</label>

@@ -15,6 +15,9 @@ export interface Explained {
 /** An error whose message was written for people and can be shown as it is. */
 export class HumanError extends Error {}
 
+/** One message for a wrong email, unknown username or wrong password: never says which. */
+export const WRONG_LOGIN = 'Wrong email, username or password.'
+
 const GENERIC = 'Something went wrong on our side. Try again, and if it keeps happening tell your trainer.'
 
 const say = (kind: ErrorKind, message: string, retryable = false): Explained => ({ kind, message, retryable })
@@ -44,7 +47,7 @@ export function explain(e: unknown): Explained {
   if (code === 'P0429' || status === 429 || /too many requests|rate limit|over_request_rate_limit|over_email_send_rate_limit/i.test(msg))
     return say('rate', 'Too many tries. Wait a minute, then try again.')
 
-  if (/Invalid login credentials/i.test(msg)) return say('said', 'Wrong email or password.')
+  if (/Invalid login credentials/i.test(msg)) return say('said', WRONG_LOGIN)
   if (/Email not confirmed/i.test(msg)) return say('said', 'This account is not confirmed yet. Ask your trainer.')
   if (/Invalid TOTP|otp_expired|mfa_verification_failed|Invalid MFA/i.test(msg)) return say('said', 'That code is not right or has expired. Enter the newest code from your app.')
 

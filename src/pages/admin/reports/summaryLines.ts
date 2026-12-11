@@ -42,11 +42,11 @@ export function totals(lines: SummaryLine[]) {
 const pct = (v: number | null | undefined) => (v == null ? '' : Math.round(v * 100))
 
 export function summaryCsv(lines: SummaryLine[], timingOf: (id: string) => StudentTiming | undefined = () => undefined): unknown[][] {
-  const head = ['Name', 'Email', 'Batch', 'Field', 'Status', 'Current level', 'Levels done', 'Progress %', 'XP',
+  const head = ['Name', 'Username', 'Email', 'Batch', 'Field', 'Status', 'Current level', 'Levels done', 'Progress %', 'XP',
     'Placed at level', 'Tasks done (month)', 'Approved (month)', 'Changes requested (month)', 'Present (incl. late)', 'Late', 'Absent', 'Leave days',
     'Leave requests', 'Attendance %', 'Outreach touches', 'Replies', 'Calls', 'Clients', 'Outreach days', 'AI approved', 'AI changes', 'Custom timing']
   return [head, ...lines.map(({ p, st, r, attPct }) => [
-    p.full_name, p.email, p.batch ?? '', p.track_id ? TRACK_BY_ID[p.track_id].title : '', p.is_active ? 'Active' : 'Paused',
+    p.full_name, p.username ?? '', p.email ?? '', p.batch ?? '', p.track_id ? TRACK_BY_ID[p.track_id].title : '', p.is_active ? 'Active' : 'Paused',
     st ? st.levels[st.currentIndex].level.number : '', st?.completedLevels ?? '', pct(st?.pct), st?.xp ?? '',
     r?.placed_level ?? '', r?.tasks_done, r?.reviews_ok, r?.reviews_changes, r?.att_present, r?.att_late, r?.att_absent, r?.att_leave,
     r?.leave_requests, pct(attPct), r?.touches, r?.replies, r?.calls, r?.clients, r?.outreach_days, r?.ai_approve, r?.ai_changes,

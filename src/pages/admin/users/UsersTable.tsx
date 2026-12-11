@@ -34,7 +34,7 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
                     <Avatar name={u.full_name} size={34} id={u.id} v={u.avatar_version} />
                     <div className="min-w-0">
                       {u.role === 'student' ? <Link to={`/admin/students/${u.id}`} className="font-semibold hover:underline">{u.full_name}</Link> : <span className="font-semibold">{u.full_name}</span>}
-                      <div className="truncate text-xs text-ink-400">{u.email}</div>
+                      <div className="truncate text-xs text-ink-400"><span className="font-mono" data-testid="username">{u.username}</span>{u.email && ` · ${u.email}`}</div>
                     </div>
                   </div>
                 </td>

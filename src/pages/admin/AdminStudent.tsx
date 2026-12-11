@@ -111,7 +111,7 @@ export default function AdminStudent() {
           ) : <Avatar name={profile.full_name} size={64} from={s.meta.from} to={s.meta.to} id={profile.id} v={profile.avatar_version} />}
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-extrabold">{profile.full_name}</h1>
-            <div className="text-sm text-ink-300">{profile.email}</div>
+            <div className="text-sm text-ink-300"><span className="font-mono">{profile.username}</span>{profile.email && ` · ${profile.email}`}</div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <TrackBadge id={profile.track_id} />
               {isLate(profile.id) && <LateBadge />}

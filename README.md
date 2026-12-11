@@ -208,6 +208,15 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    Adds the new audiences (All trainers, Trainers of Boys / Girls batch, Everyone, A specific person) with the
    sending rules in the database, the reads table behind "Read by X of Y", and labels for older announcements.
    Without it the app still loads, but the trainer card and the new audiences do not work.
+25. **Sign in with username or email:** run
+   [`supabase/migrations/20261227000000_usernames.sql`](supabase/migrations/20261227000000_usernames.sql), then
+   deploy the Edge Function **`login`** from [`supabase/functions/login/index.ts`](supabase/functions/login/index.ts)
+   with **Verify JWT turned off** (people call it before they are signed in; it needs no secrets). Every account
+   gets a username (existing ones from their email: ameen@... becomes `ameen`); Add / Edit person suggest one from
+   the name and check it live, and email becomes optional. Accounts without an email use an internal address
+   `u-<id>@users.lms.brandwings.online` that is never shown or emailed. Sign-in takes an email or a username.
+   If many students sign in from one network at the same time, raise "Rate limit for sign-ins" under
+   Authentication, Rate Limits in Supabase if they see "Too many tries".
 
 ### 2. Frontend (Vercel)
 Live: **https://lms.brandwings.online** (Vercel project `incubation-lms`, auto-deploys `main`; the

@@ -63,7 +63,7 @@ export default function AdminOverview() {
     const list = enriched.filter(({ s }) =>
       (batch === 'all' || s.batch === batch) &&
       (track === 'all' || s.track_id === track) &&
-      (!term || s.full_name.toLowerCase().includes(term) || s.email.includes(term)),
+      (!term || s.full_name.toLowerCase().includes(term) || (s.email ?? '').includes(term) || (s.username ?? '').includes(term)),
     )
     const score = (x: (typeof list)[number]) =>
       x.s.pending_count * 10 + (x.inactiveDays > 3 ? 5 : 0) + (x.att?.pct != null && x.att.pct < 0.75 ? 3 : 0) + (x.s.is_active ? 0 : -100)

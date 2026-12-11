@@ -21,8 +21,9 @@ export async function fetchProfile(id: string) {
   let { data, error } = await supabase.from('profiles').select(PROFILE_COLS).eq('id', id).single()
   // Before the attendance/push SQL is run, notify_off does not exist yet: keep working without it.
   // Before newer SQL is run, some columns do not exist yet: drop them and keep working.
-  if (error?.code === '42703') ({ data, error } = await supabase.from('profiles').select(PROFILE_COLS.replace(',batches,avatar_version', '')).eq('id', id).single())
-  if (error?.code === '42703') ({ data, error } = await supabase.from('profiles').select(PROFILE_COLS.replace(',notify_off,permissions,batches,avatar_version', '')).eq('id', id).single())
+  if (error?.code === '42703') ({ data, error } = await supabase.from('profiles').select(PROFILE_COLS.replace(',username', '')).eq('id', id).single())
+  if (error?.code === '42703') ({ data, error } = await supabase.from('profiles').select(PROFILE_COLS.replace(',batches,avatar_version,username', '')).eq('id', id).single())
+  if (error?.code === '42703') ({ data, error } = await supabase.from('profiles').select(PROFILE_COLS.replace(',notify_off,permissions,batches,avatar_version,username', '')).eq('id', id).single())
   if (error) throw error
   return data as Profile
 }

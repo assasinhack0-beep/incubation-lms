@@ -10,7 +10,7 @@ export function PersonPicker({ people, value, onChange }: { people: OverviewRow[
   const picked = people.find((p) => p.id === value)
   const matches = useMemo(() => {
     const t = term.trim().toLowerCase()
-    return (t ? people.filter((p) => p.full_name.toLowerCase().includes(t) || p.email.toLowerCase().includes(t)) : people).slice(0, 8)
+    return (t ? people.filter((p) => p.full_name.toLowerCase().includes(t) || (p.email ?? '').toLowerCase().includes(t) || (p.username ?? '').includes(t)) : people).slice(0, 8)
   }, [people, term])
 
   if (picked) {

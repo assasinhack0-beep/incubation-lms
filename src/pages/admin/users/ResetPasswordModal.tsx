@@ -35,7 +35,7 @@ export function ResetPasswordModal({ user, onClose }: { user: Profile | null; on
         </div>
       ) : (
         <Form onSubmit={submit} className="flex flex-col gap-4">
-          <p className="text-sm text-ink-300">Set a new password for <b className="text-ink-100">{user?.full_name}</b> ({user?.email}).</p>
+          <p className="text-sm text-ink-300">Set a new password for <b className="text-ink-100">{user?.full_name}</b> ({[user?.username, user?.email].filter(Boolean).join(' · ')}).</p>
           <div className="flex gap-2">
             <input id="rp-pw" className="input font-mono" minLength={8} required value={pw} onChange={(e) => setPw(e.target.value)} aria-label="New password" />
             <button type="button" className="btn-ghost" onClick={() => setPw(genPassword())} title="Generate"><Shuffle size={16} /></button>

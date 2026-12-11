@@ -15,6 +15,7 @@ function message(el: Field): string {
   if (v.valueMissing) return el.type === 'checkbox' ? 'Please tick this.' : 'This is required.'
   if (v.typeMismatch && el.type === 'email') return 'Enter a valid email address, like name@example.com.'
   if (v.typeMismatch && el.type === 'url') return 'Enter a full link starting with https://'
+  if (v.patternMismatch && el.title) return el.title
   if (v.tooShort) return `Use at least ${(el as HTMLInputElement).minLength} characters.`
   if (v.tooLong) return `Use at most ${(el as HTMLInputElement).maxLength} characters.`
   const day = (d: string) => new Date(`${d}T00:00`).toLocaleDateString([], { day: 'numeric', month: 'short' })

@@ -12,6 +12,7 @@ import { Modal, Spinner } from '../../../components/ui'
 import { Err, Form, FormError } from '../../../components/Form'
 import { RoleFields } from './RoleFields'
 import { PermissionPicker } from './PermissionPicker'
+import { UsernameField } from './UsernameField'
 
 export function EditUserModal({ user, onClose }: { user: Profile | null; onClose: () => void }) {
   const act = useAdminAction()
@@ -19,6 +20,8 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
   const { profile: me } = useAuth()
   const { isSuper, batches: myBatches } = useCan()
   const [name, setName] = useState('')
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [role, setRole] = useState<Role>('student')
   const [track, setTrack] = useState<TrackId | ''>('')
   const [batch, setBatch] = useState<Batch | ''>('')
@@ -30,7 +33,7 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
   useEffect(() => {
     if (!user) return
     setFailed('')
-    setName(user.full_name); setRole(user.role); setTrack(user.track_id ?? ''); setBatch(user.batch ?? ''); setActive(user.is_active)
+    setName(user.full_name); setUsername(user.username ?? ''); setEmail(user.email ?? ''); setRole(user.role); setTrack(user.track_id ?? ''); setBatch(user.batch ?? ''); setActive(user.is_active)
     setPerms((user.permissions ?? []) as Perm[]); setBatches(user.batches ?? ['boys', 'girls'])
   }, [user])
 
@@ -42,6 +45,10 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
     if (isSuper && role === 'admin' && !batches.length) return toast.error('Pick at least one batch for the trainer.')
     setFailed('')
     try {
+      // Sign-in details first: a taken username stops the save before anything else changes.
+      if (username !== (user.username ?? '') || email.trim().toLowerCase() !== (user.email ?? '')) {
+        await act.mutateAsync({ fn: 'admin_set_login', args: { p_user_id: user.id, p_username: username, p_email: email.trim() || null } })
+      }
       await act.mutateAsync({ fn: 'admin_update_user', args: { p_user_id: user.id, p_full_name: name, p_role: role, p_track: role === 'student' ? track : null, p_batch: role === 'student' && batch ? batch : null, p_is_active: active } })
       const old = [...(user.permissions ?? [])].sort().join()
       if (isSuper && role === 'admin' && (user.role !== 'admin' || old !== [...perms].sort().join())) {
@@ -61,7 +68,16 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
   return (
     <Modal open={!!user} onClose={onClose} title={`Edit ${user?.full_name ?? ''}`} wide>
       <Form onSubmit={submit} className="flex flex-col gap-4">
-        <div><label className="label" htmlFor="en">Full name</label><input id="en" className="input" required value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /><Err for="en" /></div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div><label className="label" htmlFor="en">Full name</label><input id="en" className="input" required value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /><Err for="en" /></div>
+          {user && <UsernameField key={user.id} id="eu" value={username} onChange={setUsername} name={name} userId={user.id} />}
+        </div>
+        <div>
+          <label className="label" htmlFor="ee">Email <span className="font-normal text-ink-400">(optional)</span></label>
+          <input id="ee" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
+          <Err for="ee" />
+          <p className="mt-1 text-xs text-ink-400">{email.trim() ? 'They can sign in with the username or this email.' : 'Without an email they sign in with the username only.'}</p>
+        </div>
         <RoleFields role={role} setRole={setRole} roles={isSuper && !self ? ['student', 'admin', 'super_admin'] : [role]} track={track} setTrack={setTrack} batch={batch} setBatch={setBatch} batchOptions={myBatches}
           {...(isSuper ? { batches, setBatches } : {})} />
         {isSuper && role === 'admin' && <PermissionPicker value={perms} onChange={setPerms} />}

@@ -52,7 +52,7 @@ export default function StudentReport() {
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-extrabold">{profile.full_name}</h1>
           <div className="print-muted text-sm text-ink-300">
-            {profile.email} · {profile.track_id ? TRACK_BY_ID[profile.track_id].title : 'No field'} · {profile.batch === 'boys' ? 'Boys' : profile.batch === 'girls' ? 'Girls' : 'No batch'} batch
+            {[profile.username, profile.email].filter(Boolean).join(' · ')} · {profile.track_id ? TRACK_BY_ID[profile.track_id].title : 'No field'} · {profile.batch === 'boys' ? 'Boys' : profile.batch === 'girls' ? 'Girls' : 'No batch'} batch
             {!profile.is_active && ' · paused'}
           </div>
           {timingOf(profile.id) && <div className="mt-1"><TimingBadge t={timingOf(profile.id)!} today={pkDay()} full /></div>}
@@ -86,7 +86,7 @@ export default function StudentReport() {
 function studentCsv(p: Profile, month: string, xp: number, pct: number, rep: Rep, title: (id: string) => string, t?: StudentTiming): unknown[][] {
   const a = rep.attendance, o = rep.outreach
   return [
-    ['Student', p.full_name], ['Email', p.email], ['Field', p.track_id ? TRACK_BY_ID[p.track_id].title : ''], ['Batch', p.batch ?? ''],
+    ['Student', p.full_name], ['Username', p.username ?? ''], ['Email', p.email ?? ''], ['Field', p.track_id ? TRACK_BY_ID[p.track_id].title : ''], ['Batch', p.batch ?? ''],
     ['Custom timing', t ? `${timingText(t.days)}${rangeText(t) ? `, ${rangeText(t)}` : ''} (${t.reason})` : ''],
     ['Month', month], ['Placed at level', rep.placements?.[0] ? `${rep.placements[0].level_no} by ${rep.placements[0].by ?? 'trainer'} on ${rep.placements[0].at.slice(0, 10)}` : ''], ['Progress %', Math.round(pct * 100)], ['XP', xp],
     ['Present (incl. late)', a.present], ['Late', a.late], ['Absent', a.absent], ['Leave', a.leave],

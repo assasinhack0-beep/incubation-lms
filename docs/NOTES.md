@@ -182,6 +182,22 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   Students can no longer read `reach` (column grants). Person picker uses the already-loaded overview (no extra
   request, initials only). Student home now uses the inbox RPC instead of localStorage "seen".
 
+- [x] 19. (migration `20261227000000_usernames.sql` + Edge Function `login`, tests t/login.mjs + e2e/login.mjs)
+  Sign in with username or email. `profiles.username` (not null, check `^[a-z0-9_][a-z0-9._]{1,28}[a-z0-9_]$`,
+  no "..", unique index on lower()); backfilled from the email's local part, oldest account first (a BEFORE INSERT
+  trigger does the same for profiles created any other way, e.g. SQL Editor or test fixtures). Email optional:
+  `profiles.email` is null and auth.users gets `u-<id hex>@users.lms.brandwings.online` (`_placeholder_email`; id,
+  not username, so renames never collide; domain reserved for real emails). `_create_auth_user` takes p_username
+  (null = generated with `_username_free(_username_base(name))`: ayesha.khan, ayesha.khan2...).
+  `admin_create_user(..., p_username)`, `username_check(username, name, user)` (staff; valid/available/suggestion),
+  `admin_set_login(user, username, email)` (students: students.edit + scope; staff: super admin; switches the auth
+  email to a real one or back to the placeholder; audit `user.login`). admin_overview returns username.
+  Sign-in: no "@" -> POST functions/v1/login {username,password}. The function (service role) calls
+  `login_lookup` (limits: 30 failures/IP, 8/username in 15 min, table `login_failures`, IP stored as SHA-256 prefix),
+  then GoTrue password grant (X-Forwarded-For = client IP), `login_result`; returns only access/refresh tokens
+  (client `auth.setSession`, MFA aal1 -> MfaChallenge as with email). Failures: 400 invalid_credentials, padded to
+  >= 800 ms; 429 rate_limited. lookup/result: service_role only.
+
 ### Notes per item
 - 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);
   auto-`absent` rows at closing (slot `close`); `late_comers(month)` RPC (students: own batch; staff: `_staff_can_see`);

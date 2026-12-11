@@ -45,6 +45,10 @@ setHealthProbe(() => fetch(new URL('auth/v1/health', base).href, { headers: { ap
 // Retries are decided in one place instead (main.tsx: reads only, with backoff, when a retry can help).
 const rest = new PostgrestClient(new URL('rest/v1', base).href, { fetch: authFetch, retry: false })
 
+/** Base URL and public key, for the few calls that are not database or auth (the login function). */
+export const apiBase = base.href.replace(/\/$/, '')
+export const publicKey = apiKey
+
 export const supabase = {
   auth,
   from: rest.from.bind(rest),

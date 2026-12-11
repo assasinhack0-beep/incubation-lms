@@ -49,7 +49,7 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-xl">
-      <PageHeader title="Settings" subtitle={me.email} />
+      <PageHeader title="Settings" subtitle={[me.username && `Username: ${me.username}`, me.email].filter(Boolean).join(' · ')} />
       <div className="card p-5">
         <div className="mb-4 flex items-center gap-2 font-bold"><UserRound size={18} /> Profile</div>
         <button type="button" className="mb-4 flex items-center gap-3 rounded-xl text-left text-sm text-ink-300 hover:text-white" onClick={() => setPhoto(true)}>

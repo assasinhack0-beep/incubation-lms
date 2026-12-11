@@ -6,7 +6,10 @@ export type ProgressStatus = 'done' | 'submitted' | 'approved' | 'changes_reques
 
 export interface Profile {
   id: string
-  email: string
+  /** Empty for accounts that sign in with the username only. */
+  email: string | null
+  /** Unique, lowercase; signs in with it (Item 19). */
+  username: string
   full_name: string
   role: Role
   track_id: TrackId | null

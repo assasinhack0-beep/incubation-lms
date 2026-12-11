@@ -48,6 +48,14 @@ What the code and migrations already enforce, and the few switches that live in 
   reads only announcements addressed to them (plus, for staff, those for their own students); reads are stored per
   person and only the sender side sees "Read by X of Y" (`announcement_read_counts`, manage rights). Sends are
   rate-limited (40/h) and sends and deletes are audited.
+- **Sign in by username (item 19):** there is no public username-to-email lookup. The `login` Edge Function looks
+  the account up with the service role (`login_lookup`, not callable by anon or signed-in users), signs in with the
+  password through Supabase Auth and returns only the session tokens, never the email. Unknown username and wrong
+  password give the same answer in the same time (at least 800 ms). Failed attempts are limited per IP (30 in
+  15 min, stored only as a hash) and per username (8 in 15 min, unknown usernames too), and two-step sign-in still
+  applies. Usernames are changed only by staff with edit rights in scope (students) or the super admin (staff),
+  and every change is audited. Accounts without an email get an internal address on a reserved subdomain that is
+  never shown and cannot be entered as a real email.
 
 ## Enforced by the host (vercel.json; netlify.toml has the same rules)
 Content-Security-Policy (scripts only from the site, data only to `*.supabase.co`, no framing), HSTS,
