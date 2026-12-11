@@ -106,6 +106,7 @@ function StudentRoutes() {
       {/* Home, and links meant for trainers (e.g. after someone else signed in on this device). */}
       <Route path="/" element={<Navigate to="/app" replace />} />
       <Route path="/admin/*" element={<Navigate to="/app" replace />} />
+      <Route path="/login" element={<Navigate to="/app" replace />} />
     </Routes>
   )
 }
@@ -157,6 +158,7 @@ function AdminRoutes() {
       </Route>
       <Route path="/" element={<Navigate to="/admin" replace />} />
       <Route path="/app/*" element={<Navigate to="/admin" replace />} />
+      <Route path="/login" element={<Navigate to="/admin" replace />} />
     </Routes>
   )
 }

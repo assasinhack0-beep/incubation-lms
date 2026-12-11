@@ -123,7 +123,7 @@ export const pctText = (p: number | null | undefined) => (p == null ? '–' : `$
 
 export const CELL_STYLE: Record<CellKind, { bg: string; label: string; short: string; text?: string }> = {
   present: { bg: 'bg-emerald-500', label: 'Present', short: 'P', text: 'text-paper' },
-  late: { bg: 'bg-amber-500', label: 'Late', short: 'LT', text: 'text-paper' },
+  late: { bg: 'bg-amber-600', label: 'Late', short: 'LT', text: 'text-paper' },
   absent: { bg: 'bg-rose-500', label: 'Absent', short: 'A', text: 'text-paper' },
   missed: { bg: 'bg-rose-500/35', label: 'Not marked', short: 'A' },
   leave: { bg: 'bg-sky-500', label: 'Leave', short: 'L', text: 'text-paper' },
