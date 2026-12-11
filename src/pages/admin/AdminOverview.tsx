@@ -148,7 +148,7 @@ export default function AdminOverview() {
           </Empty>
         </div>
       ) : (
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((e, i) => <StudentCard key={e.s.id} {...e} i={i} />)}
         </div>
       )}
@@ -166,8 +166,8 @@ function StudentCard({ s, st, cur, lastActive, inactiveDays, att, i }: { s: Over
         <div className="relative flex items-start gap-3">
           <Avatar name={s.full_name} size={44} from={meta?.from} to={meta?.to} id={s.id} v={s.avatar_version} />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="truncate font-bold">{s.full_name}</span>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="min-w-0 truncate font-bold">{s.full_name}</span>
               {late && <LateBadge />}
               {s.pending_count > 0 && <span className="chip bg-amber-400/15 text-amber-300">{s.pending_count} to review</span>}
             </div>
