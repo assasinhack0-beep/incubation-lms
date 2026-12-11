@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Award, RefreshCw, ShieldX } from 'lucide-react'
-import { Modal, Spinner } from '../../../components/ui'
+import { Modal } from '../../../components/ui'
 import { Err, Form, FormError } from '../../../components/Form'
 import { CertPreview } from '../../../components/certificate/CertPreview'
 import { CertActions } from '../../../components/certificate/CertActions'
@@ -10,6 +10,7 @@ import { errorMessage } from '../../../lib/errors'
 import { pkDay } from '../../../lib/attendance'
 import type { Certificate, CertListRow } from '../../../lib/types'
 import type { CertAction } from './IssuedList'
+import { Busy } from '../../../components/Busy'
 
 export type Dialog = { kind: 'issue'; row: CertListRow } | { kind: CertAction; cert: Certificate } | null
 
@@ -45,7 +46,7 @@ export function CertDialogs({ dialog, nameNow, onClose }: { dialog: Dialog; name
           <p className="text-sm text-ink-300">{r.full_name} finished all {r.levels} levels. The certificate uses the name on their profile and the signatories in Settings → Certificates. They get a notification.</p>
           <StartDate value={start} onChange={setStart} hint="Leave empty to use the day they joined the app." />
           <FormError text={err} />
-          <button className="btn-primary w-full" disabled={issue.isPending}>{issue.isPending ? <Spinner /> : <Award size={16} />} Issue certificate</button>
+          <button className="btn-primary w-full" disabled={issue.isPending}><Busy busy={issue.isPending} text="Issuing…" icon={<Award size={16} />}>Issue certificate</Busy></button>
         </Form>
       </Modal>
     )
@@ -70,7 +71,7 @@ export function CertDialogs({ dialog, nameNow, onClose }: { dialog: Dialog; name
           </p>
           <StartDate value={start} onChange={setStart} hint={`Currently ${c.started_on}. Leave empty to keep it.`} />
           <FormError text={err} />
-          <button className="btn-primary w-full" disabled={reissue.isPending}>{reissue.isPending ? <Spinner /> : <RefreshCw size={16} />} Re-issue</button>
+          <button className="btn-primary w-full" disabled={reissue.isPending}><Busy busy={reissue.isPending} text="Re-issuing…" icon={<RefreshCw size={16} />}>Re-issue</Busy></button>
         </Form>
       </Modal>
     )
@@ -85,7 +86,7 @@ export function CertDialogs({ dialog, nameNow, onClose }: { dialog: Dialog; name
           <Err for="cert-reason" />
         </label>
         <FormError text={err} />
-        <button className="btn-primary w-full bg-rose-600" disabled={revoke.isPending}>{revoke.isPending ? <Spinner /> : <ShieldX size={16} />} Revoke certificate</button>
+        <button className="btn-primary w-full bg-rose-600" disabled={revoke.isPending}><Busy busy={revoke.isPending} text="Revoking…" icon={<ShieldX size={16} />}>Revoke certificate</Busy></button>
       </Form>
     </Modal>
   )

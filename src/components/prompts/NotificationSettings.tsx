@@ -7,9 +7,10 @@ import { qk, useAppConfig } from '../../lib/queries'
 import { supabase, errorMessage } from '../../lib/supabase'
 import { disablePush, enablePush, type PushState } from '../../lib/pwa'
 import { isStaff } from '../../lib/perms'
-import { Spinner, Switch, cx } from '../ui'
+import { Switch, cx } from '../ui'
 import { usePushState } from './usePush'
 import { IOSInstallModal } from './IOSInstallModal'
+import { Busy } from '../Busy'
 
 const TYPES: Record<'student' | 'admin', [string, string, string][]> = {
   student: [
@@ -89,7 +90,7 @@ export function NotificationSettings() {
             <span className={cx('flex-1 text-sm', state === 'on' ? 'text-emerald-300' : 'text-ink-300')}>{state ? statusText[state] : '…'}</span>
             {state === 'on' && <button className="btn-ghost py-2" onClick={test}><BellRing size={15} /> Send test</button>}
             {state === 'on' && <button className="btn-ghost py-2" onClick={() => device(false)} disabled={busy}><BellOff size={15} /> Turn off</button>}
-            {state === 'off' && <button className="btn-primary py-2" onClick={() => device(true)} disabled={busy}>{busy ? <Spinner /> : <Bell size={15} />} Turn on</button>}
+            {state === 'off' && <button className="btn-primary py-2" onClick={() => device(true)} disabled={busy}><Busy busy={busy} text="Turning on…" icon={<Bell size={15} />}>Turn on</Busy></button>}
             {state === 'needs-install' && <button className="btn-primary py-2" onClick={() => setIosHelp(true)}><SquarePlus size={15} /> How to install</button>}
           </div>
           <div className="mt-4 flex flex-col divide-y divide-white/[0.05]">

@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { m } from 'motion/react'
 import { LogIn } from 'lucide-react'
 import { supabase, errorMessage } from '../lib/supabase'
 import { TRACKS } from '../content'
 import { Brand } from '../components/Layout'
-import { FieldError, Spinner } from '../components/ui'
+import { FieldError } from '../components/ui'
 import { SESSION_ENDED } from '../auth/AuthProvider'
 import { TRACK_ICON } from '../components/trackIcon'
 import { ThemeToggle } from '../components/ThemeControls'
 import { useTitle } from '../lib/useTitle'
 import { signInWithUsername, USERNAME_RE } from '../lib/login'
+import { Busy } from '../components/Busy'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -18,6 +19,7 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
+  const inFlight = useRef(false)
   const [error, setError] = useState('')
   // Read after hydration so the build's prerendered page still matches the first render.
   const [ended, setEnded] = useState(false)
@@ -33,7 +35,8 @@ export default function Login() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setTouched({ email: true, password: true })
-    if (emailProblem || passwordProblem) return
+    if (emailProblem || passwordProblem || inFlight.current) return
+    inFlight.current = true
     setBusy(true)
     setError('')
     try {
@@ -46,6 +49,7 @@ export default function Login() {
     } catch (err) {
       setError(errorMessage(err))
     } finally {
+      inFlight.current = false
       setBusy(false)
     }
   }
@@ -102,7 +106,7 @@ export default function Login() {
               {error}
             </m.p>
           )}
-          <button className="btn-primary mt-6 w-full" disabled={busy}>{busy ? <Spinner /> : <LogIn size={16} />} Sign in</button>
+          <button className="btn-primary mt-6 w-full" disabled={busy}><Busy busy={busy} text="Signing in…" icon={<LogIn size={16} />}>Sign in</Busy></button>
           <p className="mt-4 text-center text-xs text-ink-400">Forgot your password? Ask your trainer to reset it.</p>
         </form>
       </div>

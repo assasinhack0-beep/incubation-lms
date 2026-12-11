@@ -3,10 +3,11 @@ import { toast } from 'sonner'
 import { Award, Eye, Save } from 'lucide-react'
 import { useCertSettings, useSaveCertSettings } from '../../../lib/queries/certificates'
 import { errorMessage } from '../../../lib/errors'
-import { Modal, Spinner } from '../../../components/ui'
+import { Modal } from '../../../components/ui'
 import { CertPreview } from '../../../components/certificate/CertPreview'
 import type { Certificate, CertSettings } from '../../../lib/types'
 import { CertAssetField } from './CertAssetField'
+import { Busy } from '../../../components/Busy'
 
 type Who = 'director' | 'boys' | 'girls'
 const WHO: [Who, string, string][] = [
@@ -74,7 +75,7 @@ export function CertificateSetup() {
         </fieldset>
       ))}
       <div className="mt-4 flex flex-wrap gap-2">
-        <button className="btn-primary" onClick={submit} disabled={save.isPending}>{save.isPending ? <Spinner /> : <Save size={16} />} Save</button>
+        <button className="btn-primary" onClick={submit} disabled={save.isPending}><Busy busy={save.isPending} text="Saving…" icon={<Save size={16} />}>Save</Busy></button>
         <button className="btn-ghost" onClick={() => setPreview(true)}><Eye size={16} /> Preview</button>
       </div>
       <Modal open={preview} onClose={() => setPreview(false)} title="Sample certificate" wide>

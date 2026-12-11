@@ -8,11 +8,12 @@ import { errorMessage } from '../../../lib/supabase'
 import { useCan, type Perm } from '../../../lib/perms'
 import type { TrackId } from '../../../content'
 import type { Batch, Profile, Role } from '../../../lib/types'
-import { Modal, Spinner } from '../../../components/ui'
+import { Modal } from '../../../components/ui'
 import { Err, Form, FormError } from '../../../components/Form'
 import { RoleFields } from './RoleFields'
 import { PermissionPicker } from './PermissionPicker'
 import { UsernameField } from './UsernameField'
+import { Busy } from '../../../components/Busy'
 
 export function EditUserModal({ user, onClose }: { user: Profile | null; onClose: () => void }) {
   const act = useAdminAction()
@@ -89,7 +90,7 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
           Active (inactive accounts cannot use the app)
         </label>
         <FormError text={failed} />
-        <button className="btn-primary" disabled={act.isPending}>{act.isPending ? <Spinner /> : <Pencil size={16} />} Save changes</button>
+        <button className="btn-primary" disabled={act.isPending}><Busy busy={act.isPending} text="Saving…" icon={<Pencil size={16} />}>Save changes</Busy></button>
       </Form>
     </Modal>
   )

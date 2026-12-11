@@ -1,7 +1,8 @@
 import { Bug } from 'lucide-react'
 import { useClientErrors } from '../lib/queries/paged'
-import { Empty, PageLoader, Spinner } from './ui'
+import { Empty, PageLoader } from './ui'
 import { errorMessage } from '../lib/errors'
+import { Busy } from './Busy'
 
 const KIND: Record<string, string> = { crash: 'Page crash', request: 'Request failed', error: 'Error' }
 const when = (s: string) => new Date(s).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
@@ -30,7 +31,7 @@ export function ClientErrors() {
       </div>
       {q.hasNextPage && (
         <button className="btn-ghost mx-auto mt-4 flex" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
-          {q.isFetchingNextPage && <Spinner />} Load more
+          <Busy busy={q.isFetchingNextPage} text="Loading…">Load more</Busy>
         </button>
       )}
     </>

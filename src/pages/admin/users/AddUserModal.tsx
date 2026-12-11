@@ -6,13 +6,14 @@ import { errorMessage, supabase } from '../../../lib/supabase'
 import { useCan, type Perm } from '../../../lib/perms'
 import type { TrackId } from '../../../content'
 import type { Batch, Role } from '../../../lib/types'
-import { Modal, Spinner } from '../../../components/ui'
+import { Modal } from '../../../components/ui'
 import { Err, Form, FormError } from '../../../components/Form'
 import { RoleFields } from './RoleFields'
 import { PermissionPicker } from './PermissionPicker'
 import { genPassword } from './password'
 import { publicOrigin } from '../../../lib/publicUrl'
 import { UsernameField } from './UsernameField'
+import { Busy } from '../../../components/Busy'
 
 export function AddUserModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const act = useAdminAction()
@@ -92,7 +93,7 @@ export function AddUserModal({ open, onClose }: { open: boolean; onClose: () => 
           <RoleFields role={role} setRole={setRole} roles={isSuper ? ['student', 'admin', 'super_admin'] : ['student']} track={track} setTrack={setTrack} batch={batch} setBatch={setBatch} batchOptions={myBatches} batches={batches} setBatches={setBatches} />
           {role === 'admin' && <PermissionPicker value={perms} onChange={setPerms} />}
           <FormError text={act.error ? errorMessage(act.error) : ''} />
-          <button className="btn-primary mt-2" disabled={act.isPending}>{act.isPending ? <Spinner /> : <UserPlus size={16} />} Create account</button>
+          <button className="btn-primary mt-2" disabled={act.isPending}><Busy busy={act.isPending} text="Creating…" icon={<UserPlus size={16} />}>Create account</Busy></button>
         </Form>
       )}
     </Modal>

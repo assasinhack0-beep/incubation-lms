@@ -6,8 +6,8 @@ import { audienceOptions, isRecipient, parseTarget, reachablePeople } from '../.
 import { useAuth } from '../../../auth/AuthProvider'
 import { useCan } from '../../../lib/perms'
 import { errorMessage } from '../../../lib/supabase'
-import { Spinner } from '../../../components/ui'
 import { PersonPicker } from './PersonPicker'
+import { Busy } from '../../../components/Busy'
 
 /** Write and send. The list of audiences and people follows the sender's rights (enforced again in the database). */
 export function Composer() {
@@ -66,7 +66,7 @@ export function Composer() {
       )}
       <div className="mt-4 flex justify-end">
         <button className="btn-primary" onClick={send} disabled={create.isPending || (audience === 'person' && !person)}>
-          {create.isPending ? <Spinner /> : <Send size={16} />} {audience === 'person' ? 'Send' : `Send to ${reach}`}
+          <Busy busy={create.isPending} text="Sending…" icon={<Send size={16} />}>{audience === 'person' ? 'Send' : `Send to ${reach}`}</Busy>
         </button>
       </div>
     </div>

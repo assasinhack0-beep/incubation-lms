@@ -4,7 +4,8 @@ import { BellRing, Copy, KeyRound, RefreshCw, TriangleAlert } from 'lucide-react
 import { useAdminSettings, usePushStatus, useSaveSettings } from '../../../lib/queries'
 import { bytesToB64u } from '../../../lib/pwa'
 import { errorMessage } from '../../../lib/supabase'
-import { Modal, Spinner, cx } from '../../../components/ui'
+import { Modal, cx } from '../../../components/ui'
+import { Busy } from '../../../components/Busy'
 
 /** VAPID keys (made in this browser) and delivery status for Web Push. */
 export function PushSetup() {
@@ -53,7 +54,7 @@ export function PushSetup() {
       </div>
 
       {!q.data?.vapid_public_key ? (
-        <button className="btn-primary mt-4" onClick={generate} disabled={busy || !subject.trim()}>{busy ? <Spinner /> : <KeyRound size={16} />} Generate keys</button>
+        <button className="btn-primary mt-4" onClick={generate} disabled={busy || !subject.trim()}><Busy busy={busy} text="Generating…" icon={<KeyRound size={16} />}>Generate keys</Busy></button>
       ) : (
         <>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">

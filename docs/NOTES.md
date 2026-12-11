@@ -213,6 +213,19 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   permissions, view-only trainer) reads the sidebar at 1280, then at 375 and 412 px, as a browser tab and as the
   installed app (display-mode standalone answered true), taps every destination (tab or More), checks it renders
   (heading + content), no sideways scroll (scrollWidth vs screen width), badges; sub-pages; modals at 360 px.
+- [x] 21. (no SQL; test e2e/loading.mjs) Clear loading feedback. `components/Busy.tsx`: every slow action button
+  (save / send / upload / issue / delete / sign in / verify …) shows a spinner + verb ("Saving…", "Sending…",
+  "Uploading…"); both labels share one grid cell, so the button never changes size; the button gets aria-busy and the
+  verb is announced once in a shared polite live region (#live-status). Buttons are disabled while busy; sign-in also
+  has a ref guard, so a double click or Enter sends one request, and the form keeps what was typed on an error.
+  `components/BrandLoader.tsx`: full-screen Ajrak mark with a gentle pulse, fades in after 150 ms (a fast start never
+  flashes it), used while the session + profile load (app start and right after sign-in) and as "Signing out…"
+  (blocks the screen until done, then the sign-in page with a "Signed out" toast). Before the JS arrives, a signed-in
+  device sees the same mark (CSS on `[data-auth]`), not the prerendered sign-in form. `components/TopProgress.tsx`:
+  2 px fixed bar at the top when a page change is still loading after 300 ms (lazy page code or a first data load;
+  cached pages and background refreshes never show it), main gets aria-busy meanwhile; pages keep their skeletons.
+  prefers-reduced-motion: no pulse, the bar is static. e2e/loading.mjs runs on a throttled network (CDP: 400 ms
+  latency, ~1.5 Mbit/s) with held API calls: desktop dark + light, 375 px browser, 412 px installed app, reduced motion.
 
 ### Notes per item
 - 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);

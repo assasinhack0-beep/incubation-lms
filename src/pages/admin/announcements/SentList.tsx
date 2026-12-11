@@ -9,7 +9,8 @@ import { useAuth } from '../../../auth/AuthProvider'
 import { useCan } from '../../../lib/perms'
 import { errorMessage } from '../../../lib/supabase'
 import type { Announcement, Batch } from '../../../lib/types'
-import { Empty, Modal, PageLoader, Spinner } from '../../../components/ui'
+import { Empty, Modal, PageLoader } from '../../../components/ui'
+import { Busy } from '../../../components/Busy'
 
 /** Sent announcements, newest first, with "Read by X of Y" (one request for the whole page). */
 export function SentList() {
@@ -60,7 +61,7 @@ export function SentList() {
         })}
       </AnimatePresence>
       {list.hasNextPage && (
-        <button className="btn-ghost mx-auto" onClick={() => list.fetchNextPage()} disabled={list.isFetchingNextPage}>{list.isFetchingNextPage && <Spinner />} Load older</button>
+        <button className="btn-ghost mx-auto" onClick={() => list.fetchNextPage()} disabled={list.isFetchingNextPage}><Busy busy={list.isFetchingNextPage} text="Loading…">Load older</Busy></button>
       )}
       <Modal open={!!confirm} onClose={() => setConfirm(null)} title="Delete announcement?">
         <p className="text-sm text-ink-300">It disappears for everyone it was sent to. Notifications already delivered stay on their phones.</p>

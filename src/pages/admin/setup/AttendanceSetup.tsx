@@ -5,7 +5,8 @@ import { ExternalLink, LocateFixed, MapPin, Save } from 'lucide-react'
 import { useAdminSettings, useBatchSchedules, useSaveSettings } from '../../../lib/queries'
 import { WEEKDAYS, getBestPosition } from '../../../lib/attendance'
 import { errorMessage } from '../../../lib/supabase'
-import { Spinner, cx } from '../../../components/ui'
+import { cx } from '../../../components/ui'
+import { Busy } from '../../../components/Busy'
 
 const hhmm = (t: string | null) => (t ? t.slice(0, 5) : '')
 
@@ -116,7 +117,7 @@ export function AttendanceSetup() {
       </div>
       </>}
 
-      <button className="btn-primary mt-5" onClick={submit} disabled={save.isPending}>{save.isPending ? <Spinner /> : <Save size={16} />} Save attendance settings</button>
+      <button className="btn-primary mt-5" onClick={submit} disabled={save.isPending}><Busy busy={save.isPending} text="Saving…" icon={<Save size={16} />}>Save attendance settings</Busy></button>
       {q.data?.att_since && <p className="mt-2 text-xs text-ink-400">Attendance counted since {q.data.att_since}.</p>}
     </div>
   )

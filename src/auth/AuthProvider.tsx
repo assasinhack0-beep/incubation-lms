@@ -9,6 +9,7 @@ import { forgetDevice } from '../lib/pwa'
 import { clearProfile, saveProfile, sessionUserId } from '../lib/bootCache'
 import { clearSnapshots } from '../lib/snapshot'
 import type { Profile } from '../lib/types'
+import { BrandLoader } from '../components/BrandLoader'
 
 interface AuthCtx {
   session: Session | null
@@ -35,6 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const manual = useRef(false)
+  const [signingOut, setSigningOut] = useState(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -86,14 +88,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     mfaNeeded: mfa === 'needed',
     refreshMfa,
     signOut: async () => {
+      if (signingOut) return
+      // Item 21: the screen says "Signing out…" and blocks taps until it is done.
+      setSigningOut(true)
       toast.dismiss()
-      await forgetDevice(uid)
-      manual.current = true
-      await supabase.auth.signOut()
-      navigate('/', { replace: true })
+      try {
+        await forgetDevice(uid).catch(() => {})
+        manual.current = true
+        await supabase.auth.signOut()
+      } finally {
+        navigate('/', { replace: true })
+        setSigningOut(false)
+        toast.success('Signed out')
+      }
     },
   }
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+  return (
+    <Ctx.Provider value={value}>
+      {children}
+      {signingOut && <BrandLoader label="Signing out…" />}
+    </Ctx.Provider>
+  )
 }
 
 export function useAuth() {

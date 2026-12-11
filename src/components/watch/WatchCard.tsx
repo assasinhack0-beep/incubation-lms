@@ -5,8 +5,9 @@ import { useMyWatch, useWatchRefresh } from '../../lib/queries'
 import { errorMessage } from '../../lib/supabase'
 import { timeAgo } from '../../lib/progress'
 import type { WatchReason } from '../../lib/types'
-import { Avatar, Spinner, cx } from '../ui'
+import { Avatar, cx } from '../ui'
 import { plain } from '../../lib/plain'
+import { Busy } from '../Busy'
 
 const TONE: Record<WatchReason['code'], string> = {
   absent: 'bg-rose-500/15 text-rose-300',
@@ -36,7 +37,7 @@ export function WatchCard() {
           </div>
         </div>
         <button className="btn-ghost text-sm" onClick={run} disabled={refresh.isPending || !!writing}>
-          {refresh.isPending || writing ? <Spinner /> : <RefreshCw size={15} />} {writing ? 'AI is writing…' : 'Check now'}
+          <Busy busy={refresh.isPending || !!writing} text={writing ? 'AI is writing…' : 'Checking…'} icon={<RefreshCw size={15} />}>Check now</Busy>
         </button>
       </div>
       {!w ? (

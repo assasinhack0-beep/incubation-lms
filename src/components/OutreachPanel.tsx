@@ -6,10 +6,11 @@ import { useOutreach, useSaveOutreach } from '../lib/queries'
 import { OUTREACH_CHANNELS, OUTREACH_RESULTS, dayKey, touches } from '../lib/progress'
 import type { OutreachLog } from '../lib/types'
 import { errorMessage } from '../lib/supabase'
-import { PageLoader, ProgressRing, Spinner, StatCard, cx } from './ui'
+import { PageLoader, ProgressRing, StatCard, cx } from './ui'
 import { burst } from './celebrate'
 import { Stepper } from './Stepper'
 import { useOutreachStats } from '../lib/useOutreachStats'
+import { Busy } from './Busy'
 
 type Draft = Omit<OutreachLog, 'student_id'>
 
@@ -107,7 +108,7 @@ export function OutreachPanel({ studentId, editable }: { studentId: string; edit
               </div>
               <textarea className="input mt-4 min-h-20" placeholder="Notes: which message worked, who replied, what to try tomorrow…" value={draft.notes ?? ''} onChange={(e) => set('notes', e.target.value)} maxLength={1000} />
               <button className="btn-primary mt-3 w-full sm:w-auto" onClick={onSave} disabled={save.isPending}>
-                {save.isPending ? <Spinner /> : <Save size={16} />} Save {day === today ? "today's" : day} log
+                <Busy busy={save.isPending} text="Saving…" icon={<Save size={16} />}>Save {day === today ? "today's" : day} log</Busy>
               </button>
             </div>
           </div>

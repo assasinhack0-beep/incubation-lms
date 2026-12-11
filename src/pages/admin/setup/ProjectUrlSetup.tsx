@@ -4,7 +4,8 @@ import { Link2 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAdminSettings, qk } from '../../../lib/queries'
 import { errorMessage, supabase } from '../../../lib/supabase'
-import { Spinner } from '../../../components/ui'
+
+import { Busy } from '../../../components/Busy'
 
 const base = String(import.meta.env.VITE_SUPABASE_URL ?? '').replace(/\/+$/, '')
 
@@ -37,7 +38,7 @@ export function ProjectUrlSetup() {
           ? <>Notifications, reminders and AI review still call <code className="rounded bg-white/10 px-1 text-xs">{new URL(s.push_url).host}</code>, not this project.</>
           : <>Notifications, reminders and AI review are waiting for this project's address.</>}
       </p>
-      <button className="btn-primary mt-3" onClick={fix} disabled={busy}>{busy ? <Spinner /> : <Link2 size={16} />} Use this project</button>
+      <button className="btn-primary mt-3" onClick={fix} disabled={busy}><Busy busy={busy} text="Saving…" icon={<Link2 size={16} />}>Use this project</Busy></button>
     </div>
   )
 }

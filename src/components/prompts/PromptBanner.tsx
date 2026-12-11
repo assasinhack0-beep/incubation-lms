@@ -5,9 +5,10 @@ import { Bell, BellRing, Download, Smartphone, SquarePlus, X } from 'lucide-reac
 import { useAppConfig } from '../../lib/queries'
 import { errorMessage } from '../../lib/supabase'
 import { dismiss, dismissedRecently, enablePush, isIOS, isStandalone, promptInstall, useCanInstall } from '../../lib/pwa'
-import { Spinner, cx } from '../ui'
+import { cx } from '../ui'
 import { usePushState } from './usePush'
 import { IOSInstallModal } from './IOSInstallModal'
+import { Busy } from '../Busy'
 
 /** One banner at a time: turn on notifications, or install the app. */
 export function PromptBanner() {
@@ -45,7 +46,7 @@ export function PromptBanner() {
     push: {
       icon: <BellRing size={18} />, color: 'border-violet-400/30', tint: 'var(--color-violet-500)',
       text: 'Get notified when your work is reviewed.',
-      action: <button className="btn-primary py-2" onClick={turnOn} disabled={busy}>{busy ? <Spinner /> : <Bell size={15} />} Turn on</button>,
+      action: <button className="btn-primary py-2" onClick={turnOn} disabled={busy}><Busy busy={busy} text="Turning on…" icon={<Bell size={15} />}>Turn on</Busy></button>,
     },
     ios: {
       icon: <Smartphone size={18} />, color: 'border-cyan-400/30', tint: 'var(--color-cyan-500)',

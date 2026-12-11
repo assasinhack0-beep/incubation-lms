@@ -4,7 +4,8 @@ import { useSetAttendance } from '../../lib/queries'
 import { CELL_STYLE, dayLabel } from '../../lib/attendance'
 import { errorMessage } from '../../lib/supabase'
 import type { AttendanceRow, AttendanceStatus } from '../../lib/types'
-import { Modal, Spinner, cx } from '../ui'
+import { Modal, cx } from '../ui'
+import { Busy } from '../Busy'
 
 /** Trainer sets (or clears) one student's attendance for one day, with an optional note. */
 export function OverrideModal({ open, onClose, studentId, studentName, day, current }: {
@@ -47,7 +48,7 @@ function OverrideForm({ onClose, studentId, day, current }: { onClose: () => voi
       <input id="att-note" className="input" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="e.g. GPS problem, was in class" disabled={status === null} />
       <div className="mt-5 flex justify-end gap-2">
         <button className="btn-ghost" onClick={onClose}>Cancel</button>
-        <button className="btn-primary" onClick={save} disabled={set.isPending}>{set.isPending && <Spinner />} Save</button>
+        <button className="btn-primary" onClick={save} disabled={set.isPending}><Busy busy={set.isPending} text="Saving…">Save</Busy></button>
       </div>
     </div>
   )

@@ -5,10 +5,11 @@ import { ClientErrors } from '../../components/ClientErrors'
 import { useAuditLog } from '../../lib/queries'
 import type { AuditRow } from '../../lib/types'
 import { PageHeader } from '../../components/Layout'
-import { Empty, PageLoader, Spinner } from '../../components/ui'
+import { Empty, PageLoader } from '../../components/ui'
 import { useTitle } from '../../lib/useTitle'
 import { throwIfFailed } from '../../lib/errors'
 import { plain } from '../../lib/plain'
+import { Busy } from '../../components/Busy'
 
 const ACTION: Record<string, string> = {
   'user.create': 'added', 'user.update': 'edited', 'user.permissions': 'changed permissions of',
@@ -53,7 +54,7 @@ export default function AdminAudit() {
       )}
       {tab === 'changes' && q.hasNextPage && (
         <button className="btn-ghost mx-auto mt-4 flex" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
-          {q.isFetchingNextPage && <Spinner />} Load more
+          <Busy busy={q.isFetchingNextPage} text="Loading…">Load more</Busy>
         </button>
       )}
     </div>

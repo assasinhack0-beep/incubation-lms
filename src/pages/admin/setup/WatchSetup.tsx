@@ -3,7 +3,8 @@ import { toast } from 'sonner'
 import { Eye, Save } from 'lucide-react'
 import { useAdminSettings, useSaveSettings } from '../../../lib/queries'
 import { errorMessage } from '../../../lib/supabase'
-import { Spinner } from '../../../components/ui'
+
+import { Busy } from '../../../components/Busy'
 
 const FIELDS = [
   ['watch_idle_days', 'No activity for (days)', 1, 30],
@@ -55,7 +56,7 @@ export function WatchSetup() {
         ))}
       </div>
       <p className="mt-2 text-xs text-ink-400">Outreach dropping = this week below half of last week (when last week had 20+ touches).</p>
-      <button className="btn-primary mt-4" onClick={submit} disabled={save.isPending}>{save.isPending ? <Spinner /> : <Save size={16} />} Save</button>
+      <button className="btn-primary mt-4" onClick={submit} disabled={save.isPending}><Busy busy={save.isPending} text="Saving…" icon={<Save size={16} />}>Save</Busy></button>
     </div>
   )
 }

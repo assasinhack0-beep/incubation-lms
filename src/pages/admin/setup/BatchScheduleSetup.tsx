@@ -5,7 +5,8 @@ import { useBatchSchedules, useSaveSchedule, type BatchScheduleRow } from '../..
 import { WEEKDAYS } from '../../../lib/attendance'
 import { batchLabel, useCan } from '../../../lib/perms'
 import { errorMessage } from '../../../lib/supabase'
-import { Spinner, cx } from '../../../components/ui'
+import { cx } from '../../../components/ui'
+import { Busy } from '../../../components/Busy'
 
 const hhmm = (t: string | null) => (t ? t.slice(0, 5) : '')
 type Form = { att_start: string; att_end: string; att_late_after: string; remind_1: string; remind_2: string; att_days: number[] }
@@ -64,7 +65,7 @@ function BatchCard({ row }: { row: BatchScheduleRow }) {
           </button>
         ))}
       </div>
-      <button className="btn-primary mt-4" onClick={submit} disabled={save.isPending}>{save.isPending ? <Spinner /> : <Save size={16} />} Save {batchLabel(row.batch)} times</button>
+      <button className="btn-primary mt-4" onClick={submit} disabled={save.isPending}><Busy busy={save.isPending} text="Saving…" icon={<Save size={16} />}>Save {batchLabel(row.batch)} times</Busy></button>
     </div>
   )
 }

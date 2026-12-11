@@ -1,7 +1,8 @@
 import { m } from 'motion/react'
 import { Send } from 'lucide-react'
 import type { Task } from '../../content'
-import { FieldError, Spinner } from '../ui'
+import { FieldError } from '../ui'
+import { Busy } from '../Busy'
 
 /** Student's link / written answer box with Submit (or Resubmit / Update). */
 export function ProofForm({ task, proof, setProof, submit, pending, label, onCancel, error }: {
@@ -19,7 +20,7 @@ export function ProofForm({ task, proof, setProof, submit, pending, label, onCan
               <FieldError id={`${id}-err`} text={error} />
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <button className="btn-primary" onClick={submit} disabled={pending}>
-                  {pending ? <Spinner /> : <Send size={15} />} {label}
+                  <Busy busy={pending} text="Sending…" icon={<Send size={15} />}>{label}</Busy>
                 </button>
                 {onCancel && <button className="btn-ghost" onClick={onCancel}>Cancel</button>}
                 {task.hint && <span className="text-xs text-ink-400">{task.hint}</span>}

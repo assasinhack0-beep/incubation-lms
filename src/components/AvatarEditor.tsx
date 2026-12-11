@@ -4,7 +4,8 @@ import { Camera, Check, ImagePlus, Trash2 } from 'lucide-react'
 import { loadImage, renderAvatar } from '../lib/avatar'
 import { useSetAvatar } from '../lib/queries/avatar'
 import { errorMessage } from '../lib/supabase'
-import { Avatar, Modal, Spinner } from './ui'
+import { Avatar, Modal } from './ui'
+import { Busy } from './Busy'
 
 const VP = 240 // crop viewport, CSS px
 
@@ -85,7 +86,7 @@ export function AvatarEditor({ userId, name, version, open, onClose }: {
           <p className="text-xs text-ink-400">Drag to position. Saved as a small square photo.</p>
           <div className="flex w-full gap-2">
             <button className="btn-ghost flex-1" onClick={() => fileRef.current?.click()} disabled={set.isPending}><ImagePlus size={16} /> Other photo</button>
-            <button className="btn-primary flex-1" onClick={save} disabled={set.isPending}>{set.isPending ? <Spinner /> : <Check size={16} />} Save photo</button>
+            <button className="btn-primary flex-1" onClick={save} disabled={set.isPending}><Busy busy={set.isPending} text="Uploading…" icon={<Check size={16} />}>Save photo</Busy></button>
           </div>
         </div>
       ) : (
@@ -94,7 +95,7 @@ export function AvatarEditor({ userId, name, version, open, onClose }: {
           <p className="text-center text-sm text-ink-300">Use a clear photo of your face. JPG, PNG or WebP, up to 2 MB. Everyone in the app can see it.</p>
           <div className="flex w-full gap-2">
             <button className="btn-primary flex-1" onClick={() => fileRef.current?.click()}><Camera size={16} /> {version ? 'Change photo' : 'Choose photo'}</button>
-            {!!version && <button className="btn-ghost" onClick={remove} disabled={set.isPending}>{set.isPending ? <Spinner /> : <Trash2 size={16} />} Remove</button>}
+            {!!version && <button className="btn-ghost" onClick={remove} disabled={set.isPending}><Busy busy={set.isPending} text="Removing…" icon={<Trash2 size={16} />}>Remove</Busy></button>}
           </div>
         </div>
       )}

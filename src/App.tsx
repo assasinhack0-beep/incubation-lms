@@ -5,6 +5,7 @@ import { useAuth } from './auth/AuthProvider'
 import { configMissing } from './lib/supabase'
 import { Layout, type NavItem } from './components/Layout'
 import { Empty, PageLoader } from './components/ui'
+import { BrandLoader } from './components/BrandLoader'
 import { useLeaveRequests, useReviewQueue } from './lib/queries'
 import { useStudentTrack } from './lib/useStudentTrack'
 import Login from './pages/Login'
@@ -49,7 +50,7 @@ export default function App() {
       </div>
     )
   }
-  if (loading) return <PageLoader />
+  if (loading) return <BrandLoader />
   if (!session) return <Login />
   if (mfaNeeded) return <MfaChallenge />
   if (profileError && explain(profileError).kind !== 'missing') {

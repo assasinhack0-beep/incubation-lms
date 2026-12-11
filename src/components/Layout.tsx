@@ -4,7 +4,8 @@ import { ErrorBoundary } from './ErrorBoundary'
 import { m } from 'motion/react'
 import { Lock, LogOut, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
-import { Avatar, PageLoader, cx } from './ui'
+import { Avatar, cx } from './ui'
+import { RouteFallback, TopProgress } from './TopProgress'
 import { CelebrationHost } from './celebrate'
 import { PromptBanner, usePushSync } from './prompts'
 import { TRACK_BY_ID } from '../content'
@@ -36,6 +37,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
 
   return (
     <div className="flex min-h-full">
+      <TopProgress />
       {/* Desktop sidebar */}
       <aside className="print:hidden sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/[0.09] bg-ink-850 p-4 lg:flex">
         <div className="ajrak -mx-4 -mt-4 border-b border-white/[0.09] px-4 pt-5 pb-4"><Brand /></div>
@@ -105,7 +107,7 @@ export function Layout({ nav }: { nav: NavItem[] }) {
           <PromptBanner />
           {/* CSS slide only (no fade): content is visible from the first frame, so LCP is not delayed. */}
           <div key={loc.pathname} className="page-in">
-            <ErrorBoundary><Suspense fallback={<PageLoader />}><FrozenOutlet /></Suspense></ErrorBoundary>
+            <ErrorBoundary><Suspense fallback={<RouteFallback />}><FrozenOutlet /></Suspense></ErrorBoundary>
           </div>
         </main>
 

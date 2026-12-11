@@ -4,9 +4,10 @@ import { Copy, KeyRound, Shuffle } from 'lucide-react'
 import { useAdminAction } from '../../../lib/queries'
 import { errorMessage } from '../../../lib/supabase'
 import type { Profile } from '../../../lib/types'
-import { Modal, Spinner } from '../../../components/ui'
+import { Modal } from '../../../components/ui'
 import { Err, Form, FormError } from '../../../components/Form'
 import { genPassword } from './password'
+import { Busy } from '../../../components/Busy'
 
 export function ResetPasswordModal({ user, onClose }: { user: Profile | null; onClose: () => void }) {
   const act = useAdminAction()
@@ -42,7 +43,7 @@ export function ResetPasswordModal({ user, onClose }: { user: Profile | null; on
           </div>
           <Err for="rp-pw" />
           <FormError text={act.error ? errorMessage(act.error) : ''} />
-          <button className="btn-primary" disabled={act.isPending}>{act.isPending ? <Spinner /> : <KeyRound size={16} />} Reset password</button>
+          <button className="btn-primary" disabled={act.isPending}><Busy busy={act.isPending} text="Resetting…" icon={<KeyRound size={16} />}>Reset password</Busy></button>
         </Form>
       )}
     </Modal>

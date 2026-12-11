@@ -7,12 +7,13 @@ import { supabase, errorMessage } from '../../lib/supabase'
 import { qk } from '../../lib/queries'
 import { can, isStaff } from '../../lib/perms'
 import { PageHeader } from '../../components/Layout'
-import { Avatar, Spinner, TrackBadge } from '../../components/ui'
+import { Avatar, TrackBadge } from '../../components/ui'
 import { AvatarEditor } from '../../components/AvatarEditor'
 import { TwoStepCard } from '../../components/TwoStepCard'
 import { InstallCard, NotificationSettings } from '../../components/prompts'
 import { AppearanceCard } from '../../components/ThemeControls'
 import { useTitle } from '../../lib/useTitle'
+import { Busy } from '../../components/Busy'
 
 const AdminSetup = lazy(() => import('../admin/setup/AdminSetup'))
 
@@ -64,7 +65,7 @@ export default function SettingsPage() {
             Field: <TrackBadge id={me.track_id} /> {me.batch && <span className="chip bg-white/5 capitalize">{me.batch} batch</span>}
           </div>
         )}
-        <button className="btn-primary mt-4" onClick={saveName} disabled={busy !== null}>{busy === 'name' ? <Spinner /> : <Save size={16} />} Save</button>
+        <button className="btn-primary mt-4" onClick={saveName} disabled={busy !== null}><Busy busy={busy === 'name'} text="Saving…" icon={<Save size={16} />}>Save</Busy></button>
       </div>
       <div className="card mt-5 p-5">
         <div className="mb-4 flex items-center gap-2 font-bold"><KeyRound size={18} /> Change password</div>
@@ -72,7 +73,7 @@ export default function SettingsPage() {
         <input id="pw" type="password" className="input" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" />
         <label className="label mt-3" htmlFor="pw2">Repeat new password</label>
         <input id="pw2" type="password" className="input" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" />
-        <button className="btn-primary mt-4" onClick={savePw} disabled={busy !== null}>{busy === 'pw' ? <Spinner /> : <KeyRound size={16} />} Update password</button>
+        <button className="btn-primary mt-4" onClick={savePw} disabled={busy !== null}><Busy busy={busy === 'pw'} text="Updating…" icon={<KeyRound size={16} />}>Update password</Busy></button>
       </div>
       {isStaff(me) && <TwoStepCard />}
       <AppearanceCard />

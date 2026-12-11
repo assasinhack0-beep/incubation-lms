@@ -4,7 +4,8 @@ import { Download, ExternalLink, FileImage, Link2 } from 'lucide-react'
 import type { Certificate } from '../../lib/types'
 import { certRenderer, linkedInUrl, verifyLink } from '../../lib/certLinks'
 import { errorMessage } from '../../lib/errors'
-import { Spinner, cx } from '../ui'
+import { cx } from '../ui'
+import { Busy } from '../Busy'
 
 /** Download PDF / PNG, add to LinkedIn, copy the verify link. */
 export function CertActions({ cert, compact, linkedIn = true }: { cert: Certificate; compact?: boolean; linkedIn?: boolean }) {
@@ -27,11 +28,9 @@ export function CertActions({ cert, compact, linkedIn = true }: { cert: Certific
   return (
     <div className="flex flex-wrap gap-2">
       <button className={cx(compact ? btn : 'btn-primary')} onClick={() => run('pdf')} disabled={!!busy} data-testid="cert-pdf">
-        {busy === 'pdf' ? <Spinner /> : <Download size={compact ? 13 : 16} />} PDF
-      </button>
+        <Busy busy={busy === 'pdf'} text="PDF…" icon={<Download size={compact ? 13 : 16} />}>PDF</Busy></button>
       <button className={btn} onClick={() => run('png')} disabled={!!busy} data-testid="cert-png">
-        {busy === 'png' ? <Spinner /> : <FileImage size={compact ? 13 : 16} />} PNG
-      </button>
+        <Busy busy={busy === 'png'} text="PNG…" icon={<FileImage size={compact ? 13 : 16} />}>PNG</Busy></button>
       {linkedIn && !cert.revoked_at && (
         <a className={btn} href={linkedInUrl(cert)} target="_blank" rel="noopener noreferrer" data-testid="cert-linkedin">
           <ExternalLink size={compact ? 13 : 16} /> Add to LinkedIn

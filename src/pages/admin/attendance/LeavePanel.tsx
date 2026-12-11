@@ -7,7 +7,8 @@ import { errorMessage } from '../../../lib/supabase'
 import { timeAgo } from '../../../lib/progress'
 import type { LeaveRequest } from '../../../lib/types'
 import { LeaveStatusChip, leaveDays } from '../../../components/attendance'
-import { Spinner } from '../../../components/ui'
+
+import { Busy } from '../../../components/Busy'
 
 /** Pending leave requests (approve / reject with a note) and the last 30 days of decisions. */
 export function LeavePanel({ names }: { names: Map<string, string> }) {
@@ -58,7 +59,7 @@ function PendingRow({ r, name }: { r: LeaveRequest; name: string }) {
       <p className="mt-1 text-sm whitespace-pre-wrap text-ink-300">{r.reason}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input className="input min-w-40 flex-1 py-2" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="Note to the student (needed to reject)" aria-label="Note" />
-        <button className="btn bg-emerald-500 py-2 text-paper hover:bg-emerald-600" onClick={() => go(true)} disabled={decide.isPending}>{decide.isPending ? <Spinner /> : <Check size={15} />} Approve</button>
+        <button className="btn bg-emerald-500 py-2 text-paper hover:bg-emerald-600" onClick={() => go(true)} disabled={decide.isPending}><Busy busy={decide.isPending} text="Saving…" icon={<Check size={15} />}>Approve</Busy></button>
         <button className="btn-danger py-2" onClick={() => go(false)} disabled={decide.isPending}><X size={15} /> Reject</button>
       </div>
     </m.div>

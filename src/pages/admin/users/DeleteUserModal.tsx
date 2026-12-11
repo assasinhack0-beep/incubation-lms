@@ -5,7 +5,8 @@ import { useAdminAction } from '../../../lib/queries'
 import { removeAvatar } from '../../../lib/avatar'
 import { errorMessage } from '../../../lib/supabase'
 import type { Profile } from '../../../lib/types'
-import { Modal, Spinner } from '../../../components/ui'
+import { Modal } from '../../../components/ui'
+import { Busy } from '../../../components/Busy'
 
 export function DeleteUserModal({ user, onClose }: { user: Profile | null; onClose: () => void }) {
   const act = useAdminAction()
@@ -25,7 +26,7 @@ export function DeleteUserModal({ user, onClose }: { user: Profile | null; onClo
       <p className="text-sm text-ink-300">This permanently deletes <b className="text-ink-100">{user?.full_name}</b> and all their progress and outreach logs. To keep their history, edit them and untick <i>Active</i> instead.</p>
       <label className="label mt-4" htmlFor="dc">Type DELETE to confirm</label>
       <input id="dc" className="input" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-      <button className="btn-danger mt-4 w-full" disabled={confirm !== 'DELETE' || act.isPending} onClick={go}>{act.isPending ? <Spinner /> : <Trash2 size={16} />} Delete forever</button>
+      <button className="btn-danger mt-4 w-full" disabled={confirm !== 'DELETE' || act.isPending} onClick={go}><Busy busy={act.isPending} text="Deleting…" icon={<Trash2 size={16} />}>Delete forever</Busy></button>
     </Modal>
   )
 }

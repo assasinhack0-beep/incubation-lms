@@ -4,9 +4,10 @@ import { CalendarPlus, X } from 'lucide-react'
 import { useCancelLeave, useLeaveRequests, useRequestLeave } from '../../lib/queries'
 import { addDays, pkDay } from '../../lib/attendance'
 import { errorMessage } from '../../lib/supabase'
-import { Modal, Spinner } from '../ui'
+import { Modal } from '../ui'
 import { Err, Form, FormError } from '../Form'
 import { LeaveStatusChip, leaveDays } from './leaveText'
+import { Busy } from '../Busy'
 
 /** Student: ask for leave (one day or a range) and see / cancel earlier requests. */
 export function LeaveModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -38,7 +39,7 @@ export function LeaveModal({ open, onClose }: { open: boolean; onClose: () => vo
           <Err for="lv-reason" />
         </div>
         <FormError text={ask.error ? errorMessage(ask.error) : ''} />
-        <button className="btn-primary" disabled={ask.isPending}>{ask.isPending ? <Spinner /> : <CalendarPlus size={16} />} Send request</button>
+        <button className="btn-primary" disabled={ask.isPending}><Busy busy={ask.isPending} text="Sending…" icon={<CalendarPlus size={16} />}>Send request</Busy></button>
       </Form>
 
       {!!mine.data?.length && (

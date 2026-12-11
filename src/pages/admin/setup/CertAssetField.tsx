@@ -4,7 +4,7 @@ import { ImagePlus, Trash2 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { loadAsset, processImage, uploadAsset, type AssetSlot } from '../../../lib/certAssets'
 import { errorMessage } from '../../../lib/errors'
-import { Spinner } from '../../../components/ui'
+import { Busy } from '../../../components/Busy'
 
 /** Pick → shrink to a small PNG → upload as a new version. Saved with the card's Save button. */
 export function CertAssetField({ slot, label, value, onChange }: { slot: AssetSlot; label: string; value: number | null; onChange: (v: number | null) => void }) {
@@ -40,7 +40,7 @@ export function CertAssetField({ slot, label, value, onChange }: { slot: AssetSl
           {value && img.data ? <img src={img.data} alt={label} className="max-h-12 max-w-32 object-contain" /> : <span className="text-[11px] text-[#5E574D]">{slot === 'logo' ? 'Default mark' : 'No image'}</span>}
         </div>
         <button type="button" className="btn-ghost px-2.5 py-1.5 text-xs" onClick={() => input.current?.click()} disabled={busy} data-testid={`cert-upload-${slot}`}>
-          {busy ? <Spinner /> : <ImagePlus size={14} />} {value ? 'Replace' : 'Upload'}
+          <Busy busy={busy} text="Uploading…" icon={<ImagePlus size={14} />}>{value ? 'Replace' : 'Upload'}</Busy>
         </button>
         {value && <button type="button" className="btn-ghost px-2 py-1.5 text-xs" onClick={() => onChange(null)} aria-label={`Remove ${label}`}><Trash2 size={14} /></button>}
         <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => pick(e.target.files?.[0])} data-testid={`cert-file-${slot}`} />

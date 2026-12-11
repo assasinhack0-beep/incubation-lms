@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Clock, Copy, Trash2 } from 'lucide-react'
-import { Modal, Spinner, cx } from '../ui'
+import { Modal, cx } from '../ui'
 import { Err, Form, FormError } from '../Form'
 import { useClearTiming, useSetTiming } from '../../lib/queries/timing'
 import { errorMessage } from '../../lib/errors'
 import { time12 } from '../../lib/attendance'
 import { batchLabel } from '../../lib/perms'
 import type { BatchSchedule, Profile, StudentTiming } from '../../lib/types'
+import { Busy } from '../Busy'
 
 const DAY = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 type Row = { on: boolean; arrive: string; late: string; leave: string }
@@ -83,8 +84,8 @@ export function TimingModal({ open, onClose, student, sched, current }: {
         <p className="text-xs text-ink-400">Leave time is for information; the app does not track check-out. Every change is in the audit log and {first} gets a notification.</p>
         <FormError text={problem} />
         <div className="flex flex-wrap gap-2">
-          <button className="btn-primary" disabled={save.isPending}>{save.isPending ? <Spinner /> : <Clock size={16} />} Save timing</button>
-          {current && <button type="button" className="btn-ghost text-rose-300" onClick={remove} disabled={clear.isPending}>{clear.isPending ? <Spinner /> : <Trash2 size={15} />} Use batch timing again</button>}
+          <button className="btn-primary" disabled={save.isPending}><Busy busy={save.isPending} text="Saving…" icon={<Clock size={16} />}>Save timing</Busy></button>
+          {current && <button type="button" className="btn-ghost text-rose-300" onClick={remove} disabled={clear.isPending}><Busy busy={clear.isPending} text="Saving…" icon={<Trash2 size={15} />}>Use batch timing again</Busy></button>}
         </div>
       </Form>
     </Modal>

@@ -5,7 +5,8 @@ import { Bot, RefreshCw, Save } from 'lucide-react'
 import { useAdminSettings, useSaveSettings } from '../../../lib/queries'
 import { syncCatalog } from '../../../lib/aiCatalog'
 import { errorMessage } from '../../../lib/supabase'
-import { Spinner } from '../../../components/ui'
+
+import { Busy } from '../../../components/Busy'
 
 /** AI review (Groq): on/off, model, confidence needed for automatic decisions, task-text sync. */
 export function AiSetup() {
@@ -59,8 +60,8 @@ export function AiSetup() {
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button className="btn-primary" onClick={saveOpts} disabled={save.isPending}>{save.isPending ? <Spinner /> : <Save size={16} />} Save</button>
-        <button className="btn-ghost" onClick={resync} disabled={syncing}>{syncing ? <Spinner /> : <RefreshCw size={16} />} Sync task texts</button>
+        <button className="btn-primary" onClick={saveOpts} disabled={save.isPending}><Busy busy={save.isPending} text="Saving…" icon={<Save size={16} />}>Save</Busy></button>
+        <button className="btn-ghost" onClick={resync} disabled={syncing}><Busy busy={syncing} text="Syncing…" icon={<RefreshCw size={16} />}>Sync task texts</Busy></button>
       </div>
     </div>
   )

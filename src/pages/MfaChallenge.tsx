@@ -3,9 +3,10 @@ import { LogOut, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase, errorMessage } from '../lib/supabase'
 import { Brand } from '../components/Layout'
-import { Spinner } from '../components/ui'
+
 import { useTitle } from '../lib/useTitle'
 import { HumanError } from '../lib/errors'
+import { Busy } from '../components/Busy'
 
 /** Second step of the login for people who turned on two-step login (authenticator app). */
 export function MfaChallenge() {
@@ -44,7 +45,7 @@ export function MfaChallenge() {
           <input id="mfa-code" className="input text-center font-mono text-2xl tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code"
             maxLength={7} value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ''))} autoFocus required />
           {error && <p className="mt-3 text-sm text-rose-300">{error}</p>}
-          <button className="btn-primary mt-5 w-full" disabled={busy || code.replace(/\s/g, '').length !== 6}>{busy ? <Spinner /> : <ShieldCheck size={16} />} Verify</button>
+          <button className="btn-primary mt-5 w-full" disabled={busy || code.replace(/\s/g, '').length !== 6}><Busy busy={busy} text="Verifying…" icon={<ShieldCheck size={16} />}>Verify</Busy></button>
         </form>
         <button className="mx-auto mt-5 flex items-center gap-2 text-sm text-ink-400 hover:text-white" onClick={signOut}><LogOut size={15} /> Sign out</button>
       </div>

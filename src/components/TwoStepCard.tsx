@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { ShieldCheck, ShieldOff } from 'lucide-react'
 import { supabase, errorMessage } from '../lib/supabase'
-import { Spinner } from './ui'
+import { Busy } from './Busy'
 
 interface Enroll { id: string; qr: string; secret: string }
 
@@ -57,7 +57,7 @@ export function TwoStepCard() {
       {on === undefined ? <div className="h-10 skeleton rounded-xl" /> : on ? (
         <>
           <p className="text-sm text-emerald-300">On. After your password, the app asks for a code from your authenticator app.</p>
-          <button className="btn-ghost mt-4" onClick={turnOff} disabled={busy}>{busy ? <Spinner /> : <ShieldOff size={16} />} Turn off</button>
+          <button className="btn-ghost mt-4" onClick={turnOff} disabled={busy}><Busy busy={busy} text="Turning off…" icon={<ShieldOff size={16} />}>Turn off</Busy></button>
         </>
       ) : enroll ? (
         <>
@@ -67,13 +67,13 @@ export function TwoStepCard() {
           <div className="mt-4 flex gap-2">
             <input className="input text-center font-mono tracking-widest" inputMode="numeric" maxLength={6} placeholder="123456" value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} aria-label="Code from the app" />
-            <button className="btn-primary" onClick={verify} disabled={busy || code.length !== 6}>{busy ? <Spinner /> : 'Turn on'}</button>
+            <button className="btn-primary" onClick={verify} disabled={busy || code.length !== 6}><Busy busy={busy} text="Checking…">Turn on</Busy></button>
           </div>
         </>
       ) : (
         <>
           <p className="text-sm text-ink-300">Recommended for trainers: even if someone learns your password, they cannot get in without your phone.</p>
-          <button className="btn-primary mt-4" onClick={start} disabled={busy}>{busy ? <Spinner /> : <ShieldCheck size={16} />} Set up</button>
+          <button className="btn-primary mt-4" onClick={start} disabled={busy}><Busy busy={busy} text="Setting up…" icon={<ShieldCheck size={16} />}>Set up</Busy></button>
         </>
       )}
     </div>

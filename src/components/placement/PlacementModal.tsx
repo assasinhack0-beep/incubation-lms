@@ -7,8 +7,9 @@ import type { Profile, ProgressRow } from '../../lib/types'
 import { previewPlacement } from '../../lib/placement'
 import { useAdminSettings, useSetLevel } from '../../lib/queries'
 import { errorMessage } from '../../lib/supabase'
-import { Modal, Spinner, cx } from '../ui'
+import { Modal, cx } from '../ui'
 import { PlacementTasks } from './PlacementTasks'
+import { Busy } from '../Busy'
 
 interface Props { student: Profile; track: Track; state: TrackState; rows: Map<string, ProgressRow>; open: boolean; onClose: () => void }
 
@@ -70,7 +71,7 @@ export function PlacementModal({ student, track, state, rows, open, onClose }: P
 
       <div className="mt-5 flex justify-end gap-2">
         <button className="btn-ghost" onClick={onClose}>Cancel</button>
-        <button className="btn-primary" onClick={submit} disabled={save.isPending || nothing}>{save.isPending ? <Spinner /> : <MapPinned size={16} />} Move to Level {level}</button>
+        <button className="btn-primary" onClick={submit} disabled={save.isPending || nothing}><Busy busy={save.isPending} text="Moving…" icon={<MapPinned size={16} />}>Move to Level {level}</Busy></button>
       </div>
     </Modal>
   )

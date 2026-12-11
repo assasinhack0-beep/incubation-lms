@@ -12,11 +12,12 @@ import type { AiReview, QueueRow } from '../../lib/types'
 import { AiPanel } from '../../components/review/AiPanel'
 import { useCan } from '../../lib/perms'
 import { PageHeader } from '../../components/Layout'
-import { Avatar, Empty, PageLoader, Spinner, TrackBadge, cx } from '../../components/ui'
+import { Avatar, Empty, PageLoader, TrackBadge, cx } from '../../components/ui'
 import { useBatchFilter } from '../../components/BatchFilter'
 import { useTitle } from '../../lib/useTitle'
 import { throwIfFailed } from '../../lib/errors'
 import { plain } from '../../lib/plain'
+import { Busy } from '../../components/Busy'
 
 export default function AdminReview() {
   useTitle('Review queue')
@@ -111,7 +112,7 @@ function QueueItem({ r, info, ai, aiOn }: { r: QueueRow; info?: { task: Task; le
         )}
       </AnimatePresence>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button className="btn bg-emerald-500 text-paper hover:bg-emerald-600" onClick={() => go('approved')} disabled={review.isPending}>{review.isPending ? <Spinner /> : <ShieldCheck size={15} />} Approve</button>
+        <button className="btn bg-emerald-500 text-paper hover:bg-emerald-600" onClick={() => go('approved')} disabled={review.isPending}><Busy busy={review.isPending} text="Saving…" icon={<ShieldCheck size={15} />}>Approve</Busy></button>
         <button className="btn-danger" onClick={() => go('changes_requested')} disabled={review.isPending}><XCircle size={15} /> Request changes</button>
         {!showFb && <button className="btn-ghost" onClick={() => setShowFb(true)}>Add feedback</button>}
       </div>
