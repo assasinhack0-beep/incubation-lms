@@ -8,11 +8,9 @@ import { ThemeToggle } from '../../components/ThemeControls'
 import { Busy } from '../../components/Busy'
 import { Err, Form, FormError } from '../../components/Form'
 import { Empty, PageLoader } from '../../components/ui'
-import { batchLabel } from '../../lib/perms'
 import { errorMessage } from '../../lib/supabase'
 import { useTitle } from '../../lib/useTitle'
 import { createAccount, passwordRules, useSignupStatus } from '../../lib/signup'
-import type { Batch } from '../../lib/types'
 import { SignupUsername } from './SignupUsername'
 
 /** Item 22: a student makes their own account (only while the super admin has sign-up on). */
@@ -27,7 +25,6 @@ export default function Signup() {
   const [pw2, setPw2] = useState('')
   const [email, setEmail] = useState('')
   const [track, setTrack] = useState<TrackId | ''>('')
-  const [batch, setBatch] = useState<Batch | ''>('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState('')
   const inFlight = useRef(false)
@@ -36,18 +33,16 @@ export default function Signup() {
   if (status.isLoading) return <PageLoader />
   const rules = passwordRules(pw)
   const tracks = TRACKS.filter((t) => s?.tracks?.includes(t.id))
-  const batches = s?.batches ?? []
-  const needCode = !!s?.code_required
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (inFlight.current) return
     if (!rules.every((r) => r.ok)) return setFailed('Your password does not meet all the rules yet.')
     if (pw !== pw2) return setFailed('The two passwords are not the same.')
-    if (!track || !batch) return setFailed('Pick your field and your batch.')
+    if (!track) return setFailed('Pick your field.')
     inFlight.current = true; setBusy(true); setFailed('')
     try {
-      const signedIn = await createAccount({ code: code.trim(), full_name: name.trim(), username, password: pw, email, track, batch })
+      const signedIn = await createAccount({ code: code.trim(), full_name: name.trim(), username, password: pw, email, track })
       if (!signedIn) { toast.success('Account created. Sign in with your username.'); navigate('/', { replace: true }) }
       else navigate('/app', { replace: true })
     } catch (err) {
@@ -70,23 +65,22 @@ export default function Signup() {
           <Form onSubmit={submit} className="flex flex-col gap-4">
             <div>
               <h1 className="text-2xl font-semibold sm:text-3xl">Create your account</h1>
-              <p className="mt-1 text-sm text-ink-300">For students of the incubation center.{needCode ? ' Your trainer gives you the join code in class.' : ''}</p>
+              <p className="mt-1 text-sm text-ink-300">For students of the incubation center. Your trainer gives you the join code for your batch in class.</p>
             </div>
-            {needCode && (
-              <div>
+            <div>
                 <label className="label" htmlFor="su-code">Join code</label>
                 <input id="su-code" className="input font-mono tracking-widest uppercase" required minLength={4} maxLength={20} autoComplete="off" autoCapitalize="characters" spellCheck={false}
                   value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s+/g, ''))} />
                 <Err for="su-code" />
+                <p className="mt-1 text-xs text-ink-400">The code puts you in your batch (Boys or Girls).</p>
               </div>
-            )}
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="su-name">Full name</label>
                 <input id="su-name" className="input" required minLength={2} maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
                 <Err for="su-name" />
               </div>
-              <SignupUsername value={username} onChange={setUsername} name={name} code={code.trim()} ready={!needCode || code.trim().length >= 4} />
+              <SignupUsername value={username} onChange={setUsername} name={name} code={code.trim()} ready={code.trim().length >= 4} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -108,23 +102,13 @@ export default function Signup() {
                 </li>
               ))}
             </ul>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="label" htmlFor="su-track">Field</label>
-                <select id="su-track" className="input" required value={track} onChange={(e) => setTrack(e.target.value as TrackId)}>
-                  <option value="">Choose…</option>
-                  {tracks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
-                </select>
-                <Err for="su-track" />
-              </div>
-              <div>
-                <label className="label" htmlFor="su-batch">Batch</label>
-                <select id="su-batch" className="input" required value={batch} onChange={(e) => setBatch(e.target.value as Batch)}>
-                  <option value="">Choose…</option>
-                  {batches.map((b) => <option key={b} value={b}>{batchLabel(b)}</option>)}
-                </select>
-                <Err for="su-batch" />
-              </div>
+            <div>
+              <label className="label" htmlFor="su-track">Field</label>
+              <select id="su-track" className="input" required value={track} onChange={(e) => setTrack(e.target.value as TrackId)}>
+                <option value="">Choose…</option>
+                {tracks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+              </select>
+              <Err for="su-track" />
             </div>
             <div>
               <label className="label" htmlFor="su-email">Email <span className="font-normal text-ink-400">(optional)</span></label>

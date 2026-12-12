@@ -66,6 +66,12 @@ What the code and migrations already enforce, and the few switches that live in 
   the fields and batches offered. The code is readable only by the super admin; the audit log says "changed",
   never the code. A pending account is inactive and a restrictive RLS policy on every table (and storage) gives it
   nothing but its own profile; approve / reject need "Add students" in the student's batch, and are audited.
+- **Boys / Girls separation (item 23):** each batch has its own join code and the code alone decides the batch.
+  A student reads only their own profile and photo, and only their batch's late comers and posts. A trainer reads
+  only themselves, the super admin, trainers who share a batch, and the students of their batches: in table reads
+  (RLS), in every function that lists people (`admin_overview`, reports, certificates, sign-ups, late comers, AI
+  watch) and in photo storage. Only the super admin and trainers with both batches see both. Tested in
+  t/separation.mjs (REST, RPC and storage, both directions).
 
 ## Enforced by the host (vercel.json; netlify.toml has the same rules)
 Content-Security-Policy (scripts only from the site, data only to `*.supabase.co`, no framing), HSTS,

@@ -228,6 +228,12 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    function. Sign-up starts OFF; the super admin turns it on in **Settings → Student sign-up** (join code, approval,
    fields and batches offered) and off again once everyone has joined. With approval on, trainers who can add
    students approve or reject in **People → Pending sign-ups** (dashboard card and People badge show the count).
+27. **Boys / Girls separation:** run
+   [`supabase/migrations/20261229000000_batch_separation.sql`](supabase/migrations/20261229000000_batch_separation.sql).
+   No Edge Function redeploy. **Settings → Student sign-up** now has a **Boys code** and a **Girls code** (each can be
+   switched off or renewed); the code puts the student in that batch. The old single code becomes the Boys code,
+   and a new Girls code is made, so check both and share each one only with its batch. Trainers now see only
+   trainers who share a batch with them.
 
 ### 2. Frontend (Vercel)
 Live: **https://lms.brandwings.online** (Vercel project `incubation-lms`, auto-deploys `main`; the

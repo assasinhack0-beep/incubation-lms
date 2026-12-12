@@ -7,8 +7,9 @@ import type { Batch } from './types'
 /* Item 22: students create their own account while the super admin has sign-up turned on.
    Everything goes through the "signup" Edge Function, which checks it all again on the server. */
 
-export interface SignupStatus { open: boolean; code_required?: boolean; tracks?: TrackId[]; batches?: Batch[] }
-export interface SignupSettings { open: boolean; code_required: boolean; code: string; approval: boolean; tracks: TrackId[]; batches: Batch[] }
+export interface SignupStatus { open: boolean; tracks?: TrackId[] }
+/** Item 23: one join code per batch; the code decides the batch. */
+export interface SignupSettings { open: boolean; approval: boolean; tracks: TrackId[]; boys_open: boolean; boys_code: string; girls_open: boolean; girls_code: string }
 export interface PendingSignup { id: string; full_name: string; username: string; email: string | null; track_id: TrackId; batch: Batch; created_at: string }
 
 export const CLOSED = 'Sign-up is closed, or the join code is wrong. Check the code with your trainer.'
@@ -61,7 +62,7 @@ export function useSignupUsername(code: string, username: string, name: string, 
   })
 }
 
-export interface SignupForm { code: string; full_name: string; username: string; password: string; email: string; track: TrackId; batch: Batch }
+export interface SignupForm { code: string; full_name: string; username: string; password: string; email: string; track: TrackId }
 
 /** Make the account and sign in. Returns false when the account exists but signing in has to be done by hand. */
 export async function createAccount(f: SignupForm): Promise<boolean> {

@@ -244,6 +244,27 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   Reject (deletes the account). `signup_decide` audits `signup.approve` / `signup.reject`; approved students get a
   push and the waiting screen opens the roadmap. Approved or approval-off accounts are `signup = 'self'`
   ("Self sign-up" tag in People). Edit person now has "Set new password" (existing reset flow, passwords.reset).
+- [x] 23. (SQL 20261229000000_batch_separation.sql, no Edge Function redeploy; tests t/separation.mjs, t/signup.mjs,
+  t/avatar.mjs, e2e/signup.mjs) Strict Boys / Girls separation.
+  (a) Sign-up: one join code per batch (`boys_code` / `girls_code`, each with `boys_open` / `girls_open`, must differ;
+  `'new'` regenerates one). `_signup_gate(code)` returns the batch the code opens; `signup_create` sets the batch
+  from it and ignores any batch the client sends (the deployed function still passes `p_batch`, unused).
+  `code_required`, `code` and `batches` are gone (the old code became the Boys code). No batch picker on the form.
+  `signup_status` = { open } or { open, tracks }; open only while sign-up is on and at least one code is on.
+  Approval stays per batch; moving a sign-up to the other batch needs scope for both (`_assert_batch_in_scope`).
+  (b) Staff: `_visible_staff_ids()` = everyone for the super admin; otherwise self + super admins + trainers whose
+  batches overlap mine (no batches = both). Policy "profiles: read own or admin" now = own row, visible staff, or my
+  students; `admin_overview` returns the same set (People, pickers, certificates, reviews all read from these).
+  `report_student` shows "A trainer" for a reviewer / placer the caller cannot see (only after a batch move).
+  (c) Photos: storage policy "avatars: own or visible read" via `_can_see_avatar(name)` (own, super admin, visible
+  staff, my students). Students see only their own photo; the app shows no classmates' photos.
+  Audit (student-facing): late comers = names of the own batch only (staff: students in scope); announcements =
+  `_ann_for` per batch / track / person, senders are always staff in scope or the super admin; no leaderboard or
+  badges across students exist; `verify_certificate` returns status, id, name, field, org and dates only;
+  AI watch (`my_watch`) is staff only and scoped; notification texts (schedules, summaries, sign-up pushes) go only
+  to staff with `_scope_ok` for that batch; audit log and app errors are super admin only; `cert_list` is students
+  in scope only; `username_check` tells only whether a username is free. `placements.placed_by_name` stays readable
+  to the student and staff in scope (it names the trainer who placed them, who had scope at the time).
 
 ### Notes per item
 - 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);
