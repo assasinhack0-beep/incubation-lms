@@ -11,6 +11,8 @@ import { ThemeToggle } from '../components/ThemeControls'
 import { useTitle } from '../lib/useTitle'
 import { signInWithUsername, USERNAME_RE } from '../lib/login'
 import { Busy } from '../components/Busy'
+import { Link } from 'react-router-dom'
+import { useSignupStatus } from '../lib/signup'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -19,6 +21,7 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
+  const signup = useSignupStatus() // item 22: the link shows only while sign-up is on
   const inFlight = useRef(false)
   const [error, setError] = useState('')
   // Read after hydration so the build's prerendered page still matches the first render.
@@ -108,6 +111,11 @@ export default function Login() {
           )}
           <button className="btn-primary mt-6 w-full" disabled={busy}><Busy busy={busy} text="Signing in…" icon={<LogIn size={16} />}>Sign in</Busy></button>
           <p className="mt-4 text-center text-xs text-ink-400">Forgot your password? Ask your trainer to reset it.</p>
+          {signup.data?.open && (
+            <p className="mt-4 border-t border-white/[0.08] pt-4 text-center text-sm text-ink-300">
+              New student? <Link to="/signup" className="font-semibold text-violet-300 underline-offset-2 hover:underline">Create account</Link>
+            </p>
+          )}
         </form>
       </div>
     </div>

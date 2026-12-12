@@ -7,9 +7,11 @@ import { Layout, type NavItem } from './components/Layout'
 import { Empty, PageLoader } from './components/ui'
 import { BrandLoader } from './components/BrandLoader'
 import { useLeaveRequests, useReviewQueue } from './lib/queries'
+import { usePendingSignups } from './lib/signup'
 import { useStudentTrack } from './lib/useStudentTrack'
 import Login from './pages/Login'
 import { MfaChallenge } from './pages/MfaChallenge'
+import { Waiting } from './pages/student/Waiting'
 import { LocationGate } from './components/LocationGate'
 import { isStaff, useCan, type Perm } from './lib/perms'
 import { pages } from './routes'
@@ -35,6 +37,7 @@ const StudentReport = lazy(pages.StudentReport)
 const StudentCertificate = lazy(pages.StudentCertificate)
 const AdminCertificates = lazy(pages.AdminCertificates)
 const Verify = lazy(pages.Verify)
+const Signup = lazy(() => import('./pages/signup/Signup'))
 
 export default function App() {
   const { session, profile, loading, profileError, signOut, mfaNeeded } = useAuth()
@@ -51,7 +54,7 @@ export default function App() {
     )
   }
   if (loading) return <BrandLoader />
-  if (!session) return <Login />
+  if (!session) return pathname === '/signup' ? <Suspense fallback={<PageLoader />}><Signup /></Suspense> : <Login />
   if (mfaNeeded) return <MfaChallenge />
   if (profileError && explain(profileError).kind !== 'missing') {
     // Could not load the account (server busy, no access…): say so, instead of "not set up".
@@ -66,6 +69,7 @@ export default function App() {
       </div>
     )
   }
+  if (profile.signup === 'pending') return <Waiting />
   if (!profile.is_active) {
     return (
       <div className="grid min-h-full place-items-center p-6">
@@ -108,6 +112,7 @@ function StudentRoutes() {
       <Route path="/" element={<Navigate to="/app" replace />} />
       <Route path="/admin/*" element={<Navigate to="/app" replace />} />
       <Route path="/login" element={<Navigate to="/app" replace />} />
+      <Route path="/signup" element={<Navigate to="/app" replace />} />
     </Routes>
   )
 }
@@ -121,6 +126,7 @@ function AdminRoutes() {
   const leaves = useLeaveRequests('staff', can('attendance'))
   const leavesWaiting = (leaves.data ?? []).filter((r) => r.status === 'pending').length
   const people = isSuper || PEOPLE_PERMS.some(can)
+  const signups = usePendingSignups(can('students.create')) // item 22
   const allow = { review: can('review'), attendance: can('attendance'), announcements: can('announcements'), people, audit: isSuper, certificates: can('certificates') }
   const nav: NavItem[] = useMemo(
     () =>
@@ -128,7 +134,7 @@ function AdminRoutes() {
         { to: '/admin', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, end: true },
         allow.review && { to: '/admin/review', label: 'Review', icon: ClipboardCheck, badge: queue.data?.length },
         allow.attendance && { to: '/admin/attendance', label: 'Attendance', short: 'Attend', icon: MapPin, badge: leavesWaiting },
-        allow.people && { to: '/admin/users', label: 'People', icon: Users },
+        allow.people && { to: '/admin/users', label: 'People', icon: Users, badge: signups.data?.length },
         allow.announcements && { to: '/admin/announcements', label: 'Announcements', short: 'Announce', icon: Bell },
         { to: '/admin/reports', label: 'Reports', icon: FileBarChart },
         allow.certificates && { to: '/admin/certificates', label: 'Certificates', icon: Award },
@@ -136,7 +142,7 @@ function AdminRoutes() {
         allow.audit && { to: '/admin/audit', label: 'Audit log', icon: ScrollText },
         { to: '/admin/settings', label: 'Settings', icon: Settings },
       ].filter(Boolean) as NavItem[],
-    [queue.data?.length, leavesWaiting, allow.review, allow.attendance, allow.people, allow.announcements, allow.audit, allow.certificates],
+    [queue.data?.length, leavesWaiting, signups.data?.length, allow.review, allow.attendance, allow.people, allow.announcements, allow.audit, allow.certificates],
   )
   const only = (ok: boolean, el: React.ReactNode) => (ok ? el : <Navigate to="/admin" replace />)
   return (
@@ -160,6 +166,7 @@ function AdminRoutes() {
       <Route path="/" element={<Navigate to="/admin" replace />} />
       <Route path="/app/*" element={<Navigate to="/admin" replace />} />
       <Route path="/login" element={<Navigate to="/admin" replace />} />
+      <Route path="/signup" element={<Navigate to="/admin" replace />} />
     </Routes>
   )
 }

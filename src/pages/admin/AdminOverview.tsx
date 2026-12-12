@@ -13,6 +13,7 @@ import { Avatar, Empty, PageLoader, ProgressBar, StatCard, TrackBadge, cx, useDe
 import { errorMessage } from '../../lib/supabase'
 import { useCan } from '../../lib/perms'
 import { LeaveAlert } from './attendance/LeaveAlert'
+import { SignupAlert } from './users/SignupAlert'
 import { LateBadge } from '../../components/LateBadge'
 import { useBatchFilter } from '../../components/BatchFilter'
 import { WatchCard } from '../../components/watch/WatchCard'
@@ -120,6 +121,7 @@ export default function AdminOverview() {
         </Link>
       )}
 
+      <SignupAlert />
       <LeaveAlert />
 
       {/* Filters */}

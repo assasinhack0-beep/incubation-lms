@@ -5,6 +5,7 @@ import { BatchScheduleSetup } from './BatchScheduleSetup'
 import { WatchSetup } from './WatchSetup'
 import { ProjectUrlSetup } from './ProjectUrlSetup'
 import { CertificateSetup } from './CertificateSetup'
+import { SignupSetup } from './SignupSetup'
 import { useCan } from '../../../lib/perms'
 
 /** Settings cards for staff with the "App settings" permission. */
@@ -13,6 +14,7 @@ export default function AdminSetup() {
   return (
     <>
       <ProjectUrlSetup />
+      {isSuper && <SignupSetup />}
       <AttendanceSetup />
       <BatchScheduleSetup />
       <PushSetup />

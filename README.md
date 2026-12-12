@@ -220,6 +220,14 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    `u-<id>@users.lms.brandwings.online` that is never shown or emailed. Sign-in takes an email or a username.
    If many students sign in from one network at the same time, raise "Rate limit for sign-ins" under
    Authentication, Rate Limits in Supabase if they see "Too many tries".
+26. **Student self sign-up:** run
+   [`supabase/migrations/20261228000000_student_signup.sql`](supabase/migrations/20261228000000_student_signup.sql),
+   then deploy the Edge Function **`signup`** from [`supabase/functions/signup/index.ts`](supabase/functions/signup/index.ts)
+   with **Verify JWT turned off** (people call it before they have an account; it needs no secrets). Keep
+   **Authentication → Sign In / Providers → "Allow new users to sign up" OFF**: accounts are made only by this
+   function. Sign-up starts OFF; the super admin turns it on in **Settings → Student sign-up** (join code, approval,
+   fields and batches offered) and off again once everyone has joined. With approval on, trainers who can add
+   students approve or reject in **People → Pending sign-ups** (dashboard card and People badge show the count).
 
 ### 2. Frontend (Vercel)
 Live: **https://lms.brandwings.online** (Vercel project `incubation-lms`, auto-deploys `main`; the

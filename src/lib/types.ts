@@ -23,6 +23,8 @@ export interface Profile {
   batches?: Batch[] | null
   /** Bumped on every photo change; null = no photo. */
   avatar_version?: number | null
+  /** Item 22: made the account themselves; 'pending' until a trainer approves it. */
+  signup?: 'pending' | 'self' | null
 }
 
 export interface ProgressRow {

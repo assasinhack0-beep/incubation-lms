@@ -16,6 +16,7 @@ const ACTION: Record<string, string> = {
   'user.password_reset': 'reset the password of', 'user.login': 'changed the sign-in details of', 'user.delete': 'deleted',
   'attendance.set': 'set attendance for', 'attendance.timing': 'set a custom class timing for', 'attendance.timing_removed': 'removed the custom class timing of', 'announcement.send': 'sent an announcement',
   'certificate.issue': 'issued a certificate to', 'certificate.reissue': 're-issued the certificate of', 'certificate.revoke': 'revoked the certificate of', 'certificate.settings': 'changed certificate settings',
+  'signup.create': 'signed up', 'signup.approve': 'approved the sign-up of', 'signup.reject': 'rejected the sign-up of', 'signup.settings': 'changed student sign-up',
   'announcement.delete': 'deleted an announcement', 'settings.update': 'changed app settings', 'settings.schedule': 'changed class times', 'settings.project_url': 'connected server jobs to this project',
 }
 

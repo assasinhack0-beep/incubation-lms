@@ -56,6 +56,16 @@ What the code and migrations already enforce, and the few switches that live in 
   applies. Usernames are changed only by staff with edit rights in scope (students) or the super admin (staff),
   and every change is audited. Accounts without an email get an internal address on a reserved subdomain that is
   never shown and cannot be entered as a real email.
+- **Student self sign-up (item 22):** Supabase Auth public sign-ups stay off; the `signup` Edge Function makes
+  accounts with the service role through `signup_check` / `signup_create`, which only the service role may call and
+  which re-check everything: sign-up on, join code (one answer for "off" and "wrong code"), username and password
+  rules (8+, upper, lower, digit, not a common one), field and batch offered. Limits: 20 failed tries per IP in
+  15 min (IP stored only as a hash), 40 username checks per IP a minute, 60 new accounts per IP an hour, 300 new
+  accounts and 1000 failures an hour/15 min overall. The live username check needs the join code too, so outsiders
+  cannot probe usernames. The public `signup_status` returns only on/off, whether a code is needed and, while on,
+  the fields and batches offered. The code is readable only by the super admin; the audit log says "changed",
+  never the code. A pending account is inactive and a restrictive RLS policy on every table (and storage) gives it
+  nothing but its own profile; approve / reject need "Add students" in the student's batch, and are audited.
 
 ## Enforced by the host (vercel.json; netlify.toml has the same rules)
 Content-Security-Policy (scripts only from the site, data only to `*.supabase.co`, no framing), HSTS,

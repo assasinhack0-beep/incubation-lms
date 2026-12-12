@@ -226,6 +226,24 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   cached pages and background refreshes never show it), main gets aria-busy meanwhile; pages keep their skeletons.
   prefers-reduced-motion: no pulse, the bar is static. e2e/loading.mjs runs on a throttled network (CDP: 400 ms
   latency, ~1.5 Mbit/s) with held API calls: desktop dark + light, 375 px browser, 412 px installed app, reduced motion.
+- [x] 22. (SQL 20261228000000_student_signup.sql + Edge Function `signup`, Verify JWT off; tests t/signup.mjs,
+  e2e/signup.mjs) Student self sign-up with an on/off switch. `signup_settings` (one row, no direct access):
+  open (default off), code_required (default on, random 6-char code without look-alikes, `code: 'new'` regenerates),
+  approval (default on), tracks and batches offered; super admin only (`signup_settings_get/save`, audited
+  `signup.settings`, code never logged). Public `signup_status()` = { open } or { open, code_required, tracks,
+  batches }. The `signup` function: `check` (live username check + suggestion, needs the code) and `create`
+  (`signup_create`: gate, rules, `_create_auth_user` from item 19 with the placeholder email when none, then signs
+  the student in and returns only tokens). Upper + lower + digit is required for self sign-up passwords (staff-set
+  passwords keep the item-15 rule: letter + digit). Limits in `signup_attempts` (hashed IP). Pending =
+  `profiles.signup = 'pending'` + inactive: student functions refuse inactive accounts, and a restrictive policy
+  "pending: nothing" on every RLS table + storage.objects allows only the own profile row (tables added later need
+  the same policy). Pending students see `pages/student/Waiting.tsx` (polls every 15 s, can turn on notifications;
+  `save_push_subscription` allows pending). Trainers with students.create in scope + super admin get a push (type
+  `signup`, can be turned off in Settings → Notifications), the dashboard card, the People badge (also on the phone
+  tab / More sheet) and People → Pending sign-ups: Approve, Fix and approve (name, username, field, batch in scope),
+  Reject (deletes the account). `signup_decide` audits `signup.approve` / `signup.reject`; approved students get a
+  push and the waiting screen opens the roadmap. Approved or approval-off accounts are `signup = 'self'`
+  ("Self sign-up" tag in People). Edit person now has "Set new password" (existing reset flow, passwords.reset).
 
 ### Notes per item
 - 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);

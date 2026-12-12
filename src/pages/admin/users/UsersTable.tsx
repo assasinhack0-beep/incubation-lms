@@ -37,7 +37,7 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
                     <Avatar name={u.full_name} size={34} id={u.id} v={u.avatar_version} />
                     <div className="min-w-0">
                       {u.role === 'student' ? <Link to={`/admin/students/${u.id}`} className="font-semibold hover:underline">{u.full_name}</Link> : <span className="font-semibold">{u.full_name}</span>}
-                      <div className="truncate text-xs text-ink-400"><span className="font-mono" data-testid="username">{u.username}</span>{u.email && ` · ${u.email}`}</div>
+                      <div className="truncate text-xs text-ink-400"><span className="font-mono" data-testid="username">{u.username}</span>{u.email && ` · ${u.email}`}{u.signup === 'self' && <SelfTag />}</div>
                     </div>
                   </div>
                 </td>
@@ -72,7 +72,7 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
               <Avatar name={u.full_name} size={38} id={u.id} v={u.avatar_version} />
               <div className="min-w-0 flex-1">
                 {u.role === 'student' ? <Link to={`/admin/students/${u.id}`} className="font-semibold">{u.full_name}</Link> : <span className="font-semibold">{u.full_name}</span>}
-                <div className="truncate text-xs text-ink-400"><span className="font-mono">{u.username}</span>{u.email && ` · ${u.email}`}</div>
+                <div className="truncate text-xs text-ink-400"><span className="font-mono">{u.username}</span>{u.email && ` · ${u.email}`}{u.signup === 'self' && <SelfTag />}</div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                   <span className={cx('chip', u.role === 'super_admin' ? 'bg-amber-400/15 text-amber-200' : u.role === 'admin' ? 'bg-violet-500/15 text-violet-200' : 'bg-white/5 text-ink-300')}>{roleLabel(u.role)}</span>
                   {!u.is_active && <span className="chip bg-white/5 text-ink-400">Inactive</span>}
@@ -115,4 +115,9 @@ function IconBtn({ label, onClick, children, danger }: { label: string; onClick:
       {children}
     </button>
   )
+}
+
+/** Item 22: made the account themselves. */
+function SelfTag() {
+  return <span className="ml-1.5 rounded bg-sky-400/10 px-1.5 py-px text-[11px] font-semibold text-sky-200" data-testid="self-signup">Self sign-up</span>
 }

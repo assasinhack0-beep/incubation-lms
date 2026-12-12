@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { Pencil } from 'lucide-react'
+import { KeyRound, Pencil } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../../auth/AuthProvider'
 import { qk, useAdminAction } from '../../../lib/queries'
@@ -15,11 +15,11 @@ import { PermissionPicker } from './PermissionPicker'
 import { UsernameField } from './UsernameField'
 import { Busy } from '../../../components/Busy'
 
-export function EditUserModal({ user, onClose }: { user: Profile | null; onClose: () => void }) {
+export function EditUserModal({ user, onClose, onResetPassword }: { user: Profile | null; onClose: () => void; onResetPassword?: () => void }) {
   const act = useAdminAction()
   const qc = useQueryClient()
   const { profile: me } = useAuth()
-  const { isSuper, batches: myBatches } = useCan()
+  const { isSuper, can, batches: myBatches } = useCan()
   const [name, setName] = useState('')
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
@@ -79,6 +79,12 @@ export function EditUserModal({ user, onClose }: { user: Profile | null; onClose
           <Err for="ee" />
           <p className="mt-1 text-xs text-ink-400">{email.trim() ? 'They can sign in with the username or this email.' : 'Without an email they sign in with the username only.'}</p>
         </div>
+        {onResetPassword && !self && (user?.role === 'student' ? can('passwords.reset') : isSuper) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] px-3 py-2 text-sm">
+            <span className="text-ink-300">Passwords are never shown. You can set a new one.</span>
+            <button type="button" className="btn-ghost py-1.5" onClick={onResetPassword}><KeyRound size={15} /> Set new password</button>
+          </div>
+        )}
         <RoleFields role={role} setRole={setRole} roles={isSuper && !self ? ['student', 'admin', 'super_admin'] : [role]} track={track} setTrack={setTrack} batch={batch} setBatch={setBatch} batchOptions={myBatches}
           {...(isSuper ? { batches, setBatches } : {})} />
         {isSuper && role === 'admin' && <PermissionPicker value={perms} onChange={setPerms} />}

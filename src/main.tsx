@@ -80,7 +80,7 @@ const el = document.getElementById('root')!
 const tree = <Root client={queryClient} Router={BrowserRouter} />
 // Signed-out visitors already see the sign-in page from the build (scripts/prerender.mjs): attach to
 // it in place. Everyone else gets a fresh render (over the saved snapshot, if there is one).
-if (el.hasAttribute('data-prerendered') && !document.documentElement.hasAttribute('data-auth') && !location.pathname.startsWith('/verify/')) {
+if (el.hasAttribute('data-prerendered') && !document.documentElement.hasAttribute('data-auth') && !location.pathname.startsWith('/verify/') && location.pathname !== '/signup') {
   el.removeAttribute('data-prerendered')
   hydrateRoot(el, tree, rootOptions)
 } else {
