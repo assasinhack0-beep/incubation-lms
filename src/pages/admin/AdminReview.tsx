@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, m } from 'motion/react'
 import { toast } from 'sonner'
 import { CheckCircle2, Link2, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
-import { useAiEnabled, useAiReviews, useCatalogSync, useReview, useReviewQueue } from '../../lib/queries'
+import { useAiChecks, useAiEnabled, useAiReviews, useCatalogSync, useReview, useReviewQueue } from '../../lib/queries'
+import { AiChecks } from './review/AiChecks'
 import { useTracks } from '../../lib/useTracks'
 import { errorMessage } from '../../lib/supabase'
 import { timeAgo } from '../../lib/progress'
@@ -29,6 +30,12 @@ export default function AdminReview() {
   const aiOn = useAiEnabled()
   const ai = useAiReviews(aiOn)
   useCatalogSync()
+  const { can } = useCan()
+  const checksOn = aiOn && can('review')
+  const checks = useAiChecks(checksOn)
+  const [params, setParams] = useSearchParams()
+  const view = checksOn && params.get('view') === 'checks' ? 'checks' : 'queue'
+  const nChecks = (checks.data ?? []).filter((r) => batch === 'all' || r.batch === batch).length
   const aiBy = useMemo(() => new Map((ai.data ?? []).map((x) => [`${x.student_id}:${x.task_id}`, x])), [ai.data])
 
   const lookup = useMemo(() => {
@@ -48,7 +55,18 @@ export default function AdminReview() {
           <button className="btn-ghost" onClick={() => q.refetch()} disabled={q.isFetching} aria-label="Refresh"><RefreshCw size={16} className={cx(q.isFetching && 'animate-spin')} /></button>
         </div>
       </PageHeader>
-      {shown.length === 0 ? (
+      {checksOn && (
+        <div className="mb-4 flex gap-1 rounded-xl border border-white/[0.08] p-1 sm:w-fit" role="tablist" aria-label="Review">
+          {(['queue', 'checks'] as const).map((v) => (
+            <button key={v} role="tab" aria-selected={view === v} onClick={() => setParams(v === 'checks' ? { view: 'checks' } : {}, { replace: true })}
+              className={cx('flex-1 rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap sm:flex-none', view === v ? 'bg-primary text-paper' : 'text-ink-300 hover:bg-white/5')}>
+              {v === 'queue' ? 'Waiting' : <><span className="sm:hidden">AI checks</span><span className="hidden sm:inline">Check AI decisions</span></>}
+              {v === 'checks' && nChecks > 0 && <span className="ml-2 rounded-full bg-amber-400 px-1.5 text-xs text-ink-900" aria-label={`${nChecks} to check`}>{nChecks}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+      {view === 'checks' ? <AiChecks batch={batch} /> : shown.length === 0 ? (
         <Empty icon={<CheckCircle2 size={24} />} title="All caught up!" text="No submissions waiting for review." />
       ) : (
         <div className="flex flex-col gap-3">

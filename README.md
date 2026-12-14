@@ -234,6 +234,13 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    switched off or renewed); the code puts the student in that batch. The old single code becomes the Boys code,
    and a new Girls code is made, so check both and share each one only with its batch. Trainers now see only
    trainers who share a batch with them.
+28. **Fully automatic AI review:** run
+   [`supabase/migrations/20261230000000_ai_full_auto.sql`](supabase/migrations/20261230000000_ai_full_auto.sql),
+   then **redeploy the Edge Function `ai-review`** from [`supabase/functions/ai-review/index.ts`](supabase/functions/ai-review/index.ts)
+   (Verify JWT still off, no new secrets). The switch **Settings → AI review → Fully automatic** starts OFF and only
+   the super admin can turn it on. While on, the AI decides every link and written task (except tasks set to
+   "manual"), opens public pages, and sends back private links and suspicious answers; trainers spot-check in
+   **Review → Check AI decisions** and can override any decision.
 
 ### 2. Frontend (Vercel)
 Live: **https://lms.brandwings.online** (Vercel project `incubation-lms`, auto-deploys `main`; the

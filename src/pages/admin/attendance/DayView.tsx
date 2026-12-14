@@ -50,14 +50,17 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
           {list.map(({ s, rec, kind }, i) => {
             const meta = s.track_id ? TRACK_BY_ID[s.track_id] : null
             return (
-              <m.div key={s.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className="card flex flex-wrap items-center gap-3 p-3">
+              <m.div key={s.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className="card flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:gap-3" data-testid="att-row">
+                <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
                 <Avatar name={s.full_name} size={36} from={meta?.from} to={meta?.to} id={s.id} v={s.avatar_version} />
                 <div className="min-w-0 flex-1">
-                  <Link to={`/admin/students/${s.id}`} className="truncate font-bold hover:underline">{s.full_name}</Link>
-                  {isLate(s.id) && <LateBadge className="ml-2 align-middle" />}
-                  {(() => { const t = timingOf(s.id); const d = t && timingActive(t, day) && t.days.find((x) => x.dow === isoDow(day))
-                    return t && d ? <TimingBadge t={{ ...t, days: [d] }} today={today} full className="ml-2 align-middle" /> : null })()}
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-400">
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                    <Link to={`/admin/students/${s.id}`} className="max-w-full truncate font-bold hover:underline">{s.full_name}</Link>
+                    {isLate(s.id) && <LateBadge />}
+                    {(() => { const t = timingOf(s.id); const d = t && timingActive(t, day) && t.days.find((x) => x.dow === isoDow(day))
+                      return t && d ? <TimingBadge t={{ ...t, days: [d] }} today={today} full /> : null })()}
+                  </div>
+                  <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-ink-400" data-testid="chip-row">
                     <TrackBadge id={s.track_id} />
                     {s.batch && <span className="capitalize">{s.batch}</span>}
                     {rec?.source === 'gps' && rec.distance_m != null && <span>· {new Date(rec.marked_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Karachi' })} · {rec.distance_m} m away (±{rec.accuracy_m} m)</span>}
@@ -65,8 +68,11 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
                     {rec?.note && <span className="italic">· “{rec.note}”</span>}
                   </div>
                 </div>
-                <span className={cx('chip px-3 py-1 text-xs', CELL_STYLE[kind].bg, CELL_STYLE[kind].text ?? 'text-ink-100')}>{CELL_STYLE[kind].label || '—'}</span>
-                <button className="btn-ghost py-1.5" onClick={() => onEdit(s)} aria-label={`Change attendance for ${s.full_name}`}><Pencil size={14} /> Change</button>
+                </div>
+                <div className="flex shrink-0 items-center justify-between gap-2 pl-12 sm:justify-end sm:pl-0">
+                  <span className={cx('chip px-3 py-1 text-xs', CELL_STYLE[kind].bg, CELL_STYLE[kind].text ?? 'text-ink-100')} data-testid="att-status">{CELL_STYLE[kind].label || '—'}</span>
+                  <button className="btn-ghost shrink-0 py-1.5" onClick={() => onEdit(s)} aria-label={`Change attendance for ${s.full_name}`}><Pencil size={14} /> Change</button>
+                </div>
               </m.div>
             )
           })}

@@ -83,3 +83,35 @@ export function useCatalogSync() {
   const hash = s.data?.catalog_hash
   useEffect(() => { if (on) syncCatalog(hash).catch(() => undefined) }, [on, hash])
 }
+
+export interface AiCheck {
+  id: number; student_id: string; full_name: string; batch: string | null; track_id: string | null; avatar_version: number | null
+  task_id: string; task_title: string | null; level_title: string | null; proof: string | null; decision: 'approve' | 'changes' | null
+  confidence: number | null; feedback: string | null; reasoning: string | null; flags: string[]; decided_at: string; status: string
+}
+
+/** AI decisions applied on their own that deserve a look (low confidence, suspected injection, page not reachable). */
+export function useAiChecks(enabled: boolean) {
+  return useQuery({
+    queryKey: ['ai', 'checks'],
+    enabled,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('ai_checks')
+      if (missing(error?.code)) return [] as AiCheck[]
+      if (error) throw error
+      return data as AiCheck[]
+    },
+  })
+}
+
+export function useAiMarkChecked() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const { error } = await supabase.rpc('ai_mark_checked', { p_id: id })
+      if (error) throw error
+    },
+    onSuccess: (_d, id) => qc.setQueryData<AiCheck[]>(['ai', 'checks'], (l) => (l ?? []).filter((x) => x.id !== id)),
+  })
+}

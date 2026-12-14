@@ -72,6 +72,13 @@ What the code and migrations already enforce, and the few switches that live in 
   (RLS), in every function that lists people (`admin_overview`, reports, certificates, sign-ups, late comers, AI
   watch) and in photo storage. Only the super admin and trainers with both batches see both. Tested in
   t/separation.mjs (REST, RPC and storage, both directions).
+- **AI opening links (item 24, fully automatic only):** the `ai-review` function fetches student links only over
+  http/https on the default ports, without user names or passwords, refuses single-label and `.local`-style names,
+  IP literals and names that resolve to loopback, private, link-local (cloud metadata), carrier-grade NAT,
+  multicast or reserved addresses, re-checks every redirect (at most 3), stops after 8 s and 200 KB, and sends only
+  the title, meta description and visible text (scripts and styles removed) to the model. A page that cannot be
+  opened, and any text that tries to instruct the reviewer, get "request changes", never "approve". Turning it on is
+  super admin only and audited (`ai.full_auto`); every AI decision stays in the audit log.
 
 ## Enforced by the host (vercel.json; netlify.toml has the same rules)
 Content-Security-Policy (scripts only from the site, data only to `*.supabase.co`, no framing), HSTS,

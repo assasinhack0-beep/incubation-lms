@@ -132,6 +132,7 @@ export interface AppSettings {
   ai_enabled?: boolean
   ai_model?: string
   ai_threshold?: number
+  ai_full_auto?: boolean
   catalog_hash?: string | null
 }
 

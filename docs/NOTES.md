@@ -265,6 +265,26 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   to staff with `_scope_ok` for that batch; audit log and app errors are super admin only; `cert_list` is students
   in scope only; `username_check` tells only whether a username is free. `placements.placed_by_name` stays readable
   to the student and staff in scope (it names the trainer who placed them, who had scope at the time).
+- [x] 24. (SQL 20261230000000_ai_full_auto.sql + redeploy Edge Function `ai-review`; tests t/ai_auto.mjs (unit),
+  t/ai_full.mjs (database + function), e2e/chips.mjs) Fully automatic AI review + phone layout of cards.
+  `app_settings.ai_full_auto` (default off; trigger `app_settings_full_auto`: super admin only, audit `ai.full_auto`).
+  `_ai_mode`: explicit "manual" wins; with full auto every link/text task is "auto" (an explicit "assist" too).
+  `ai_claim` returns `full_auto`; the function then runs `reviewFullAuto`: injection in the answer → changes without
+  asking the model; non-GitHub links → `fetchPage` (SSRF rules in SECURITY.md; login walls such as Google sign-in,
+  LinkedIn 999, "Sign in" titles and JS-only pages count as not reachable) → changes "make the link public" with flag
+  `page not reachable`; private/missing GitHub repo likewise; injection in the page or flagged by the model →
+  changes with neutral feedback, flag `possible prompt injection`; otherwise the model decides, below the threshold
+  flagged `low confidence` but still applied. Jobs queued while full auto was off stay suggestions.
+  `ai_checks()` (has_perm review, students in scope): auto-applied decisions with those flags (or `cannot see the
+  content`) from the last 60 days that no trainer has re-reviewed or marked checked; `ai_mark_checked(id)`
+  (columns `checked_by` / `checked_at`, audit `ai.checked`). UI: AI card switch (super admin; others see On/Off),
+  Review tabs Waiting / Check AI decisions (count badge, `?view=checks`, batch filter applies), cards with
+  Keep AI decision / Approve or Request changes instead (feedback required to send back).
+  Phone layout: `.chip` is one line (nowrap, max-w-full, ellipsis); Attendance rows are name + wrapping chip row,
+  then status chip + Change on their own line under 640 px; People / Review tabs use short labels on phones.
+  e2e/chips.mjs checks Dashboard, Attendance, People, Pending sign-ups, Review, Check AI decisions and Reports at
+  360/375/412 px, light and dark: no overlapping chips/buttons/links, chips on one line, nothing outside its card,
+  no sideways scroll (it fails on the old Attendance row).
 
 ### Notes per item
 - 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);

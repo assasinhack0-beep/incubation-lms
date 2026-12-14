@@ -465,7 +465,8 @@ body {
   @apply mb-1.5 block font-mono text-[11px] font-medium tracking-wide text-ink-300 uppercase;
 }
 @utility chip {
-  @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold;
+  /* one line, never wider than its row (item 24: chips wrapped and overlapped on phones) */
+  @apply inline-flex max-w-full min-w-0 items-center gap-1 overflow-hidden rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-ellipsis;
 }
 
 /* Ajrak block-print pattern (eight-point star in a diamond lattice), low contrast, used sparingly:

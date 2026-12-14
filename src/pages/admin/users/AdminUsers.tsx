@@ -50,8 +50,8 @@ export default function AdminUsers() {
         <div className="mb-4 flex gap-1 rounded-xl border border-white/[0.08] p-1 sm:w-fit" role="tablist" aria-label="People">
           {(['people', 'signups'] as const).map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} onClick={() => show(t)}
-              className={cx('flex-1 rounded-lg px-4 py-2 text-sm font-semibold sm:flex-none', tab === t ? 'bg-primary text-paper' : 'text-ink-300 hover:bg-white/5')}>
-              {t === 'people' ? 'People' : 'Pending sign-ups'}
+              className={cx('flex-1 rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap sm:flex-none sm:px-4', tab === t ? 'bg-primary text-paper' : 'text-ink-300 hover:bg-white/5')}>
+              {t === 'people' ? 'People' : <><span className="sm:hidden">Sign-ups</span><span className="hidden sm:inline">Pending sign-ups</span></>}
               {t === 'signups' && waiting > 0 && <span className="ml-2 rounded-full bg-amber-400 px-1.5 text-xs text-ink-900" aria-label={`${waiting} waiting`}>{waiting}</span>}
             </button>
           ))}

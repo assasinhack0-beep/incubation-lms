@@ -18,7 +18,7 @@ export default function AdminSetup() {
       <AttendanceSetup />
       <BatchScheduleSetup />
       <PushSetup />
-      <AiSetup />
+      <AiSetup isSuper={isSuper} />
       <WatchSetup />
       {isSuper && <CertificateSetup />}
     </>
