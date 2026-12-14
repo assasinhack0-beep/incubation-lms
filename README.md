@@ -242,7 +242,7 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    "manual"), opens public pages, and sends back private links and suspicious answers; trainers spot-check in
    **Review → Check AI decisions** and can override any decision.
    Optional: add an Edge Function secret **`GITHUB_TOKEN`** (a fine-grained token with no permissions, it only reads
-   public repositories) so the AI can read more than about 20 GitHub submissions an hour.
+   public repositories) so the AI can read more than about 30 GitHub submissions an hour (each uses 2 API calls; files come from raw URLs).
 
 ### 2. Frontend (Vercel)
 Live: **https://lms.brandwings.online** (Vercel project `incubation-lms`, auto-deploys `main`; the
