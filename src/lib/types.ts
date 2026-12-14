@@ -80,6 +80,12 @@ export interface AttendanceRow {
   distance_m: number | null
   accuracy_m: number | null
   note: string | null
+  /** Time out (check-out); missing before the time-out SQL. out_source 'none' = never timed out (stamped at closing). */
+  left_at?: string | null
+  out_source?: 'gps' | 'manual' | 'none' | null
+  left_early?: boolean
+  out_distance_m?: number | null
+  out_note?: string | null
 }
 
 /** What every member may know about the setup (no coordinates). */
@@ -219,6 +225,14 @@ export interface LateComer {
   lates: number
 }
 
+/** One row of early_leavers: 4+ time-outs before the end time this month. */
+export interface EarlyLeaver {
+  student_id: string
+  full_name: string
+  batch: string | null
+  early: number
+}
+
 /** One row of report_summary: numbers for the chosen period (profile + progress come from the overview). */
 export interface ReportSummaryRow {
   id: string
@@ -237,6 +251,10 @@ export interface ReportSummaryRow {
   outreach_days: number
   ai_approve: number
   ai_changes: number
+  /** Minutes between GPS mark-in and time out, summed (time-out SQL). */
+  att_minutes?: number
+  early_leaves?: number
+  no_time_out?: number
   /** Level of the latest placement, if a trainer ever set this student's level. */
   placed_level?: number | null
 }
@@ -248,6 +266,8 @@ export interface StudentReport {
   reviews: { task_id: string; status: ProgressStatus; feedback: string | null; reviewed_at: string; by: string | null }[]
   outreach: { days: number; linkedin: number; dms: number; emails: number; followups: number; proposals: number; replies: number; calls: number; clients: number }
   placements?: { level_no: number; level_title: string | null; from_level: number | null; by: string | null; at: string; added: number; removed: number }[]
+  /** Present/late days with in, out and minutes (time-out SQL). */
+  times?: { day: string; in: string | null; out: string | null; minutes: number | null; early: boolean; no_out: boolean }[]
   ai: { task_id: string; decision: 'approve' | 'changes'; confidence: number | null; feedback: string | null; reasoning: string | null; flags: string[]; applied: 'auto' | 'trainer' | 'overridden' | null; at: string }[]
 }
 

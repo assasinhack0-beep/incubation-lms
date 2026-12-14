@@ -370,3 +370,14 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   placement (summary 📍, student report note, levels "📍 n placed", CSV). Any real review clears `source`.
   Client preview: src/lib/placement.ts (same rules as SQL), UI components/placement/.
   Tests: t/place.mjs restores the catalog from scratchpad/catalog.json (t/ai.mjs replaces it with fixtures).
+- 25 (time out): attendance gets left_at, out_source (gps|manual|none; 'none' = stamped at closing, iff left_at is
+  null), out_distance_m, out_accuracy_m, out_note, out_by, left_early. `_end_time(student, day)` = personal leave_at
+  or batch att_end; closing = day + end + 30 min (timestamp arithmetic, safe past midnight). `time_out()` checks
+  mark-in, status, once, closing, accuracy, radius in that order. `admin_set_time_out(student, day, time|null, note)`
+  needs has_perm('attendance') + _staff_can_see, refuses future / before GPS mark-in; audit `attendance.time_out`.
+  `admin_set_attendance` drops the out fields when a day becomes absent/leave. `time_out_tick()` (cron 5 min):
+  reminder in [end-15, end+15) once via _claim_slot('timeout:'||id, day), stamp 'none' at closing (today and
+  yesterday). `early_leavers(month)` mirrors late_comers. report_summary + att_minutes/early_leaves/no_time_out,
+  report_student + `times`. Hours count only from a GPS mark-in. Client: queries fall back without the new
+  columns on 42703; TimeOutPart (TodayButton.tsx), TimeOutEditor, EarlyBadge, inOut/timesText/outStats in
+  lib/attendance.ts. Tests: t/timeout.mjs (DB, 37 checks), e2e/timeout.mjs (phones 360/375/412).

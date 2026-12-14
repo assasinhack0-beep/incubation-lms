@@ -180,3 +180,40 @@ export function geoMessage(err: Pick<GeolocationPositionError, 'code'>) {
   if (err.code === 2) return 'Your phone could not find your location. Turn on Location / GPS and try again.'
   return 'Finding your location took too long. Go near a window or outside and try again.'
 }
+
+/** "8:58 PM" in Pakistan time. */
+export const clock = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Karachi' }) : ''
+
+/** "4h 30m" (null/negative: ""). */
+export const hoursText = (min: number | null | undefined) =>
+  min == null || min < 0 ? '' : `${Math.floor(min / 60)}h ${String(Math.round(min % 60)).padStart(2, '0')}m`
+
+/** In, out and minutes for a present/late row; hours only count from a GPS mark-in (a trainer's mark has no real in-time). */
+export function inOut(r: AttendanceRow | undefined) {
+  if (!r || (r.status !== 'present' && r.status !== 'late')) return null
+  const inT = r.source === 'gps' ? r.marked_at : null
+  const min = inT && r.left_at ? Math.round((Date.parse(r.left_at) - Date.parse(inT)) / 60000) : null
+  return { in: clock(inT), out: clock(r.left_at), min, hours: hoursText(min), early: !!r.left_early && !!r.left_at, noOut: r.out_source === 'none' }
+}
+
+/** " · in 3:05 PM, out 8:58 PM (5h 53m), left early" for tooltips and the tapped-day line. */
+export function timesText(r: AttendanceRow | undefined) {
+  const io = inOut(r)
+  if (!io || (!io.in && !io.out && !io.noOut)) return ''
+  const parts = [io.in && `in ${io.in}`, io.out ? `out ${io.out}${io.hours ? ` (${io.hours})` : ''}` : io.noOut ? 'no time-out' : '', io.early && 'left early']
+  return ` · ${parts.filter(Boolean).join(', ')}`
+}
+
+/** Month totals: hours (GPS in to out), early leaves, days stamped without a time-out. */
+export function outStats(rows: AttendanceRow[]) {
+  let min = 0, early = 0, noOut = 0
+  for (const r of rows) {
+    const io = inOut(r)
+    if (!io) continue
+    min += io.min ?? 0
+    early += io.early ? 1 : 0
+    noOut += io.noOut ? 1 : 0
+  }
+  return { hours: min ? hoursText(min) : '', early, noOut }
+}

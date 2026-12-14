@@ -15,7 +15,8 @@ import { Segment } from '../../components/Segment'
 import { EditUserModal } from './users/EditUserModal'
 import { useCan } from '../../lib/perms'
 import { LateBadge } from '../../components/LateBadge'
-import { useIsLateComer } from '../../lib/queries'
+import { useIsEarlyLeaver, useIsLateComer } from '../../lib/queries'
+import { EarlyBadge } from '../../components/EarlyBadge'
 import { AvatarEditor } from '../../components/AvatarEditor'
 import { ResetPasswordModal } from './users/ResetPasswordModal'
 import type { Profile } from '../../lib/types'
@@ -41,6 +42,7 @@ export default function AdminStudent() {
   const [edit, setEdit] = useState(false)
   const { can } = useCan()
   const isLate = useIsLateComer()
+  const isEarly = useIsEarlyLeaver()
   const [reset, setReset] = useState(false)
   const [photo, setPhoto] = useState(false)
   const [place, setPlace] = useState(false)
@@ -115,6 +117,7 @@ export default function AdminStudent() {
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <TrackBadge id={profile.track_id} />
               {isLate(profile.id) && <LateBadge />}
+              {isEarly(profile.id) && <EarlyBadge />}
               {timingOf(profile.id) && <TimingBadge t={timingOf(profile.id)!} today={today} full />}
               {profile.batch && <span className="chip bg-white/5 text-ink-300 capitalize">{profile.batch} batch</span>}
               {!profile.is_active && <span className="chip bg-rose-500/15 text-rose-300"><PauseCircle size={12} /> Inactive</span>}

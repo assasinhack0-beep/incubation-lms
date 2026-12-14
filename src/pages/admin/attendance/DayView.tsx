@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import { m } from 'motion/react'
 import { AlarmClock, CalendarDays, ChevronLeft, ChevronRight, MapPin, Pencil } from 'lucide-react'
-import { CELL_STYLE, addDays, cellKind, dayLabel, isoDow, schedFor } from '../../../lib/attendance'
+import { CELL_STYLE, addDays, cellKind, dayLabel, inOut, isoDow, schedFor } from '../../../lib/attendance'
 import type { OverviewRow } from '../../../lib/types'
 import { TRACK_BY_ID } from '../../../content'
 import { Avatar, Empty, StatCard, TrackBadge, cx } from '../../../components/ui'
 import { joinedDay, type ViewProps } from './shared'
-import { useIsLateComer } from '../../../lib/queries'
+import { useIsEarlyLeaver, useIsLateComer } from '../../../lib/queries'
+import { EarlyBadge } from '../../../components/EarlyBadge'
 import { LateBadge } from '../../../components/LateBadge'
 import { useTimingOf } from '../../../lib/queries/timing'
 import { TimingBadge } from '../../../components/timing/TimingBadge'
@@ -22,6 +23,7 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
   const present = count(['present', 'late'])
   const order = { open: 0, missed: 0, absent: 1, leave: 2, late: 3, present: 4, off: 5, before: 6, future: 7 } as const
   const isLate = useIsLateComer()
+  const isEarly = useIsEarlyLeaver()
   const timingOf = useTimingOf()
   list.sort((a, b) => order[a.kind] - order[b.kind] || a.s.full_name.localeCompare(b.s.full_name))
 
@@ -57,13 +59,21 @@ export function DayView({ day, setDay, today, students, byStudent, cfg, onEdit, 
                   <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                     <Link to={`/admin/students/${s.id}`} className="max-w-full truncate font-bold hover:underline">{s.full_name}</Link>
                     {isLate(s.id) && <LateBadge />}
+                    {isEarly(s.id) && <EarlyBadge />}
                     {(() => { const t = timingOf(s.id); const d = t && timingActive(t, day) && t.days.find((x) => x.dow === isoDow(day))
                       return t && d ? <TimingBadge t={{ ...t, days: [d] }} today={today} full /> : null })()}
                   </div>
                   <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-ink-400" data-testid="chip-row">
                     <TrackBadge id={s.track_id} />
                     {s.batch && <span className="capitalize">{s.batch}</span>}
-                    {rec?.source === 'gps' && rec.distance_m != null && <span>· {new Date(rec.marked_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Karachi' })} · {rec.distance_m} m away (±{rec.accuracy_m} m)</span>}
+                    {rec?.source === 'gps' && rec.distance_m != null && <span>· in {new Date(rec.marked_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Karachi' })} · {rec.distance_m} m away (±{rec.accuracy_m} m)</span>}
+                    {(() => { const io = inOut(rec); return io && (io.out || io.noOut) ? (
+                      <>
+                        {io.out && <span data-testid="att-out">· out {io.out}{io.hours && ` · ${io.hours}`}</span>}
+                        {io.early && <span className="chip bg-amber-500/15 text-amber-200">Left early</span>}
+                        {io.noOut && <span className="chip bg-ink-700 text-ink-200">No time-out</span>}
+                      </>
+                    ) : null })()}
                     {rec?.source === 'manual' && <span>· set by trainer</span>}
                     {rec?.note && <span className="italic">· “{rec.note}”</span>}
                   </div>

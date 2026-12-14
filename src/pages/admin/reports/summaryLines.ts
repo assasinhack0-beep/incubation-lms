@@ -1,4 +1,5 @@
 import { rangeText, timingText } from '../../../lib/timing'
+import { hoursText } from '../../../lib/attendance'
 import type { StudentTiming } from '../../../lib/types'
 import { TRACK_BY_ID, type Track, type TrackId } from '../../../content'
 import { computeTrack, type TrackState } from '../../../lib/progress'
@@ -39,17 +40,21 @@ export function totals(lines: SummaryLine[]) {
   }
 }
 
+/** " · 42h 10m · 2 left early · 1 no time-out" (time-out SQL; empty before it). */
+export const outText = (r?: ReportSummaryRow) =>
+  !r || r.att_minutes == null ? '' : `${r.att_minutes ? ` · ${hoursText(r.att_minutes)}` : ''}${r.early_leaves ? ` · ${r.early_leaves} left early` : ''}${r.no_time_out ? ` · ${r.no_time_out} no time-out` : ''}`
+
 const pct = (v: number | null | undefined) => (v == null ? '' : Math.round(v * 100))
 
 export function summaryCsv(lines: SummaryLine[], timingOf: (id: string) => StudentTiming | undefined = () => undefined): unknown[][] {
   const head = ['Name', 'Username', 'Email', 'Batch', 'Field', 'Status', 'Current level', 'Levels done', 'Progress %', 'XP',
     'Placed at level', 'Tasks done (month)', 'Approved (month)', 'Changes requested (month)', 'Present (incl. late)', 'Late', 'Absent', 'Leave days',
-    'Leave requests', 'Attendance %', 'Outreach touches', 'Replies', 'Calls', 'Clients', 'Outreach days', 'AI approved', 'AI changes', 'Custom timing']
+    'Leave requests', 'Attendance %', 'Hours at center', 'Left early', 'No time-out', 'Outreach touches', 'Replies', 'Calls', 'Clients', 'Outreach days', 'AI approved', 'AI changes', 'Custom timing']
   return [head, ...lines.map(({ p, st, r, attPct }) => [
     p.full_name, p.username ?? '', p.email ?? '', p.batch ?? '', p.track_id ? TRACK_BY_ID[p.track_id].title : '', p.is_active ? 'Active' : 'Paused',
     st ? st.levels[st.currentIndex].level.number : '', st?.completedLevels ?? '', pct(st?.pct), st?.xp ?? '',
     r?.placed_level ?? '', r?.tasks_done, r?.reviews_ok, r?.reviews_changes, r?.att_present, r?.att_late, r?.att_absent, r?.att_leave,
-    r?.leave_requests, pct(attPct), r?.touches, r?.replies, r?.calls, r?.clients, r?.outreach_days, r?.ai_approve, r?.ai_changes,
+    r?.leave_requests, pct(attPct), r?.att_minutes != null ? +(r.att_minutes / 60).toFixed(2) : '', r?.early_leaves ?? '', r?.no_time_out ?? '', r?.touches, r?.replies, r?.calls, r?.clients, r?.outreach_days, r?.ai_approve, r?.ai_changes,
     (() => { const t = timingOf(p.id); return t ? `${timingText(t.days)}${rangeText(t) ? `, ${rangeText(t)}` : ''}` : '' })(),
   ])]
 }

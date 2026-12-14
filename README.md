@@ -71,6 +71,14 @@ Students can never approve their own work, read other students' data, or change 
   on a day without class, or when today is already recorded. One record per student per day.
 - Only the date, time, distance and accuracy are stored. Coordinates are never saved, and students never see the
   center's exact coordinates.
+- **Time out (check-out):** after marking in, students tap **Time out** before they leave. The server applies the same
+  radius and accuracy rules, allows it once per day on class days, and stores only the time, distance and
+  accuracy (no location history). Timing out before the end time (batch end, or the student's own leave time
+  from custom timings) counts as **left early**; 4+ in a calendar month gives a **Leaves early** badge (batch-scoped,
+  resets monthly, like Late comer). About 15 minutes before the end time a push reminds anyone who has not timed
+  out; 30 minutes after it, they are stamped **No time-out** (still present, never absent). Trainers with the
+  attendance permission set, change or clear a time out with a note in the day editor (audit-logged). In/out
+  times and hours show on the calendar, the Attendance list, the student page and reports (CSV included).
 - Trainers get an **Attendance** page (today's present/absent list by batch, a monthly grid with % per student,
   tap any day to mark present / absent / leave with a note, CSV export). Attendance % (last 30 days) shows on the
   dashboard cards and on each student's page, which also has a calendar.
@@ -243,6 +251,11 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    **Review → Check AI decisions** and can override any decision.
    Optional: add an Edge Function secret **`GITHUB_TOKEN`** (a fine-grained token with no permissions, it only reads
    public repositories) so the AI can read more than about 30 GitHub submissions an hour (each uses 2 API calls; files come from raw URLs).
+29. **Attendance time out (check-out):** run
+   [`supabase/migrations/20261231000000_time_out.sql`](supabase/migrations/20261231000000_time_out.sql).
+   No Edge Function redeploy. It adds the time-out columns, `time_out` / `admin_set_time_out`, the Leaves early list,
+   hours in reports, and a pg_cron job `incubation-lms-timeout` (every 5 min: reminder, then the No time-out stamp).
+   The app works before this SQL is run (it simply hides Time out).
 
 ### 2. Frontend (Vercel)
 Live: **https://lms.brandwings.online** (Vercel project `incubation-lms`, auto-deploys `main`; the

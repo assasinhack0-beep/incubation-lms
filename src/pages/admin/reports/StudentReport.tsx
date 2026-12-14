@@ -10,7 +10,7 @@ import { REPORTS_MISSING, useOverview, useProfile, useStudentReport } from '../.
 import { useStudentTrack } from '../../../lib/useStudentTrack'
 import { rankFor } from '../../../lib/progress'
 import { downloadCsv } from '../../../lib/csv'
-import { pkDay } from '../../../lib/attendance'
+import { clock, pkDay } from '../../../lib/attendance'
 import type { Profile, StudentReport as Rep, StudentTiming } from '../../../lib/types'
 import { Avatar, Empty, PageLoader } from '../../../components/ui'
 import { Kpi, MissingSql, ReportBar, useReportMonth } from '../../../components/reports/ReportBar'
@@ -98,6 +98,9 @@ function studentCsv(p: Profile, month: string, xp: number, pct: number, rep: Rep
     [],
     ['Attendance day', 'Status', 'Source', 'Note'],
     ...rep.att_days.map((d) => [d.day, d.status, d.source, d.note ?? '']),
+    ...(rep.times ? [[], ['Day', 'In', 'Out', 'Hours', 'Left early', 'No time-out'],
+      ...rep.times.map((x) => [x.day, clock(x.in), clock(x.out), x.minutes != null ? +(x.minutes / 60).toFixed(2) : '', x.early ? 'yes' : '', x.no_out ? 'yes' : '']),
+      ['Total hours', +(rep.times.reduce((s, x) => s + (x.minutes ?? 0), 0) / 60).toFixed(2)]] : []),
     [],
     ['AI review', 'Decision', 'Confidence', 'Applied', 'Feedback', 'Reasoning'],
     ...rep.ai.map((x) => [title(x.task_id), x.decision, x.confidence ?? '', x.applied ?? 'suggestion', x.feedback ?? '', x.reasoning ?? '']),

@@ -6,7 +6,7 @@ import { CELL_STYLE, addDays, attendanceStats, cellKind, dayLabel, daysBetween, 
 import type { AppConfig, AttendanceRow } from '../../lib/types'
 import { ProgressRing, cx } from '../ui'
 import { MonthCalendar } from './MonthCalendar'
-import { TodayButton } from './TodayButton'
+import { TimeOutPart, TodayButton } from './TodayButton'
 import { useMarkFlow } from './useMarkFlow'
 import { LeaveModal } from './LeaveModal'
 
@@ -56,6 +56,7 @@ export function AttendanceCard({ studentId, joined, from = '#10b981', to = '#22d
         </div>
         <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
           <TodayButton todayRec={todayRec} canTry={canTry} phase={flow.phase} onClick={flow.go} />
+          {classToday && <TimeOutPart todayRec={todayRec} phase={flow.phase} onClick={flow.goOut} />}
           {!todayRec && !canTry && (
             <div className="text-center text-xs text-ink-400 sm:text-right">
               {!classToday ? 'No class today' : early ? `Opens at ${time12(c.att_start)}` : late ? `Closed at ${time12(c.att_end)}` : ''}

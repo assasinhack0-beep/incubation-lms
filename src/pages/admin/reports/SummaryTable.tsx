@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { pctText } from '../../../lib/attendance'
 import { Avatar, TrackBadge, cx } from '../../../components/ui'
-import type { SummaryLine } from './summaryLines'
+import { outText, type SummaryLine } from './summaryLines'
 import { useTimingOf } from '../../../lib/queries/timing'
 import { TimingBadge } from '../../../components/timing/TimingBadge'
 import { pkDay } from '../../../lib/attendance'
@@ -22,7 +22,7 @@ export function SummaryTable({ lines, m }: { lines: SummaryLine[]; m: string }) 
             <th className={cx(th, 'text-right')}>Progress</th><th className={cx(th, 'text-right')}>XP</th>
             <th className={cx(th, 'text-right')} title="Tasks finished this month">Done</th>
             <th className={th} title="Reviews this month: approved · sent back">Reviews</th>
-            <th className={th} title="Attendance: % · late · absent · leave">Attendance</th>
+            <th className={th} title="Attendance: % · late · absent · leave · hours at the center · left early · no time-out">Attendance</th>
             <th className={th} title="Outreach touches · replies · clients">Outreach</th>
             <th className={cx(th, 'pr-4')} title="AI decisions: approved · sent back">AI</th>
           </tr>
@@ -48,7 +48,7 @@ export function SummaryTable({ lines, m }: { lines: SummaryLine[]; m: string }) 
               <td className="p-2.5 whitespace-nowrap tabular-nums">{r ? `${r.reviews_ok} ok · ${r.reviews_changes} back` : '–'}</td>
               <td className="p-2.5 whitespace-nowrap tabular-nums">
                 <b className={cx(attPct != null && attPct < 0.75 && 'text-rose-300')}>{pctText(attPct)}</b>
-                {r && <span className="print-muted text-xs text-ink-400"> · {r.att_late} late · {r.att_absent} absent{r.att_leave ? ` · ${r.att_leave} leave` : ''}</span>}
+                {r && <span className="print-muted text-xs text-ink-400"> · {r.att_late} late · {r.att_absent} absent{r.att_leave ? ` · ${r.att_leave} leave` : ''}{outText(r)}</span>}
               </td>
               <td className="p-2.5 whitespace-nowrap tabular-nums">{r ? `${r.touches} · ${r.replies} · ${r.clients}` : '–'}</td>
               <td className="p-2.5 pr-4 whitespace-nowrap tabular-nums">{r && r.ai_approve + r.ai_changes ? `${r.ai_approve} ok · ${r.ai_changes} back` : '–'}</td>
@@ -75,7 +75,7 @@ export function SummaryTable({ lines, m }: { lines: SummaryLine[]; m: string }) 
             <Fig k="Progress · XP" v={st ? `${Math.round(st.pct * 100)}% · ${st.xp}` : '–'} />
             <Fig k="Tasks done" v={r?.tasks_done ?? '–'} />
             <Fig k="Reviews" v={r ? `${r.reviews_ok} ok · ${r.reviews_changes} back` : '–'} />
-            <Fig k="Attendance" v={<><b className={cx(attPct != null && attPct < 0.75 && 'text-rose-300')}>{pctText(attPct)}</b>{r && ` · ${r.att_late} late · ${r.att_absent} absent${r.att_leave ? ` · ${r.att_leave} leave` : ''}`}</>} />
+            <Fig k="Attendance" v={<><b className={cx(attPct != null && attPct < 0.75 && 'text-rose-300')}>{pctText(attPct)}</b>{r && ` · ${r.att_late} late · ${r.att_absent} absent${r.att_leave ? ` · ${r.att_leave} leave` : ''}${outText(r)}`}</>} />
             <Fig k="Outreach (touches · replies · clients)" v={r ? `${r.touches} · ${r.replies} · ${r.clients}` : '–'} />
             <Fig k="AI decisions" v={r && r.ai_approve + r.ai_changes ? `${r.ai_approve} ok · ${r.ai_changes} back` : '–'} />
           </dl>

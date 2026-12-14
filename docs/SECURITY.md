@@ -80,6 +80,11 @@ What the code and migrations already enforce, and the few switches that live in 
   opened, and any text that tries to instruct the reviewer, get "request changes", never "approve". Turning it on is
   super admin only and audited (`ai.full_auto`); every AI decision stays in the audit log.
 
+- **Attendance time out:** checked in the database like mark-in (radius, GPS accuracy, class day, after mark-in,
+  once a day, rate limited). Only the time, distance and accuracy are kept; coordinates and location history are
+  never stored. Trainer edits need the attendance permission and batch scope, and are audit-logged
+  (`attendance.time_out`).
+
 ## Enforced by the host (vercel.json; netlify.toml has the same rules)
 Content-Security-Policy (scripts only from the site, data only to `*.supabase.co`, no framing), HSTS,
 `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` (location for this site

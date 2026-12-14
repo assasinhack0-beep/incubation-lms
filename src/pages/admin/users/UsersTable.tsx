@@ -8,7 +8,8 @@ import type { Profile } from '../../../lib/types'
 import { Avatar, TrackBadge, cx } from '../../../components/ui'
 import { useUserPolicy } from './policy'
 import { LateBadge } from '../../../components/LateBadge'
-import { useIsLateComer } from '../../../lib/queries'
+import { useIsEarlyLeaver, useIsLateComer } from '../../../lib/queries'
+import { EarlyBadge } from '../../../components/EarlyBadge'
 import { useMedia } from '../../../lib/useMedia'
 
 type Act = (u: Profile) => void
@@ -17,6 +18,7 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
   const { profile: me } = useAuth()
   const policy = useUserPolicy()
   const isLate = useIsLateComer()
+  const isEarly = useIsEarlyLeaver()
   const wide = useMedia('(min-width: 768px)') // one layout in the page, not two (one hidden)
   return (
     <>
@@ -45,6 +47,7 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
                   <span className={cx('chip', u.role === 'super_admin' ? 'bg-amber-400/15 text-amber-200' : u.role === 'admin' ? 'bg-violet-500/15 text-violet-200' : 'bg-white/5 text-ink-300')}>{roleLabel(u.role)}</span>
                   {!u.is_active && <span className="chip ml-1 bg-white/5 text-ink-400">Inactive</span>}
                   {isLate(u.id) && <LateBadge className="ml-1" />}
+                  {isEarly(u.id) && <EarlyBadge className="ml-1" />}
                 </td>
                 <td className="p-3">{u.role === 'student' ? <TrackBadge id={u.track_id} /> : <Access u={u} />}</td>
                 <td className="p-3 text-ink-300 capitalize">{u.role === 'admin' ? (u.batches?.length === 1 ? u.batches[0] : 'Both') : u.role === 'super_admin' ? 'All' : u.batch ?? '—'}</td>
@@ -77,6 +80,7 @@ export function UsersTable({ users, onEdit, onReset, onDelete }: { users: Profil
                   <span className={cx('chip', u.role === 'super_admin' ? 'bg-amber-400/15 text-amber-200' : u.role === 'admin' ? 'bg-violet-500/15 text-violet-200' : 'bg-white/5 text-ink-300')}>{roleLabel(u.role)}</span>
                   {!u.is_active && <span className="chip bg-white/5 text-ink-400">Inactive</span>}
                   {isLate(u.id) && <LateBadge />}
+                  {isEarly(u.id) && <EarlyBadge />}
                   {u.role === 'student' ? <TrackBadge id={u.track_id} /> : <Access u={u} full />}
                   <span className="text-ink-400 capitalize">{batchText(u)} · seen {timeAgo(u.last_seen_at)}</span>
                 </div>

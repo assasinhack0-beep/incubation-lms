@@ -6,6 +6,7 @@ import { errorMessage } from '../../lib/supabase'
 import type { AttendanceRow, AttendanceStatus } from '../../lib/types'
 import { Modal, cx } from '../ui'
 import { Busy } from '../Busy'
+import { TimeOutEditor } from './TimeOutEditor'
 
 /** Trainer sets (or clears) one student's attendance for one day, with an optional note. */
 export function OverrideModal({ open, onClose, studentId, studentName, day, current }: {
@@ -50,6 +51,7 @@ function OverrideForm({ onClose, studentId, day, current }: { onClose: () => voi
         <button className="btn-ghost" onClick={onClose}>Cancel</button>
         <button className="btn-primary" onClick={save} disabled={set.isPending}><Busy busy={set.isPending} text="Saving…">Save</Busy></button>
       </div>
+      <TimeOutEditor studentId={studentId} day={day} current={current} />
     </div>
   )
 }

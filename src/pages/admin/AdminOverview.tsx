@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { m } from 'motion/react'
 import { Activity, Clock, Flame, GraduationCap, MapPin, RefreshCw, Search, TrendingUp, UserPlus } from 'lucide-react'
-import { useAppConfig, useAttendance, useIsLateComer, useOverview } from '../../lib/queries'
+import { useAppConfig, useAttendance, useIsEarlyLeaver, useIsLateComer, useOverview } from '../../lib/queries'
 import { addDays, attendanceStats, pctText, pkDay, schedFor, type AttStats } from '../../lib/attendance'
 import { useTracks } from '../../lib/useTracks'
 import { computeTrack, rankFor, timeAgo } from '../../lib/progress'
@@ -15,6 +15,7 @@ import { useCan } from '../../lib/perms'
 import { LeaveAlert } from './attendance/LeaveAlert'
 import { SignupAlert } from './users/SignupAlert'
 import { LateBadge } from '../../components/LateBadge'
+import { EarlyBadge } from '../../components/EarlyBadge'
 import { useBatchFilter } from '../../components/BatchFilter'
 import { WatchCard } from '../../components/watch/WatchCard'
 import { AnnouncementsFeed } from '../../components/AnnouncementsFeed'
@@ -164,6 +165,7 @@ function StudentCard({ s, st, cur, lastActive, inactiveDays, att, i }: { s: Over
   const meta = s.track_id ? TRACK_BY_ID[s.track_id] : null
   const rank = rankFor(st?.pct ?? 0)
   const late = useIsLateComer()(s.id)
+  const early = useIsEarlyLeaver()(s.id)
   return (
     <m.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.4) }} whileHover={{ y: -3 }}>
       <Link to={`/admin/students/${s.id}`} className={cx('card relative block overflow-hidden p-4 transition hover:border-white/15', !s.is_active && 'border-dashed')}>
@@ -173,6 +175,7 @@ function StudentCard({ s, st, cur, lastActive, inactiveDays, att, i }: { s: Over
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="min-w-0 truncate font-bold">{s.full_name}</span>
               {late && <LateBadge />}
+              {early && <EarlyBadge />}
               {s.pending_count > 0 && <span className="chip bg-amber-400/15 text-amber-300">{s.pending_count} to review</span>}
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-1.5">

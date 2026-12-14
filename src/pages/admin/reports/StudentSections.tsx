@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { TrackState } from '../../../lib/progress'
 import type { StudentReport } from '../../../lib/types'
-import { CELL_STYLE, dayLabel } from '../../../lib/attendance'
+import { CELL_STYLE, clock, dayLabel, hoursText } from '../../../lib/attendance'
 import { cx } from '../../../components/ui'
 
 export function Section({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
@@ -46,12 +46,19 @@ export function LevelsTable({ st, placed }: { st: TrackState; placed: Set<string
 export function AttendanceBlock({ rep }: { rep: StudentReport }) {
   const a = rep.attendance
   const worked = a.present + a.absent
+  const t = rep.times && {
+    min: rep.times.reduce((s, x) => s + (x.minutes ?? 0), 0),
+    early: rep.times.filter((x) => x.early).length,
+    noOut: rep.times.filter((x) => x.no_out).length,
+  }
   return (
     <>
       <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
         <span><b>{worked ? Math.round((a.present / worked) * 100) : '–'}{worked ? '%' : ''}</b> attended</span>
         <span>{a.present} present (incl. late)</span><span>{a.late} late</span><span>{a.absent} absent</span><span>{a.leave} on leave</span>
+        {t && <><span data-testid="rep-hours"><b>{hoursText(t.min)}</b> at the center</span><span>{t.early} left early</span><span>{t.noOut} no time-out</span></>}
       </div>
+      {rep.times && rep.times.length > 0 && <TimesTable times={rep.times} />}
       {rep.att_days.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-1.5 text-xs">
           {rep.att_days.map((d) => (
@@ -142,6 +149,28 @@ export function PlacementNote({ rep }: { rep: StudentReport }) {
     <div className="card mb-4 border-sky-400/20 bg-sky-400/5 p-3 text-sm text-sky-100" data-testid="placement-note">
       Placed at <b>Level {p.level_no}</b>{p.level_title && ` (${p.level_title})`} by {p.by ?? 'a trainer'} on {date(p.at)} {new Date(p.at).getFullYear()}.
       <span className="print-muted text-sky-200"> Tasks marked by placement were not earned in the app.{rep.placements!.length > 1 && ` ${rep.placements!.length - 1} earlier change${rep.placements!.length > 2 ? 's' : ''}.`}</span>
+    </div>
+  )
+}
+
+/** Daily in, out and hours for the month (present and late days). */
+function TimesTable({ times }: { times: NonNullable<StudentReport['times']> }) {
+  return (
+    <div className="mb-3 overflow-x-auto">
+      <table className="w-full min-w-[320px] text-xs tabular-nums" data-testid="rep-times">
+        <thead className="print-muted text-left text-ink-400"><tr><th className="py-1 pr-2">Day</th><th className="pr-2">In</th><th className="pr-2">Out</th><th className="pr-2">Hours</th><th /></tr></thead>
+        <tbody>
+          {times.map((x) => (
+            <tr key={x.day} className="border-t border-white/[0.05]">
+              <td className="py-1 pr-2 whitespace-nowrap">{dayLabel(x.day)}</td>
+              <td className="pr-2 whitespace-nowrap">{clock(x.in) || '–'}</td>
+              <td className="pr-2 whitespace-nowrap">{clock(x.out) || (x.no_out ? 'No time-out' : '–')}</td>
+              <td className="pr-2 whitespace-nowrap">{hoursText(x.minutes) || '–'}</td>
+              <td className="whitespace-nowrap text-amber-200">{x.early ? 'Left early' : ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   )
 }

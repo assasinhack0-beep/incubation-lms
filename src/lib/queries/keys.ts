@@ -15,6 +15,8 @@ export const PROFILE_COLS = 'id,email,full_name,role,track_id,batch,is_active,cr
 export const ATT_COLS = 'student_id,day,status,source,marked_at,distance_m,accuracy_m,note'
 /** For summaries (% present): about a third of the bytes. */
 export const ATT_LITE_COLS = 'student_id,day,status,source'
+/** Time-out columns (item 25); left out again if the time-out SQL has not been run yet. */
+export const ATT_OUT_COLS = 'left_at,out_source,left_early,out_distance_m,out_note'
 
 export const qk = {
   profile: (id: string) => ['profile', id] as const,
