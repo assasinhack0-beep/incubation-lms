@@ -285,6 +285,16 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   e2e/chips.mjs checks Dashboard, Attendance, People, Pending sign-ups, Review, Check AI decisions and Reports at
   360/375/412 px, light and dark: no overlapping chips/buttons/links, chips on one line, nothing outside its card,
   no sideways scroll (it fails on the old Attendance row).
+- [x] 24b. (Edge Function `ai-review` only, redeploy; test t/ai_gh.mjs) The AI reads the code of GitHub links.
+  `parseGithubLink`: profile, repo, repo.git, /tree/<ref>/<dir>, /blob/<ref>/<file>, raw.githubusercontent.com
+  (also refs/heads), <user>.github.io (+ /<repo>; live page opened too and mapped to the repo). `readGithub`: repo
+  info, recursive tree of the branch, `pickFiles` (index.html, other HTML, CSS, JS/TS, package.json, other code;
+  skips node_modules, dist, build, minified, lock files, binaries; max 6 files / 60 KB, 20 KB per file, cut marked)
+  read through raw URLs, plus the README. Empty repo, missing/private repo, profile link and missing file are said
+  precisely; with fully automatic they get "request changes" with a matching message (flag `empty repository` or
+  `page not reachable`). API rate limit / outage: likely files + README via raw (and the live Pages page); if
+  nothing can be read the job is retried instead of decided. Optional secret `GITHUB_TOKEN` (read-only, public
+  repos) raises the API limit from 60 to 5000 calls an hour. Prompt: judge the code; no penalty for a missing README.
 
 ### Notes per item
 - 1: `late` status; `app_settings.att_late_after`; reminders at start and start+10 (slots `attendance`, `attendance2`);

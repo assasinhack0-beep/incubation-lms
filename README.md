@@ -241,6 +241,8 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    the super admin can turn it on. While on, the AI decides every link and written task (except tasks set to
    "manual"), opens public pages, and sends back private links and suspicious answers; trainers spot-check in
    **Review → Check AI decisions** and can override any decision.
+   Optional: add an Edge Function secret **`GITHUB_TOKEN`** (a fine-grained token with no permissions, it only reads
+   public repositories) so the AI can read more than about 20 GitHub submissions an hour.
 
 ### 2. Frontend (Vercel)
 Live: **https://lms.brandwings.online** (Vercel project `incubation-lms`, auto-deploys `main`; the
