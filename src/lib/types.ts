@@ -37,6 +37,8 @@ export interface ProgressRow {
   updated_at: string
   /** 'placement' when a trainer set the student's level; not earned in the app. */
   source?: 'placement' | null
+  /** "What did you build?" (optional, ≤ 400 chars, link tasks). Missing before the item-26 SQL. */
+  proof_note?: string | null
 }
 
 export interface OutreachLog {

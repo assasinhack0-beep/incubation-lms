@@ -88,6 +88,8 @@ export interface AiCheck {
   id: number; student_id: string; full_name: string; batch: string | null; track_id: string | null; avatar_version: number | null
   task_id: string; task_title: string | null; level_title: string | null; proof: string | null; decision: 'approve' | 'changes' | null
   confidence: number | null; feedback: string | null; reasoning: string | null; flags: string[]; decided_at: string; status: string
+  /** The student's "What did you build?" (item 26 SQL). */
+  proof_note?: string | null
 }
 
 /** AI decisions applied on their own that deserve a look (low confidence, suspected injection, page not reachable). */

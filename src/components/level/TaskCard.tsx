@@ -20,6 +20,7 @@ export function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: T
   const [editing, setEditing] = useState(false)
   const canReview = useCan().can('review')
   const [proof, setProof] = useState(row?.proof ?? '')
+  const [note, setNote] = useState(row?.proof_note ?? '')
   const [proofErr, setProofErr] = useState('')
   const [xpPop, setXpPop] = useState(0)
 
@@ -50,7 +51,7 @@ export function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: T
     setProofErr(problem)
     if (problem) return
     save.mutate(
-      { taskId: task.id, levelId, status: 'submitted', proof: v },
+      { taskId: task.id, levelId, status: 'submitted', proof: v, ...(task.proof === 'link' ? { note } : {}) },
       {
         onSuccess: () => {
           setEditing(false)
@@ -104,16 +105,17 @@ export function TaskCard({ task, levelId, row, mode, meta, onChange }: { task: T
               <div className="mb-1 flex items-center justify-between text-[11px] font-bold tracking-wide text-ink-400 uppercase">
                 Submitted proof
                 {student && row.status === 'submitted' && (
-                  <button className="font-semibold text-violet-300 normal-case hover:underline" onClick={() => { setProof(row.proof ?? ''); setEditing(true) }}>Edit</button>
+                  <button className="font-semibold text-violet-300 normal-case hover:underline" onClick={() => { setProof(row.proof ?? ''); setNote(row.proof_note ?? ''); setEditing(true) }}>Edit</button>
                 )}
               </div>
               <Proof text={row.proof} />
+              {row.proof_note && <p className="mt-2 text-sm text-ink-300" data-testid="proof-note"><span className="font-semibold text-ink-400">What I built: </span>{row.proof_note}</p>}
             </div>
           )}
 
           {showForm && (
             <ProofForm
-              task={task} proof={proof} setProof={(v) => { setProof(v); if (proofErr) setProofErr('') }} submit={submit} pending={save.isPending} error={proofErr}
+              task={task} proof={proof} setProof={(v) => { setProof(v); if (proofErr) setProofErr('') }} note={note} setNote={setNote} submit={submit} pending={save.isPending} error={proofErr}
               label={row?.status === 'changes_requested' ? 'Resubmit' : editing ? 'Update' : 'Submit for review'}
               onCancel={editing ? () => setEditing(false) : undefined}
             />

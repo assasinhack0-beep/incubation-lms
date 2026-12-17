@@ -381,3 +381,13 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   report_student + `times`. Hours count only from a GPS mark-in. Client: queries fall back without the new
   columns on 42703; TimeOutPart (TodayButton.tsx), TimeOutEditor, EarlyBadge, inOut/timesText/outStats in
   lib/attendance.ts. Tests: t/timeout.mjs (DB, 37 checks), e2e/timeout.mjs (phones 360/375/412).
+- 26 (AI review fixes): ai-review keeps each Groq call ≤ BUDGET_TOKENS 7000 (estTokens = JSON chars / 3, +
+  ANSWER_TOKENS 1200); GitHub evidence is 3 files / 9 KB / README 2.5 KB / 60 paths. fitMessages picks the largest
+  shrinkEvidence level that fits; askGroq retries on tooLarge (413, or 429 with Requested > Limit) straight at
+  level 2 (README + file list), then 3. settle(): changes because of partial evidence, cannot_judge or a request for
+  media (ASKS_FOR_MEDIA) → approve + flag 'not AI-checked' + FEEDBACK_NOT_CHECKED. fetchPage marks `broken` (404/410,
+  401, plain 403, sign-in, bad/internal address, no DNS) vs unreadable (SPA, file, 5xx, Cloudflare 403, 999, slow);
+  only broken gets changes (brokenFeedback: n8n / Google / generic; GitHub 404 → FEEDBACK_GITHUB_PRIVATE). n8n.cloud
+  editor links are never fetched; Google Docs/Sheets/Slides are read through /export; l.instagram.com and
+  google.com/url links are unwrapped. task_progress.proof_note (≤ 400) goes to the AI via ai_claim ('note' →
+  SUBMISSION.student_note) and to trainers (queue, ai_checks.proof_note). Tests: t/ai_fix.mjs, e2e/ai_fix.mjs.

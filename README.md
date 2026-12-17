@@ -256,6 +256,15 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    No Edge Function redeploy. It adds the time-out columns, `time_out` / `admin_set_time_out`, the Leaves early list,
    hours in reports, and a pg_cron job `incubation-lms-timeout` (every 5 min: reminder, then the No time-out stamp).
    The app works before this SQL is run (it simply hides Time out).
+30. **AI review fixes:** run
+   [`supabase/migrations/20270101000000_ai_review_fixes.sql`](supabase/migrations/20270101000000_ai_review_fixes.sql),
+   then **redeploy the Edge Function `ai-review`** (Verify JWT still off, no new secrets; `GITHUB_TOKEN` stays optional).
+   Every Groq request now stays under ~7000 tokens (free tier: 8000 a minute); a request that is still too large is
+   retried at once with README + file list only. Links that open but cannot be read (JavaScript-only sites, files,
+   too large) are approved and flagged **Not AI-checked** (filter in **Review → AI checks**); only truly broken links
+   (404, private, sign-in) are sent back, with specific steps for n8n, Google files and GitHub. The AI never asks
+   for screenshots. Link tasks get an optional **What did you build?** note for the AI and trainers. To re-run old
+   failed or screenshot-rejected reviews after deploying, use **Ask AI** on the task (or resubmit).
 
 ### 2. Frontend (Vercel)
 Live: **https://lms.brandwings.online** (Vercel project `incubation-lms`, auto-deploys `main`; the

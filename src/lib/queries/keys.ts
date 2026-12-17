@@ -11,6 +11,8 @@ import type { TrackId } from '../../content'
 export const PROGRESS_COLS = 'task_id,level_id,status,proof,feedback,reviewed_at,updated_at'
 /** With `source` ('placement' = set by a trainer's "Set current level"); falls back without it before that SQL. */
 export const PROGRESS_FULL_COLS = `${PROGRESS_COLS},source`
+/** + the student's "What did you build?" note (item 26); falls back to PROGRESS_FULL_COLS before that SQL. */
+export const PROGRESS_NOTE_COLS = `${PROGRESS_FULL_COLS},proof_note`
 export const PROFILE_COLS = 'id,email,full_name,role,track_id,batch,is_active,created_at,last_seen_at,notify_off,permissions,batches,avatar_version,username,signup'
 export const ATT_COLS = 'student_id,day,status,source,marked_at,distance_m,accuracy_m,note'
 /** For summaries (% present): about a third of the bytes. */

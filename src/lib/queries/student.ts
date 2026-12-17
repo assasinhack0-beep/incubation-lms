@@ -4,7 +4,7 @@ import { explain } from '../errors'
 import { loadTrack, type TrackId } from '../../content'
 import type { OutreachLog, Profile, ProgressRow, ProgressStatus } from '../types'
 import { dayKey } from '../progress'
-import { qk, PROGRESS_COLS, PROGRESS_FULL_COLS, PROFILE_COLS } from './keys'
+import { qk, PROGRESS_COLS, PROGRESS_FULL_COLS, PROGRESS_NOTE_COLS, PROFILE_COLS } from './keys'
 
 /** Roadmap content, a profile, and a student's own progress and outreach. */
 export function useTrack(id: TrackId | null | undefined) {
@@ -45,7 +45,8 @@ export const progressQuery = (studentId: string | undefined) =>
     staleTime: 5 * 60_000,
     queryFn: async () => {
       const run = (cols: string) => supabase.from('task_progress').select(cols).eq('student_id', studentId!)
-      let { data, error } = await run(PROGRESS_FULL_COLS)
+      let { data, error } = await run(PROGRESS_NOTE_COLS)
+      if (error?.code === '42703') ({ data, error } = await run(PROGRESS_FULL_COLS)) // AI-fixes SQL not run yet
       if (error?.code === '42703') ({ data, error } = await run(PROGRESS_COLS)) // placement SQL not run yet
       if (error) throw error
       return data as unknown as ProgressRow[]
@@ -85,19 +86,19 @@ export function useSaveTask(studentId: string) {
     networkMode: 'online',
     // A tick that failed on the way out (connection dropped) waits for the connection and goes again.
     retry: (n, e) => n < 5 && explain(e).kind === 'offline',
-    mutationFn: async (v: { taskId: string; levelId: string; status: ProgressStatus | null; proof?: string }) => {
+    mutationFn: async (v: { taskId: string; levelId: string; status: ProgressStatus | null; proof?: string; note?: string }) => {
       if (v.status === null) {
         const { error } = await supabase.from('task_progress').delete().eq('student_id', studentId).eq('task_id', v.taskId)
         if (error) throw error
         return null
       }
-      const { data, error } = await supabase
-        .from('task_progress')
-        .upsert({ student_id: studentId, task_id: v.taskId, level_id: v.levelId, status: v.status, proof: v.proof ?? null })
-        .select(PROGRESS_COLS)
-        .single()
+      const base = { student_id: studentId, task_id: v.taskId, level_id: v.levelId, status: v.status, proof: v.proof ?? null }
+      const note = v.note === undefined ? {} : { proof_note: v.note.trim() || null }
+      const up = (row: object) => supabase.from('task_progress').upsert(row).select(PROGRESS_COLS).single()
+      let { data, error } = await up({ ...base, ...note })
+      if (error?.code === 'PGRST204' && v.note !== undefined) ({ data, error } = await up(base)) // note column not there yet
       if (error) throw error
-      return data as ProgressRow
+      return { ...(data as unknown as ProgressRow), ...(v.note === undefined ? {} : { proof_note: v.note.trim() || null }) }
     },
     onMutate: async (v) => {
       await qc.cancelQueries({ queryKey: qk.progress(studentId) })

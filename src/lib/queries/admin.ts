@@ -23,14 +23,15 @@ export function useReviewQueue(enabled = true) {
     enabled,
     staleTime: 2 * 60_000,
     queryFn: async () => {
-      const run = (who: string) => supabase
+      const run = (who: string, note = true) => supabase
         .from('task_progress')
-        .select(`student_id,${PROGRESS_COLS},profiles!task_progress_student_id_fkey(${who})`)
+        .select(`student_id,${PROGRESS_COLS}${note ? ',proof_note' : ''},profiles!task_progress_student_id_fkey(${who})`)
         .eq('status', 'submitted')
         .order('updated_at', { ascending: true })
         .limit(200)
       let { data, error } = await run('full_name,track_id,batch,avatar_version')
-      if (error?.code === '42703') ({ data, error } = await run('full_name,track_id,batch')) // photos SQL not run yet
+      if (error?.code === '42703') ({ data, error } = await run('full_name,track_id,batch,avatar_version', false)) // note SQL not run yet
+      if (error?.code === '42703') ({ data, error } = await run('full_name,track_id,batch', false)) // photos SQL not run yet
       if (error) throw error
       return data as unknown as QueueRow[]
     },

@@ -120,6 +120,7 @@ function QueueItem({ r, info, ai, aiOn }: { r: QueueRow; info?: { task: Task; le
         {isUrl ? (
           <a href={r.proof!.trim()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 truncate text-sm font-semibold text-cyan-300 hover:underline"><Link2 size={14} className="shrink-0" /><span className="truncate">{r.proof}</span></a>
         ) : <p className="text-sm whitespace-pre-wrap text-ink-200">{r.proof}</p>}
+        {r.proof_note && <p className="mt-2 text-sm text-ink-300" data-testid="proof-note"><span className="font-semibold text-ink-400">What I built: </span>{r.proof_note}</p>}
       </div>
       {r.feedback && <p className="mt-2 text-xs text-ink-400">Previous feedback: {plain(r.feedback)}</p>}
       <AiPanel ai={ai} studentId={r.student_id} taskId={r.task_id} busy={review.isPending} onUse={(st, f) => go(st, f)}
