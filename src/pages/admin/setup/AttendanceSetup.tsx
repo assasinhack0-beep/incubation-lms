@@ -98,7 +98,15 @@ export function AttendanceSetup() {
         <div><label className="label" htmlFor="att-lng">Longitude</label><input id="att-lng" className="input" inputMode="decimal" value={lng} onChange={(e) => setLng(e.target.value)} /></div>
       </div>
 
-      <div className="mt-4"><label className="label" htmlFor="att-radius">Radius (m)</label><input id="att-radius" className="input sm:w-48" type="number" min={20} max={2000} value={radius} onChange={(e) => setRadius(e.target.value)} /></div>
+      <div className="mt-4"><label className="label" htmlFor="att-radius">Radius (m)</label><input id="att-radius" className="input sm:w-48" type="number" min={20} max={2000} value={radius} onChange={(e) => setRadius(e.target.value)} aria-describedby="att-radius-hint" /></div>
+      <p id="att-radius-hint" className="mt-1.5 text-xs text-ink-400">
+        Students must be within this distance of the center. A location reading is accepted if it is accurate to ±{Math.max(Number(radius) || 0, 100)} m or better (the radius, at least 100 m), so laptops on Wi-Fi location still work.
+      </p>
+      {Number(radius) > 0 && Number(radius) < 100 && (
+        <p role="alert" data-testid="radius-warning" className="mt-1.5 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
+          A radius under 100 m is smaller than a typical location reading (phones ±10–30 m, laptops ±50–100 m). Students standing at the edge of the center may be refused as too far away. 150 m is a safe choice.
+        </p>
+      )}
       {legacy && <>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div><label className="label" htmlFor="att-start">Opens (optional)</label><input id="att-start" className="input" type="time" value={start} onChange={(e) => setStart(e.target.value)} /></div>

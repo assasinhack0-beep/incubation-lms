@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
 import type { InboxAnnouncement } from '../types'
+import { fromBoot } from './boot'
 
 export const inboxKey = ['announcements', 'inbox'] as const
 
@@ -11,6 +12,8 @@ export function useMyAnnouncements(enabled = true) {
     enabled,
     staleTime: 5 * 60_000,
     queryFn: async () => {
+      const b = await fromBoot<InboxAnnouncement[]>('announcements')
+      if (b) return b
       const { data, error } = await supabase.rpc('my_announcements')
       if (error) throw error
       return (data ?? []) as InboxAnnouncement[]

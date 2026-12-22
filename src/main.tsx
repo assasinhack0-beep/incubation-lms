@@ -1,6 +1,6 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { MutationCache, onlineManager, QueryCache, QueryClient } from '@tanstack/react-query'
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { explain, LoadFailed, onAppError } from './lib/errors'
 import { Root } from './Root'
 import './fonts.css'
@@ -11,20 +11,16 @@ import { seedProfile, sessionUserId } from './lib/bootCache'
 import { loadTrack } from './content'
 import { configQuery } from './lib/queries/attendance'
 import { progressQuery } from './lib/queries/student'
+import { seedBoot, startBoot } from './lib/queries/boot'
 
 initPwa()
 
-// After a redeploy, an open tab may ask for code files that no longer exist.
-// Reload once to pick up the new version instead of showing a broken page.
+// After a redeploy, an open tab may ask for code files that no longer exist. Vite reports it here; the error is
+// left to reach the caller (pages: lazyPage in lib/chunks.ts clears the cache and reloads once). Cancelling it
+// here made the import resolve to nothing, which crashed React with "reading 'default'" (item 27).
 window.addEventListener('vite:preloadError', (e) => {
-  // Offline, a missing file is just the connection (e.g. the confetti after a tick): reloading would
-  // lose queued changes and show an offline page. The caller copes with the failed import.
-  if (!navigator.onLine || !onlineManager.isOnline()) { e.preventDefault(); return }
-  const last = Number(sessionStorage.getItem('reloaded-for-update') ?? 0)
-  if (Date.now() - last < 10_000) return // avoid reload loops
-  e.preventDefault()
-  sessionStorage.setItem('reloaded-for-update', String(Date.now()))
-  window.location.reload()
+  const err = (e as Event & { payload?: unknown }).payload
+  if (err) console.warn('Code file failed to load', err)
 })
 
 const queryClient = new QueryClient({
@@ -68,7 +64,10 @@ function start() {
   // Signed in: start the page's code (and the student's roadmap content) now, in parallel with
   // the session check, instead of one after the other.
   const boot = seedProfile(queryClient)
-  if (sessionUserId()) {
+  const uid = sessionUserId()
+  if (uid) {
+    seedBoot(queryClient, uid) // item 27: last visit's data at once, then...
+    startBoot(uid) // ...the first screen's fresh data in one request (lib/queries/boot.ts)
     prefetchRoute(location.pathname !== '/' ? location.pathname : boot?.role === 'student' ? '/app' : boot ? '/admin' : '')
     if (boot?.track_id) loadTrack(boot.track_id).catch(() => {})
     // First-screen data in parallel with the session check (both are cached, so the pages reuse them).

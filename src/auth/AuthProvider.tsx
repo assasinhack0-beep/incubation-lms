@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase'
 import { useProfile } from '../lib/queries'
 import { forgetDevice } from '../lib/pwa'
 import { clearProfile, saveProfile, sessionUserId } from '../lib/bootCache'
+import { resetBoot, startBoot } from '../lib/queries/boot'
 import { clearSnapshots } from '../lib/snapshot'
 import type { Profile } from '../lib/types'
 import { BrandLoader } from '../components/BrandLoader'
@@ -52,9 +53,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // on this address so they come back to the same page after signing in.
         if (!manual.current) sessionStorage.setItem(SESSION_ENDED, '1')
         manual.current = false
-        qc.clear(); clearProfile(); clearSnapshots()
+        qc.clear(); clearProfile(); clearSnapshots(); resetBoot()
       }
-      if (event === 'SIGNED_IN') sessionStorage.removeItem(SESSION_ENDED)
+      if (event === 'SIGNED_IN') {
+        sessionStorage.removeItem(SESSION_ENDED)
+        // Just signed in: fetch the first screen in one request. Outside this callback (it holds the auth lock).
+        if (s) setTimeout(() => startBoot(s.user.id))
+      }
     })
     return () => data.subscription.unsubscribe()
   }, [qc])

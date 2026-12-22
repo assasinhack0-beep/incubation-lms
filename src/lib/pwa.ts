@@ -26,7 +26,14 @@ export function initPwa() {
   })
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {})
+      // updateViaCache 'none': the browser always asks the server for a new sw.js (never its HTTP cache).
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((reg) => {
+        // Pick up a new deploy promptly: when the app comes back to the front, and every 30 minutes.
+        let checked = Date.now()
+        const check = () => { if (Date.now() - checked > 60_000 && navigator.onLine) { checked = Date.now(); reg.update().catch(() => {}) } }
+        document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check())
+        setInterval(() => { checked = 0; check() }, 30 * 60_000)
+      }).catch(() => {})
     })
   }
 }

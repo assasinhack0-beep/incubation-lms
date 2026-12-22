@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo } from 'react'
+import { Suspense, useMemo } from 'react'
+import { lazyPage } from './lib/chunks'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Award, ClipboardCheck, LayoutDashboard, Map, Megaphone, Settings, Users, BookOpen, MapPin, Bell, ScrollText, FileBarChart } from 'lucide-react'
 import { useAuth } from './auth/AuthProvider'
@@ -20,24 +21,24 @@ import { ErrorScreen } from './components/ErrorBoundary'
 import { explain } from './lib/errors'
 
 // Route-level code splitting: students never download admin code and vice versa (chunks in routes.ts).
-const StudentHome = lazy(pages.StudentHome)
-const StudentLevel = lazy(pages.StudentLevel)
-const StudentOutreach = lazy(pages.StudentOutreach)
-const SettingsPage = lazy(pages.Settings)
-const AdminOverview = lazy(pages.AdminOverview)
-const AdminStudent = lazy(pages.AdminStudent)
-const AdminReview = lazy(pages.AdminReview)
-const AdminUsers = lazy(pages.AdminUsers)
-const AdminRoadmaps = lazy(pages.AdminRoadmaps)
-const AdminAttendance = lazy(pages.AdminAttendance)
-const AdminAnnouncements = lazy(pages.AdminAnnouncements)
-const AdminAudit = lazy(pages.AdminAudit)
-const AdminReports = lazy(pages.AdminReports)
-const StudentReport = lazy(pages.StudentReport)
-const StudentCertificate = lazy(pages.StudentCertificate)
-const AdminCertificates = lazy(pages.AdminCertificates)
-const Verify = lazy(pages.Verify)
-const Signup = lazy(() => import('./pages/signup/Signup'))
+const StudentHome = lazyPage(pages.StudentHome)
+const StudentLevel = lazyPage(pages.StudentLevel)
+const StudentOutreach = lazyPage(pages.StudentOutreach)
+const SettingsPage = lazyPage(pages.Settings)
+const AdminOverview = lazyPage(pages.AdminOverview)
+const AdminStudent = lazyPage(pages.AdminStudent)
+const AdminReview = lazyPage(pages.AdminReview)
+const AdminUsers = lazyPage(pages.AdminUsers)
+const AdminRoadmaps = lazyPage(pages.AdminRoadmaps)
+const AdminAttendance = lazyPage(pages.AdminAttendance)
+const AdminAnnouncements = lazyPage(pages.AdminAnnouncements)
+const AdminAudit = lazyPage(pages.AdminAudit)
+const AdminReports = lazyPage(pages.AdminReports)
+const StudentReport = lazyPage(pages.StudentReport)
+const StudentCertificate = lazyPage(pages.StudentCertificate)
+const AdminCertificates = lazyPage(pages.AdminCertificates)
+const Verify = lazyPage(pages.Verify)
+const Signup = lazyPage(() => import('./pages/signup/Signup'))
 
 export default function App() {
   const { session, profile, loading, profileError, signOut, mfaNeeded } = useAuth()

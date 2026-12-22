@@ -3,6 +3,7 @@ import { apiBase, publicKey, supabase } from './supabase'
 import { HumanError } from './errors'
 import type { TrackId } from '../content'
 import type { Batch } from './types'
+import { fromBoot } from './queries/boot'
 
 /* Item 22: students create their own account while the super admin has sign-up turned on.
    Everything goes through the "signup" Edge Function, which checks it all again on the server. */
@@ -93,7 +94,7 @@ export function useSaveSignupSettings() {
 }
 
 export function usePendingSignups(enabled: boolean) {
-  return useQuery({ queryKey: ['signups-pending'], queryFn: () => rpc<PendingSignup[]>('signup_pending'), enabled, refetchInterval: 60_000 })
+  return useQuery({ queryKey: ['signups-pending'], queryFn: async () => (await fromBoot<PendingSignup[]>('signups')) ?? rpc<PendingSignup[]>('signup_pending'), enabled, refetchInterval: 60_000 })
 }
 
 export interface Decision { id: string; approve: boolean; full_name?: string; username?: string; track?: TrackId; batch?: Batch }

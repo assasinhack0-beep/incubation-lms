@@ -33,7 +33,7 @@ export function explain(e: unknown): Explained {
   const code = String(r.code ?? '')
   const status = Number(r.status ?? 0)
 
-  if (/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|ChunkLoadError/i.test(msg))
+  if (/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|ChunkLoadError|Unable to preload CSS/i.test(msg))
     return say('update', 'A new version of the app is ready. Reload the page to continue.')
   if (/Failed to fetch|NetworkError|Load failed|Network request failed|fetch failed|ERR_INTERNET|AuthRetryableFetchError/i.test(msg) || r.name === 'AuthRetryableFetchError'
     || (typeof navigator !== 'undefined' && navigator.onLine === false && !code))

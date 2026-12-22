@@ -2,12 +2,15 @@ import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient }
 import { supabase } from '../supabase'
 import type { AppConfig, AttendanceRow, AttendanceStatus } from '../types'
 import { qk, ATT_COLS, ATT_LITE_COLS, ATT_OUT_COLS } from './keys'
+import { fromBoot } from './boot'
 
 /** App config visible to everyone, and attendance (read, mark, override). */
 export const configQuery = queryOptions({
   queryKey: qk.config,
   staleTime: 30 * 60_000,
   queryFn: async () => {
+    const b = await fromBoot<AppConfig>('config')
+    if (b) return b
     const { data, error } = await supabase.rpc('app_config')
     if (error) throw error
     return data as AppConfig

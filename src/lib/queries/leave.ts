@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
 import type { LateComer, LeaveRequest } from '../types'
 import { monthStart, pkDay } from '../attendance'
+import { fromBoot } from './boot'
 
 /** Leave requests and the monthly "Late comer" list. Small, bounded payloads. */
 
@@ -15,6 +16,8 @@ export function useLeaveRequests(mode: 'mine' | 'staff', enabled = true) {
     enabled,
     staleTime: 2 * 60_000,
     queryFn: async () => {
+      const b = mode === 'staff' ? await fromBoot<LeaveRequest[]>('leave') : undefined
+      if (b) return b
       let q = supabase.from('leave_requests').select(LEAVE_COLS).order('created_at', { ascending: false }).limit(mode === 'mine' ? 10 : 100)
       if (mode === 'staff') q = q.or(`status.eq.pending,decided_at.gte.${new Date(Date.now() - 30 * 86400000).toISOString()}`)
       const { data, error } = await q
@@ -72,6 +75,8 @@ export function useLateComers(enabled = true) {
     enabled,
     staleTime: 10 * 60_000,
     queryFn: async () => {
+      const b = await fromBoot<LateComer[]>('late')
+      if (b) return b
       const { data, error } = await supabase.rpc('late_comers', { p_month: month })
       if (error) {
         if (error.code === 'PGRST202') return [] as LateComer[] // migration not run yet

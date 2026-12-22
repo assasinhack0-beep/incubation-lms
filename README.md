@@ -265,6 +265,13 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    (404, private, sign-in) are sent back, with specific steps for n8n, Google files and GitHub. The AI never asks
    for screenshots. Link tasks get an optional **What did you build?** note for the AI and trainers. To re-run old
    failed or screenshot-rejected reviews after deploying, use **Ask AI** on the task (or resubmit).
+31. **Live fixes (attendance accuracy, faster first load):** run
+   [`supabase/migrations/20270102000000_live_fixes.sql`](supabase/migrations/20270102000000_live_fixes.sql).
+   No Edge Function changes. Mark-in and time out now accept a location reading accurate to ±greatest(radius, 100) m
+   (laptops on Wi-Fi location report ±50–100 m), and the distance must still be within the radius; Settings warns
+   when the radius is under 100 m. Adds `boot_data()`, which returns the first screen's data in one request (the app
+   falls back to separate requests until this SQL is run). After a deploy, a page whose code file is gone clears the
+   cached app files and reloads once instead of crashing.
 
 ### 2. Frontend (Vercel)
 Live: **https://lms.brandwings.online** (Vercel project `incubation-lms`, auto-deploys `main`; the

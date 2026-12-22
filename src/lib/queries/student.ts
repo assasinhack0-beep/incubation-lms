@@ -5,6 +5,7 @@ import { loadTrack, type TrackId } from '../../content'
 import type { OutreachLog, Profile, ProgressRow, ProgressStatus } from '../types'
 import { dayKey } from '../progress'
 import { qk, PROGRESS_COLS, PROGRESS_FULL_COLS, PROGRESS_NOTE_COLS, PROFILE_COLS } from './keys'
+import { fromBoot } from './boot'
 
 /** Roadmap content, a profile, and a student's own progress and outreach. */
 export function useTrack(id: TrackId | null | undefined) {
@@ -44,6 +45,8 @@ export const progressQuery = (studentId: string | undefined) =>
     enabled: !!studentId,
     staleTime: 5 * 60_000,
     queryFn: async () => {
+      const b = await fromBoot<ProgressRow[]>('progress', studentId)
+      if (b) return b
       const run = (cols: string) => supabase.from('task_progress').select(cols).eq('student_id', studentId!)
       let { data, error } = await run(PROGRESS_NOTE_COLS)
       if (error?.code === '42703') ({ data, error } = await run(PROGRESS_FULL_COLS)) // AI-fixes SQL not run yet
@@ -63,6 +66,8 @@ export function useOutreach(studentId: string | undefined, days = 60) {
     enabled: !!studentId,
     staleTime: 5 * 60_000,
     queryFn: async () => {
+      const b = await fromBoot<OutreachLog[]>('outreach', studentId)
+      if (b && days === 60) return b
       const since = new Date()
       since.setDate(since.getDate() - days)
       const { data, error } = await supabase

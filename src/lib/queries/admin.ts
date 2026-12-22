@@ -3,6 +3,7 @@ import { supabase } from '../supabase'
 import { loadTrack, type TrackId } from '../../content'
 import type { OverviewRow, ProgressRow, QueueRow } from '../types'
 import { qk, PROGRESS_COLS } from './keys'
+import { fromBoot } from './boot'
 
 /** Trainer views and actions: overview, review queue, reviews, user admin RPCs. */
 export function useOverview() {
@@ -10,6 +11,8 @@ export function useOverview() {
     queryKey: qk.overview,
     staleTime: 5 * 60_000, // "Refresh" button and mutations update it sooner
     queryFn: async () => {
+      const b = await fromBoot<OverviewRow[]>('overview')
+      if (b) return b
       const { data, error } = await supabase.rpc('admin_overview')
       if (error) throw error
       return data as OverviewRow[]
@@ -23,6 +26,8 @@ export function useReviewQueue(enabled = true) {
     enabled,
     staleTime: 2 * 60_000,
     queryFn: async () => {
+      const b = await fromBoot<QueueRow[]>('queue')
+      if (b) return b
       const run = (who: string, note = true) => supabase
         .from('task_progress')
         .select(`student_id,${PROGRESS_COLS}${note ? ',proof_note' : ''},profiles!task_progress_student_id_fkey(${who})`)

@@ -391,3 +391,15 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   editor links are never fetched; Google Docs/Sheets/Slides are read through /export; l.instagram.com and
   google.com/url links are unwrapped. task_progress.proof_note (≤ 400) goes to the AI via ai_claim ('note' →
   SUBMISSION.student_note) and to trainers (queue, ai_checks.proof_note). Tests: t/ai_fix.mjs, e2e/ai_fix.mjs.
+- 27 (live fixes, 20270102000000_live_fixes.sql): accuracy cap is public._att_accuracy_max(radius) =
+  greatest(radius, 100), in mark_attendance and time_out (distance ≤ radius unchanged); AttendanceSetup shows the cap
+  and a warning under 100 m (data-testid radius-warning). Stale chunks: every page goes through lazyPage()
+  (lib/chunks.ts) — a failed or empty import clears Cache Storage, asks the SW to update and reloads once (guard:
+  sessionStorage chunk-recovered-at, 60 s); main.tsx no longer cancels vite:preloadError (cancelling it made the
+  import resolve to undefined → "reading 'default'"). The SW is registered with updateViaCache 'none' and checked on
+  return to the tab (≥ 1 min apart) and every 30 min. First load: boot_data(p_month, p_touch) (SECURITY INVOKER, each
+  part in its own exception block) feeds the first fetch of config, announcements, late/early, progress, outreach,
+  overview, watch, signups, queue and staff leave via fromBoot() (lib/queries/boot.ts, once per part, ≤ 30 s, same
+  uid); skipped while an MFA code is owed. The result is saved (boot-cache:v1, ≤ 400 KB, cleared on sign-out) and
+  seeded as stale data on the next start. Measured locally: admin reload 10 → 2 requests, student 7 → 2.
+  Tests: t/live27.mjs (31 checks), e2e/live27.mjs (12).
