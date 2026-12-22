@@ -403,3 +403,11 @@ Rules: components < 200 lines, egress budget, every rule enforced in the databas
   uid); skipped while an MFA code is owed. The result is saved (boot-cache:v1, ≤ 400 KB, cleared on sign-out) and
   seeded as stale data on the next start. Measured locally: admin reload 10 → 2 requests, student 7 → 2.
   Tests: t/live27.mjs (31 checks), e2e/live27.mjs (12).
+- 27b (stale code on one phone): every dynamic import of a page, roadmap or the animation code goes through
+  loadModule() (lib/chunks.ts): an empty module counts as a failure; 3 tries, and before the last one the failing
+  file is deleted from every cache (assets-v1 included), fetched with cache 'reload' and, for .js, imported from
+  `?retry=<time>` (past a failure the browser remembers). Still failing: logged to client_errors as
+  "Load failed (<what>): <file> | <message> | sw:yes/no | <userAgent>", all caches deleted, the service worker
+  unregistered, one reload (guard: chunk-recovered-at, 60 s), then the "A new version is ready" screen. main.tsx's
+  vite:preloadError handler only logs ("Load failed (preload)") and never cancels, except a stylesheet on the last
+  try (missingCssAllowed). loadTrack drops a failed promise from its Map. Tests: e2e/load27.mjs (8 checks).

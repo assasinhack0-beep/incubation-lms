@@ -35,13 +35,18 @@ const loaders: Record<TrackId, () => Promise<{ default: Track }>> = {
   content: () => import('./tracks/content'),
 }
 
+import { loadModule } from '../lib/chunks'
+
 const cache = new Map<TrackId, Promise<Track>>()
 
+/** A roadmap's content (one code file per field). Never resolves to undefined: loadModule retries, bypasses stale
+ *  caches and recovers (lib/chunks.ts). A failed load is not kept, so the next call tries again (item 27b). */
 export function loadTrack(id: TrackId): Promise<Track> {
   let p = cache.get(id)
   if (!p) {
-    p = loaders[id]().then((m) => m.default)
+    p = loadModule(loaders[id], `track ${id}`).then((m) => m.default)
     cache.set(id, p)
+    p.catch(() => { if (cache.get(id) === p) cache.delete(id) })
   }
   return p
 }

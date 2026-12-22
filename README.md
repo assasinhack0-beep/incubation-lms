@@ -271,7 +271,10 @@ Production project: `incubation-lms` (`https://vfjzygwfhyqtwcneifhu.supabase.co`
    (laptops on Wi-Fi location report ±50–100 m), and the distance must still be within the radius; Settings warns
    when the radius is under 100 m. Adds `boot_data()`, which returns the first screen's data in one request (the app
    falls back to separate requests until this SQL is run). After a deploy, a page whose code file is gone clears the
-   cached app files and reloads once instead of crashing.
+   cached app files and reloads once instead of crashing. A code file that fails to load is retried (the last try
+   fresh from the server); a file that keeps failing is logged in **client_errors** as "Load failed …" with the file,
+   the browser's message, whether a service worker was active, and the browser, then the app resets its service
+   worker and reloads once.
 
 ### 2. Frontend (Vercel)
 Live: **https://lms.brandwings.online** (Vercel project `incubation-lms`, auto-deploys `main`; the

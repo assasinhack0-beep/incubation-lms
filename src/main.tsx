@@ -6,6 +6,7 @@ import { Root } from './Root'
 import './fonts.css'
 import './index.css'
 import { initPwa } from './lib/pwa'
+import { logLoadFailure, missingCssAllowed } from './lib/chunks'
 import { prefetchRoute } from './routes'
 import { seedProfile, sessionUserId } from './lib/bootCache'
 import { loadTrack } from './content'
@@ -15,12 +16,14 @@ import { seedBoot, startBoot } from './lib/queries/boot'
 
 initPwa()
 
-// After a redeploy, an open tab may ask for code files that no longer exist. Vite reports it here; the error is
-// left to reach the caller (pages: lazyPage in lib/chunks.ts clears the cache and reloads once). Cancelling it
-// here made the import resolve to nothing, which crashed React with "reading 'default'" (item 27).
+// A code file failed to load (Vite reports it here before the import fails). Never cancel it: cancelling makes the
+// import resolve to undefined, which crashed pages and roadmaps with "reading 'default'" (items 27, 27b). The import's
+// own loader (loadModule, lib/chunks.ts) retries, bypasses the cache and recovers; here we only log which file it
+// was, and on the very last try let a page open without a stylesheet that will not load.
 window.addEventListener('vite:preloadError', (e) => {
   const err = (e as Event & { payload?: unknown }).payload
-  if (err) console.warn('Code file failed to load', err)
+  logLoadFailure(err, 'preload')
+  if (missingCssAllowed() && /Unable to preload CSS/i.test(String((err as Error)?.message ?? ''))) e.preventDefault()
 })
 
 const queryClient = new QueryClient({

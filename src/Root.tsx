@@ -6,9 +6,11 @@ import { AuthProvider } from './auth/AuthProvider'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { OfflineBanner } from './components/OfflineBanner'
+import { loadModule } from './lib/chunks'
 
 // The animation engine is a separate chunk, fetched after the first render.
-const motionFeatures = () => import('./lib/motionFeatures').then((r) => r.default)
+// Animations only: if their code will not load, the app works without them (no reload for this one).
+const motionFeatures = () => loadModule(() => import('./lib/motionFeatures'), 'motion', false).then((r) => r.default)
 
 /** The whole app below the router. Shared by main.tsx and the build-time prerender of the sign-in
  *  page (scripts/prerender.mjs), so the static HTML matches the first client render exactly
